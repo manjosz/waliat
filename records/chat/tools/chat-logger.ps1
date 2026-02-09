@@ -1,5 +1,5 @@
 param()
-function Get-ChatRoot { "E:\solo-park\third-party-lns\wali-lns\records\chat" }
+function Get-ChatRoot { Split-Path $PSScriptRoot -Parent }
 function Ensure-MonthDir([datetime]$dt) {
   $root = Get-ChatRoot
   $month = $dt.ToString("yyyy-MM")
@@ -77,6 +77,33 @@ function Redact([string]$content) {
   $c = $content -replace "([A-Za-z0-9_]{20,})","[REDACTED:SECRET]"
   $c -replace "(?i)apikey\\s*[:=]\\s*\\S+","[REDACTED:APIKEY]"
 }
+function Get-RelativePath([string]$baseDir, [string]$targetPath) {
+  try {
+    $baseUri = [System.Uri]((Resolve-Path $baseDir).Path)
+    $t = $targetPath
+    if ($t -match '^(?i)file://') { $t = $t -replace '^(?i)file://','' }
+    $targetUri = [System.Uri]((Resolve-Path $t).Path)
+    $rel = $baseUri.MakeRelativeUri($targetUri).ToString()
+    [System.Uri]::UnescapeDataString($rel) -replace '/', '\'
+  } catch { Split-Path $targetPath -Leaf }
+}
+function Normalize-References([string]$sessDir, [hashtable[]]$refs) {
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($r in $refs) {
+    $u = [string]$r.uri
+    if ($u -match '^(?i)https?://') {
+      $out.Add($r) | Out-Null
+    } else {
+      if ($u -match '^(?i)file://') { $u = $u -replace '^(?i)file://','' }
+      if ($u -match '^[A-Za-z]:\\' -or $u -match '^\\\\' -or $u -match '^/') {
+        $rel = Get-RelativePath $sessDir $u
+        $r.uri = $rel
+      }
+      $out.Add($r) | Out-Null
+    }
+  }
+  $out.ToArray()
+}
 function Acquire-Lock([string]$dir) {
   $lock = Join-Path $dir ".lock"
   $wait = 0
@@ -100,6 +127,7 @@ function Add-ChatMessage([string]$sessDir, [string]$role, [string]$content, [str
     $tags = Detect-Tags $content
     $tags = $tags + $extraTags | Select-Object -Unique
     $safe = Redact $content
+    $normRefs = Normalize-References $sessDir $references
     $obj = @{
       message_id = $msgId
       session_id = $mf.id
@@ -107,7 +135,7 @@ function Add-ChatMessage([string]$sessDir, [string]$role, [string]$content, [str
       role = $role
       content = $safe
       tags = $tags
-      references = $references
+      references = $normRefs
       tools_used = @()
       model = $model
     }
@@ -152,4 +180,28 @@ function Add-SessionAsset([string]$sessDir, [string]$sourcePathOrUrl, [string]$m
     $mf.assets += $leaf
   }
   $mf | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $manifest
+}
+function Add-MessageWithAssets(
+  [string]$sessDir,
+  [string]$role,
+  [string]$content,
+  [string[]]$assetPathsOrUrls = @(),
+  [hashtable[]]$references = @(),
+  [string[]]$extraTags = @(),
+  [string]$model = $null,
+  [bool]$writeDaily = $true,
+  [bool]$linkAssets = $true
+) {
+  $indexJsonl = Join-Path $sessDir "index.jsonl"
+  $msgId = Get-NextMessageId $indexJsonl
+  foreach ($a in $assetPathsOrUrls) {
+    Add-SessionAsset -sessDir $sessDir -sourcePathOrUrl $a -messageId $msgId
+    if ($linkAssets -and ($a -notmatch '^(?i)https?://')) {
+      $leaf = Split-Path $a -Leaf
+      $references += @{ type = "file"; uri = $leaf }
+    } elseif ($linkAssets) {
+      $references += @{ type = "url"; uri = $a }
+    }
+  }
+  Add-ChatMessage -sessDir $sessDir -role $role -content $content -extraTags $extraTags -references $references -model $model -writeDaily:$writeDaily
 }

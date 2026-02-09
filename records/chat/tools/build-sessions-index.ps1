@@ -1,5 +1,5 @@
 param()
-$root = "E:\solo-park\third-party-lns\wali-lns\records\chat"
+$root = (Split-Path $PSScriptRoot -Parent)
 $indexDir = Join-Path $root "index"
 if (!(Test-Path $indexDir)) { New-Item -ItemType Directory -Force $indexDir | Out-Null }
 $sessions = New-Object System.Collections.Generic.List[object]
@@ -20,6 +20,7 @@ Get-ChildItem -Directory $root | Where-Object { $_.Name -match "^\d{4}-\d{2}$" }
           participants = $mf.participants
           confidentiality = $mf.confidentiality
           retention = $mf.retention
+          tags = $mf.tags
           month = Split-Path $monthDir -Leaf
           session_dir = Split-Path $sessDir -Leaf
           day_file = $mf.day_file

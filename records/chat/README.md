@@ -102,6 +102,14 @@
 - 目录规模：单会话文件数量通常有限；无需全局滚动。若单会话附件异常多，可按 message-id 建子目录（如 m12/）
 - 路径约束：所有资产路径必须为相对路径（相对于会话目录）；仅允许 http/https 等外部资源使用完整 URL；禁止使用 file:/// 绝对本地路径登记资产
 
+## 路径与脚本约束（标准）
+- 资产路径：manifest.assets、index.md 引用、JSONL 内部引用均必须为相对路径（相对于会话目录）
+- 外部资源：仅允许 http/https 完整 URL
+- 禁止：file:// URI、本地绝对盘符路径（C:\…）、UNC 路径（\\server\…）、根路径（/…）
+- 脚本路径：所有工具以脚本所在目录为根（$PSScriptRoot 的上一级），不得硬编码绝对路径
+- 索引与清单：构建的索引与 manifest 内的路径字段只写相对路径；保留外部 URL 原样
+- 引用字段：JSONL 的 references[].uri 对于本地文件必须使用相对路径；外部链接使用 http/https
+
 ## 会话包规范（标准）
 - 目录结构：
   - session-<id>-<topic>/
@@ -164,4 +172,16 @@ New-Item -ItemType File -Force "$root\$ym\$sdir\m12_image_pipeline-diagram.png" 
 - tools/chat-logger.ps1：创建会话并追加消息，支持锁与脱敏
 - tools/build-sessions-index.ps1：聚合生成 index/sessions.index.json
 - tools/lint-chat.ps1：校验目录命名、manifest 与 JSONL 行
+- tools/search-chat.ps1：检索工具，支持按 Query 或 Tag 搜索并打开会话
+- tools/audit-retention.ps1：生命周期审查工具，检查并清理过期会话
 - 资产登记辅助：使用 Add-SessionAsset 将本地绝对路径复制到会话目录并以相对路径登记；外部 URL 直接登记为 URL
+- 高层 API：Add-MessageWithAssets 一次性追加消息并登记资产，默认把资产作为引用写入 JSONL（本地资产写相对路径，外部写 URL）
+
+## 用法示例
+```
+$sess = Start-ChatSession -id "0002" -topic "output-dirs"
+Add-MessageWithAssets -sessDir $sess -role "user" -content "请查看示意图" `
+  -assetPathsOrUrls @("E:\images\diagram.png","https://example.com/spec.pdf") `
+  -extraTags @("cmake","proposal") -model "gpt-5-medium"
+Close-ChatSession -sessDir $sess
+```

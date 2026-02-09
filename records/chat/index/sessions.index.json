@@ -10,6 +10,12 @@
                      ],
     "confidentiality":  "internal",
     "retention":  "standard-2y",
+    "tags":  [
+                 "records",
+                 "chat",
+                 "session-bundle",
+                 "readme"
+             ],
     "month":  "2026-02",
     "session_dir":  "20260209-0001-chat-standards",
     "day_file":  {

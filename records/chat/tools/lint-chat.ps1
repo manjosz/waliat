@@ -1,5 +1,5 @@
 param()
-$root = "E:\solo-park\third-party-lns\wali-lns\records\chat"
+$root = (Split-Path $PSScriptRoot -Parent)
 $errors = New-Object System.Collections.Generic.List[string]
 function Add-Err([string]$msg) { $errors.Add($msg) | Out-Null }
 Get-ChildItem -Directory $root | Where-Object { $_.Name -match "^\d{4}-\d{2}$" } | ForEach-Object {
@@ -48,6 +48,34 @@ Get-ChildItem -Directory $root | Where-Object { $_.Name -match "^\d{4}-\d{2}$" }
         if ($ts.Count  -eq 0) { Add-Err "missing timestamp: $name#$i" }
         if ($role.Count -eq 0) { Add-Err "missing role: $name#$i" }
         if ($cnt.Count -eq 0) { Add-Err "missing content: $name#$i" }
+        try {
+          $obj = $ln | ConvertFrom-Json
+          if ($obj.references) {
+            foreach ($r in $obj.references) {
+              $u = [string]$r.uri
+              if ($u -match '^(?i)https?://') { continue }
+              if ($u -match '^(?i)file://') { Add-Err ("reference must not use file URI: {0}:{1}#ref" -f $name, $i); continue }
+              if ($u -match '^[A-Za-z]:\\' -or $u -match '^\\\\' -or $u -match '^/') { Add-Err ("reference path must be relative: {0}:{1}#ref" -f $name, $i); continue }
+              if ($u -match '(^|[\\/])\\.\\.') { Add-Err ("reference must not contain .. segments: {0}:{1}#ref" -f $name, $i) }
+            }
+          }
+        } catch { }
+      }
+    }
+    if (Test-Path $indexMd) {
+      $mdLines = Get-Content $indexMd -ErrorAction SilentlyContinue
+      $j = 0
+      foreach ($ln in $mdLines) {
+        $j++
+        $matches = Select-String -InputObject $ln -Pattern '!\[[^\]]*\]\(([^)]+)\)|\[[^\]]*\]\(([^)]+)\)' -AllMatches
+        foreach ($m in $matches.Matches) {
+          $t = $m.Groups[1].Value
+          if ([string]::IsNullOrWhiteSpace($t)) { continue }
+          if ($t -match '^(?i)https?://') { continue }
+          if ($t -match '^(?i)file://') { Add-Err ("markdown link must not use file URI: {0}#L{1}" -f $name, $j); continue }
+          if ($t -match '^[A-Za-z]:\\' -or $t -match '^\\\\' -or $t -match '^/') { Add-Err ("markdown link must be relative: {0}#L{1}" -f $name, $j); continue }
+          if ($t -match '(^|[\\/])\\.\\.') { Add-Err ("markdown link must not contain .. segments: {0}#L{1}" -f $name, $j) }
+        }
       }
     }
   }
