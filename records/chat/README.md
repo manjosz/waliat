@@ -7,20 +7,16 @@
 
 ## 目录结构
 - YYYY-MM（在 chat 根下按月份分桶）
-  - daily_YYYY-MM-DD.md         人读日文件（含目录与会话分节）
-  - daily_YYYY-MM-DD.jsonl      机器读日文件（逐条消息）
   - <YYYYMMDD>-<id>-<topic>/
-    - index.md                  单次会话的人读视图（可含目录与锚点）
-    - index.jsonl               单次会话的机器读日志（逐条消息）
-    - manifest.json             元数据清单（时间范围、参与人、标签、附件清单等）
-    - m<message-id>_*           本会话所有附件与复合文件（同级存放，类似独立网页包）
+    - index.md
+    - index.jsonl
+    - manifest.json
+    - m<message-id>_*
+  - 可选：daily_YYYY-MM-DD.jsonl（仅机读；需要按日统计时创建）
 - index
-  - sessions.index.json         会话级元数据快照与定位
-  - days.index.json             每日日文件统计与分片信息
-  - tags.index.json             标签 → 会话 id 列表
-  - participants.index.json     参与人 → 会话 id 列表
-  - references.index.json       文件/URI → 会话 id 列表（反向索引）
-  - attachments.index.json      附件路径 → 会话/消息映射（可由各会话 manifest 聚合生成）
+  - sessions.index.json         会话级元数据快照与定位（必选）
+  - 可选：days.index.json       每日统计（启用 daily.jsonl 时）
+  - 可选：tags.index.json / participants.index.json / references.index.json / attachments.index.json（按需生成）
 - policies
   - retention.md                保留与脱敏策略
 - templates
@@ -30,8 +26,8 @@
   - v001.diff.md                会话修订与补充说明（不改原始记录）
 
 ## 命名规范
-- 日文件（两层目录 sessions/YYYY-MM）：
-  - daily_YYYY-MM-DD.md / daily_YYYY-MM-DD.jsonl
+- 日文件（可选，仅机读）：
+  - daily_YYYY-MM-DD.jsonl
 - 会话锚点（Markdown 二级标题）：
   - ## session-<id> <topic>
   - id 使用递增或 UUID；topic 为短横线短语（如 output-dirs）
@@ -69,10 +65,10 @@
   …内容…
   ```
 
-## JSONL（日文件）规范
-- 一行一条消息（UTF-8 文本行），字段：
-  - message_id, session_id, timestamp, role, content
-  - tags[]，references[]（type, uri, line_range），tools_used[]，model（如 gpt-5-medium），latency_ms（可选）
+## JSONL（会话/日文件）规范
+- 一行一条消息（UTF-8 文本行）
+- 必填：message_id, session_id, timestamp, role, content
+- 可选：tags[], references[]（type, uri, line_range）, tools_used[], model, latency_ms
 - 示例：
   ```
   {"message_id":"m1","session_id":"session-0007","timestamp":"2026-02-09T09:35:04+08:00","role":"user","content":"把输出目录改为…","tags":["cmake","output-dirs"],"references":[],"tools_used":[]}
@@ -113,8 +109,8 @@
     - manifest.json：元数据清单（id、时间范围、参与人、tags、confidentiality、retention、assets 列表、外部 URI）
 -    - m<message-id>_*：本会话的全部附件与复合文件（同级存放）
 - 引用方式：
--  - index.md 内引用使用相对路径（./m12_image_pipeline-diagram.png 等）
-  - 日文件（daily_YYYY-MM-DD.md）在对应会话分节处链接到该会话目录（[session-0007](./session-0007-output-dirs/)）
+  - index.md 内引用使用相对路径（./m12_image_pipeline-diagram.png 等）
+  - 可选：在 daily_YYYY-MM-DD.jsonl 中保留同条消息（便于按日统计）
 - 索引与反向映射：
   - sessions.index.json 记录会话目录路径与 manifest.json 位置，并可记录日文件锚点/行号
   - attachments.index.json 可由各会话 manifest 聚合生成，支持附件 → 会话/消息反向索引
@@ -132,12 +128,10 @@
 - 知识沉淀建议写入 wali-lns/knowledge，并在“参考资料”中链接到 chat_records 的会话锚点
 
 ## 工作流（脚本/手动）
-- New-Day：创建当日日文件（md/jsonl）并写入 YAML 前置块
-- New-Session：在 YYYY-MM 下创建 <YYYYMMDD>-<id>-<topic>/，生成 index.md、index.jsonl、manifest.json，并将附件与复合文件与 index.* 同级存放
-- Append-Message：在该会话的 index.jsonl 追加消息，同时在 index.md（会话视图）与当日日文件（daily）对应分节同步追加
-- Refresh-Index：刷新 sessions/days/tags/participants/references/attachments 索引
-- 大文件分片：daily_YYYY-MM-DD_part1/part2…，days.index.json 维护 parts[]
-- 月度概览（可选）：生成 monthly_YYYY-MM.md，内含目录与指向 daily 的链接
+- New-Session：创建 <YYYYMMDD>-<id>-<topic>/，生成 index.md、index.jsonl、manifest.json，并将附件与复合文件与 index.* 同级存放
+- Append-Message：在 index.jsonl 追加消息，同时在 index.md 同步追加；可选写入 daily_YYYY-MM-DD.jsonl
+- Refresh-Index：刷新 sessions.index.json；其他索引按需生成
+- 可选：月度概览 monthly_YYYY-MM.md（仅目录与链接）
 
 ## 代码引用规范
 - 使用标准 Markdown 链接，文本用文件或函数名，目标为 file:///绝对路径（可带 #Lx-Ly）
@@ -149,12 +143,13 @@ $root = "E:\solo-park\third-party-lns\wali-lns\records\chat"
 New-Item -ItemType Directory -Force "$root\index"
 New-Item -ItemType Directory -Force "$root\policies"
 New-Item -ItemType Directory -Force "$root\templates"
-# 创建当月目录与当日日文件（示例）
+New-Item -ItemType Directory -Force "$root\tools"
+# 创建当月目录
 $ym = (Get-Date).ToString("yyyy-MM")
-$day = (Get-Date).ToString("yyyy-MM-dd")
 New-Item -ItemType Directory -Force "$root\$ym" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\daily_$day.md" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\daily_$day.jsonl" | Out-Null
+# 可选：创建当日机读文件
+#$day = (Get-Date).ToString("yyyy-MM-dd")
+#New-Item -ItemType File -Force "$root\$ym\daily_$day.jsonl" | Out-Null
 # 创建示例会话包（无前缀）
 $sdir = (Get-Date).ToString("yyyyMMdd") + "-0001-chat-standards"
 New-Item -ItemType Directory -Force "$root\$ym\$sdir" | Out-Null
@@ -163,3 +158,8 @@ New-Item -ItemType File -Force "$root\$ym\$sdir\index.jsonl" | Out-Null
 New-Item -ItemType File -Force "$root\$ym\$sdir\manifest.json" | Out-Null
 New-Item -ItemType File -Force "$root\$ym\$sdir\m12_image_pipeline-diagram.png" | Out-Null
 ```
+
+## 工具
+- tools/chat-logger.ps1：创建会话并追加消息，支持锁与脱敏
+- tools/build-sessions-index.ps1：聚合生成 index/sessions.index.json
+- tools/lint-chat.ps1：校验目录命名、manifest 与 JSONL 行

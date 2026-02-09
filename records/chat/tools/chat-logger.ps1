@@ -1,0 +1,134 @@
+param()
+function Get-ChatRoot { "E:\solo-park\third-party-lns\wali-lns\records\chat" }
+function Ensure-MonthDir([datetime]$dt) {
+  $root = Get-ChatRoot
+  $month = $dt.ToString("yyyy-MM")
+  $path = Join-Path $root $month
+  if (!(Test-Path $path)) { New-Item -ItemType Directory -Force $path | Out-Null }
+  $path
+}
+function New-DayJson([datetime]$dt) {
+  $monthDir = Ensure-MonthDir $dt
+  $day = $dt.ToString("yyyy-MM-dd")
+  $jl = Join-Path $monthDir "daily_$day.jsonl"
+  if (!(Test-Path $jl)) { New-Item -ItemType File -Force $jl | Out-Null }
+  $jl
+}
+function Start-ChatSession([string]$id, [string]$topic, [datetime]$dt = (Get-Date)) {
+  $monthDir = Ensure-MonthDir $dt
+  $dirName = "{0}-{1}-{2}" -f $dt.ToString("yyyyMMdd"), $id, $topic
+  $sessDir = Join-Path $monthDir $dirName
+  if (!(Test-Path $sessDir)) { New-Item -ItemType Directory -Force $sessDir | Out-Null }
+  $indexMd = Join-Path $sessDir "index.md"
+  $indexJsonl = Join-Path $sessDir "index.jsonl"
+  $manifest = Join-Path $sessDir "manifest.json"
+  if (!(Test-Path $indexMd)) {
+    @"
+---
+id: $id
+date: $($dt.ToString("yyyy-MM-dd"))
+timezone: UTC+8
+participants: ["user","assistant"]
+topic: $topic
+tags: []
+summary: ""
+confidentiality: internal
+retention: standard-2y
+---
+# 目录
+"@ | Set-Content -Encoding UTF8 $indexMd
+  }
+  if (!(Test-Path $indexJsonl)) { New-Item -ItemType File -Force $indexJsonl | Out-Null }
+  if (!(Test-Path $manifest)) {
+    $dayJl = New-DayJson $dt
+    $obj = @{
+      id = $id
+      topic = $topic
+      started_at = $dt.ToString("yyyy-MM-ddTHH:mm:ss+08:00")
+      ended_at = $null
+      timezone = "UTC+8"
+      participants = @("user","assistant")
+      confidentiality = "internal"
+      retention = "standard-2y"
+      assets = @()
+      day_file = @{ jsonl = Split-Path -Leaf $dayJl }
+    }
+    $obj | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $manifest
+  }
+  $sessDir
+}
+function Get-NextMessageId([string]$indexJsonlPath) {
+  if (!(Test-Path $indexJsonlPath)) { return "m1" }
+  $count = (Get-Content $indexJsonlPath -ErrorAction SilentlyContinue).Length
+  "m$([int]($count + 1))"
+}
+function Detect-Tags([string]$content) {
+  $tags = New-Object System.Collections.Generic.List[string]
+  if ($content -match "(?i)cmake") { $tags.Add("cmake") }
+  if ($content -match "(?i)msvc") { $tags.Add("msvc") }
+  if ($content -match "(?i)clang") { $tags.Add("clang") }
+  if ($content -match "建议|proposal") { $tags.Add("proposal") }
+  if ($content -match "结论|decision") { $tags.Add("decision") }
+  if ($content -match "TODO|待办") { $tags.Add("todo") }
+  if ($content -match "风险|risk") { $tags.Add("risk") }
+  $tags.ToArray()
+}
+function Redact([string]$content) {
+  $c = $content -replace "([A-Za-z0-9_]{20,})","[REDACTED:SECRET]"
+  $c -replace "(?i)apikey\\s*[:=]\\s*\\S+","[REDACTED:APIKEY]"
+}
+function Acquire-Lock([string]$dir) {
+  $lock = Join-Path $dir ".lock"
+  $wait = 0
+  while (Test-Path $lock -and $wait -lt 50) { Start-Sleep -Milliseconds 100; $wait++ }
+  New-Item -ItemType File -Force $lock | Out-Null
+  $lock
+}
+function Release-Lock([string]$lockPath) {
+  if (Test-Path $lockPath) { Remove-Item -Force $lockPath }
+}
+function Add-ChatMessage([string]$sessDir, [string]$role, [string]$content, [string[]]$extraTags = @(), [hashtable[]]$references = @(), [string]$model = $null, [bool]$writeDaily = $true) {
+  $indexMd = Join-Path $sessDir "index.md"
+  $indexJsonl = Join-Path $sessDir "index.jsonl"
+  $manifest = Join-Path $sessDir "manifest.json"
+  if (!(Test-Path $indexJsonl) -or !(Test-Path $manifest)) { throw "Session not initialized." }
+  $lock = Acquire-Lock $sessDir
+  try {
+    $mf = Get-Content $manifest | ConvertFrom-Json
+    $msgId = Get-NextMessageId $indexJsonl
+    $ts = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss+08:00")
+    $tags = Detect-Tags $content
+    $tags = $tags + $extraTags | Select-Object -Unique
+    $safe = Redact $content
+    $obj = @{
+      message_id = $msgId
+      session_id = $mf.id
+      timestamp = $ts
+      role = $role
+      content = $safe
+      tags = $tags
+      references = $references
+      tools_used = @()
+      model = $model
+    }
+    ($obj | ConvertTo-Json -Depth 6) | Add-Content -Encoding UTF8 $indexJsonl
+    @"
+## $msgId
+$ts [$role]
+$safe
+
+"@ | Add-Content -Encoding UTF8 $indexMd
+    if ($writeDaily -and $mf.day_file -and $mf.day_file.jsonl) {
+      $dayJlPath = Join-Path (Split-Path $sessDir -Parent) $mf.day_file.jsonl
+      ($obj | ConvertTo-Json -Depth 6) | Add-Content -Encoding UTF8 $dayJlPath
+    }
+  } finally {
+    Release-Lock $lock
+  }
+}
+function Close-ChatSession([string]$sessDir) {
+  $manifest = Join-Path $sessDir "manifest.json"
+  $mf = Get-Content $manifest | ConvertFrom-Json
+  $mf.ended_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss+08:00")
+  $mf | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $manifest
+}
