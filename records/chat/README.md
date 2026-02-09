@@ -106,7 +106,7 @@
 - 资产路径：manifest.assets、index.md 引用、JSONL 内部引用均必须为相对路径（相对于会话目录）
 - 外部资源：仅允许 http/https 完整 URL
 - 禁止：file:// URI、本地绝对盘符路径（C:\…）、UNC 路径（\\server\…）、根路径（/…）
-- 脚本路径：所有工具以脚本所在目录为根（$PSScriptRoot 的上一级），不得硬编码绝对路径
+- 脚本路径：所有工具使用 Python 编写（>= 3.14），以脚本所在目录为根，不得硬编码绝对路径
 - 索引与清单：构建的索引与 manifest 内的路径字段只写相对路径；保留外部 URL 原样
 - 引用字段：JSONL 的 references[].uri 对于本地文件必须使用相对路径；外部链接使用 http/https
 
@@ -146,42 +146,37 @@
 - 使用标准 Markdown 链接，文本用文件或函数名，目标为 file:///绝对路径（可带 #Lx-Ly）
 - 示例： [CMakeLists.txt:L18-L31](file:///e:/solo-park/CMakeLists.txt#L18-L31)
 
-## 初始化（PowerShell 示例）
-```
-$root = "E:\solo-park\third-party-lns\wali-lns\records\chat"
-New-Item -ItemType Directory -Force "$root\index"
-New-Item -ItemType Directory -Force "$root\policies"
-New-Item -ItemType Directory -Force "$root\templates"
-New-Item -ItemType Directory -Force "$root\tools"
-# 创建当月目录
-$ym = (Get-Date).ToString("yyyy-MM")
-New-Item -ItemType Directory -Force "$root\$ym" | Out-Null
-# 可选：创建当日机读文件
-#$day = (Get-Date).ToString("yyyy-MM-dd")
-#New-Item -ItemType File -Force "$root\$ym\daily_$day.jsonl" | Out-Null
-# 创建示例会话包（无前缀）
-$sdir = (Get-Date).ToString("yyyyMMdd") + "-0001-chat-standards"
-New-Item -ItemType Directory -Force "$root\$ym\$sdir" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\$sdir\index.md" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\$sdir\index.jsonl" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\$sdir\manifest.json" | Out-Null
-New-Item -ItemType File -Force "$root\$ym\$sdir\m12_image_pipeline-diagram.png" | Out-Null
-```
+## 运行环境要求（标准）
+- Python 版本：>= 3.14
+- 依赖：标准库（os, sys, json, pathlib, argparse, datetime, re, shutil）
 
 ## 工具
-- tools/chat-logger.ps1：创建会话并追加消息，支持锁与脱敏
-- tools/build-sessions-index.ps1：聚合生成 index/sessions.index.json
-- tools/lint-chat.ps1：校验目录命名、manifest 与 JSONL 行
-- tools/search-chat.ps1：检索工具，支持按 Query 或 Tag 搜索并打开会话
-- tools/audit-retention.ps1：生命周期审查工具，检查并清理过期会话
-- 资产登记辅助：使用 Add-SessionAsset 将本地绝对路径复制到会话目录并以相对路径登记；外部 URL 直接登记为 URL
-- 高层 API：Add-MessageWithAssets 一次性追加消息并登记资产，默认把资产作为引用写入 JSONL（本地资产写相对路径，外部写 URL）
+- tools/chat_logger.py：主工具，支持 init, log, add-asset, close 子命令
+- tools/build_sessions_index.py：聚合生成 index/sessions.index.json
+- tools/lint_chat.py：校验目录命名、manifest 与 JSONL 行
+- tools/search_chat.py：检索工具，支持按 Query 或 Tag 搜索并打开会话
+- tools/audit_retention.py：生命周期审查工具，检查并清理过期会话
+- 资产登记辅助：使用 chat_logger.py add-asset 将本地绝对路径复制到会话目录并以相对路径登记
+- 高层 API：chat_logger.py log 一次性追加消息并登记资产
 
 ## 用法示例
-```
-$sess = Start-ChatSession -id "0002" -topic "output-dirs"
-Add-MessageWithAssets -sessDir $sess -role "user" -content "请查看示意图" `
-  -assetPathsOrUrls @("E:\images\diagram.png","https://example.com/spec.pdf") `
-  -extraTags @("cmake","proposal") -model "gpt-5-medium"
-Close-ChatSession -sessDir $sess
+```bash
+# 初始化会话
+python tools/chat_logger.py init --id "0002" --topic "output-dirs"
+# 输出: E:\...\2026-02\20260209-0002-output-dirs
+
+# 追加消息与资产
+python tools/chat_logger.py log \
+  --sess-dir "E:\...\2026-02\20260209-0002-output-dirs" \
+  --role "user" \
+  --content "请查看示意图" \
+  --assets "E:\images\diagram.png" "https://example.com/spec.pdf" \
+  --tags "cmake" "proposal" \
+  --model "gpt-5-medium"
+
+# 检索会话
+python tools/search_chat.py -q "output" --open
+
+# 结束会话
+python tools/chat_logger.py close --sess-dir "E:\...\2026-02\20260209-0002-output-dirs"
 ```

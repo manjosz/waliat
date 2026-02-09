@@ -1,25 +1,27 @@
-﻿{
-    "id":  "session-20260209-0001",
-    "topic":  "chat-standards",
-    "started_at":  "2026-02-09T10:30:00+08:00",
-    "ended_at":  "2026-02-09T10:46:00+08:00",
-    "timezone":  "UTC+8",
-    "participants":  [
-                         "user",
-                         "assistant"
-                     ],
-    "confidentiality":  "internal",
-    "retention":  "standard-2y",
-    "tags":  [
-                 "records",
-                 "chat",
-                 "session-bundle",
-                 "readme"
-             ],
-    "month":  "2026-02",
-    "session_dir":  "20260209-0001-chat-standards",
-    "day_file":  {
-                     "md":  "daily_2026-02-09.md",
-                     "jsonl":  "daily_2026-02-09.jsonl"
-                 }
-}
+[
+  {
+    "id": "session-20260209-0001",
+    "topic": "chat-standards",
+    "started_at": "2026-02-09T10:30:00+08:00",
+    "ended_at": "2026-02-09T10:46:00+08:00",
+    "timezone": "UTC+8",
+    "participants": [
+      "user",
+      "assistant"
+    ],
+    "confidentiality": "internal",
+    "retention": "standard-2y",
+    "tags": [
+      "records",
+      "chat",
+      "session-bundle",
+      "readme"
+    ],
+    "month": "2026-02",
+    "session_dir": "20260209-0001-chat-standards",
+    "day_file": {
+      "md": "daily_2026-02-09.md",
+      "jsonl": "daily_2026-02-09.jsonl"
+    }
+  }
+]
