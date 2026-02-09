@@ -1,5 +1,5 @@
 ---
-id: session-20260209-0001
+id: 20260209-01
 date: 2026-02-09
 timezone: UTC+8
 participants: ["user", "assistant"]

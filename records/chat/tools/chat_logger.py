@@ -34,7 +34,11 @@ def start_chat_session(id, topic, dt=None):
     if dt is None:
         dt = datetime.datetime.now()
     month_dir = ensure_month_dir(dt)
-    dir_name = f"{dt.strftime('%Y%m%d')}-{id}-{topic}"
+    date_str = dt.strftime('%Y%m%d')
+    if str(id).startswith(date_str):
+        dir_name = f"{id}-{topic}"
+    else:
+        dir_name = f"{date_str}-{id}-{topic}"
     sess_dir = month_dir / dir_name
     sess_dir.mkdir(parents=True, exist_ok=True)
     

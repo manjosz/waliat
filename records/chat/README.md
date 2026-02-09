@@ -32,8 +32,8 @@
   - ## session-<id> <topic>
   - id 使用递增或 UUID；topic 为短横线短语（如 output-dirs）
 - 会话目录（<YYYYMMDD>-<id>-<topic>）：
-  - 目录名示例：20260209-0001-chat-standards（日期前缀+短横线主题）
-  - 保证 id 唯一；topic 简短（不含空格，使用短横线）
+  - 目录名示例：20260209-01-chat-standards（日期前缀+短横线主题）
+  - 保证 id 唯一（标准格式：2 位数字每日序号，如 01, 02）；topic 简短（不含空格，使用短横线）
 - 会话附件（与 index.* 同级存放）：
   - 命名：m<message-id>_<type>_<slug>.<ext>
   - 示例：m12_image_pipeline-diagram.png
@@ -162,12 +162,12 @@
 ## 用法示例
 ```bash
 # 初始化会话
-python tools/chat_logger.py init --id "0002" --topic "output-dirs"
-# 输出: E:\...\2026-02\20260209-0002-output-dirs
+python tools/chat_logger.py init --id "02" --topic "output-dirs"
+# 输出: E:\...\2026-02\20260209-02-output-dirs
 
 # 追加消息与资产
 python tools/chat_logger.py log \
-  --sess-dir "E:\...\2026-02\20260209-0002-output-dirs" \
+  --sess-dir "E:\...\2026-02\20260209-02-output-dirs" \
   --role "user" \
   --content "请查看示意图" \
   --assets "E:\images\diagram.png" "https://example.com/spec.pdf" \
@@ -178,5 +178,5 @@ python tools/chat_logger.py log \
 python tools/search_chat.py -q "output" --open
 
 # 结束会话
-python tools/chat_logger.py close --sess-dir "E:\...\2026-02\20260209-0002-output-dirs"
+python tools/chat_logger.py close --sess-dir "E:\...\2026-02\20260209-02-output-dirs"
 ```

@@ -1,0 +1,17 @@
+{
+  "id": "20260210-01",
+  "topic": "migration-and-docs-refactor",
+  "started_at": "2026-02-10T00:58:39+08:00",
+  "ended_at": null,
+  "timezone": "UTC+8",
+  "participants": [
+    "user",
+    "assistant"
+  ],
+  "confidentiality": "internal",
+  "retention": "standard-2y",
+  "assets": [],
+  "day_file": {
+    "jsonl": "daily_2026-02-10.jsonl"
+  }
+}

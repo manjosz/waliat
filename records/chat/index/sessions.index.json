@@ -1,6 +1,6 @@
 [
   {
-    "id": "session-20260209-0001",
+    "id": "20260209-01",
     "topic": "chat-standards",
     "started_at": "2026-02-09T10:30:00+08:00",
     "ended_at": "2026-02-09T10:46:00+08:00",
@@ -18,10 +18,29 @@
       "readme"
     ],
     "month": "2026-02",
-    "session_dir": "20260209-0001-chat-standards",
+    "session_dir": "20260209-01-chat-standards",
     "day_file": {
       "md": "daily_2026-02-09.md",
       "jsonl": "daily_2026-02-09.jsonl"
+    }
+  },
+  {
+    "id": "20260210-01",
+    "topic": "migration-and-docs-refactor",
+    "started_at": "2026-02-10T00:58:39+08:00",
+    "ended_at": null,
+    "timezone": "UTC+8",
+    "participants": [
+      "user",
+      "assistant"
+    ],
+    "confidentiality": "internal",
+    "retention": "standard-2y",
+    "tags": null,
+    "month": "2026-02",
+    "session_dir": "20260210-01-migration-and-docs-refactor",
+    "day_file": {
+      "jsonl": "daily_2026-02-10.jsonl"
     }
   }
 ]
