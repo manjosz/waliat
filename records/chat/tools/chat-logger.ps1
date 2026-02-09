@@ -132,3 +132,24 @@ function Close-ChatSession([string]$sessDir) {
   $mf.ended_at = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss+08:00")
   $mf | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $manifest
 }
+function Add-SessionAsset([string]$sessDir, [string]$sourcePathOrUrl, [string]$messageId = $null, [string]$destName = $null) {
+  $manifest = Join-Path $sessDir "manifest.json"
+  if (!(Test-Path $manifest)) { throw "Session manifest not found." }
+  $mf = Get-Content $manifest | ConvertFrom-Json
+  if (-not $mf.assets) { $mf.assets = @() }
+  $p = [string]$sourcePathOrUrl
+  if ($p -match '^(?i)https?://') {
+    $mf.assets += $p
+  } else {
+    if ($p -match '^(?i)file://') { throw "Do not register file:// URIs for assets." }
+    # local path: copy into session dir and register relative path
+    $leaf = if ($destName) { $destName } else { Split-Path $p -Leaf }
+    if ($messageId) { $leaf = "{0}_{1}" -f $messageId, $leaf }
+    $dest = Join-Path $sessDir $leaf
+    if (!(Test-Path $dest)) {
+      Copy-Item -Path $p -Destination $dest -Force
+    }
+    $mf.assets += $leaf
+  }
+  $mf | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $manifest
+}

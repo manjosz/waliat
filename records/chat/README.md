@@ -100,6 +100,7 @@
 - 复合文件：可生成 bundle（如 zip/pdf），命名示例：bundle_output-dirs.zip
 - 大文件策略：> 50MB 建议 Git LFS 或外部对象存储；manifest.json 与索引中保留外部 URI
 - 目录规模：单会话文件数量通常有限；无需全局滚动。若单会话附件异常多，可按 message-id 建子目录（如 m12/）
+- 路径约束：所有资产路径必须为相对路径（相对于会话目录）；仅允许 http/https 等外部资源使用完整 URL；禁止使用 file:/// 绝对本地路径登记资产
 
 ## 会话包规范（标准）
 - 目录结构：
@@ -163,3 +164,4 @@ New-Item -ItemType File -Force "$root\$ym\$sdir\m12_image_pipeline-diagram.png" 
 - tools/chat-logger.ps1：创建会话并追加消息，支持锁与脱敏
 - tools/build-sessions-index.ps1：聚合生成 index/sessions.index.json
 - tools/lint-chat.ps1：校验目录命名、manifest 与 JSONL 行
+- 资产登记辅助：使用 Add-SessionAsset 将本地绝对路径复制到会话目录并以相对路径登记；外部 URL 直接登记为 URL

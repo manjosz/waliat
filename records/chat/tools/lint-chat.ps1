@@ -21,6 +21,15 @@ Get-ChildItem -Directory $root | Where-Object { $_.Name -match "^\d{4}-\d{2}$" }
         if (-not $mf.topic) { Add-Err "missing topic in manifest: $name" }
         if (-not $mf.timezone) { Add-Err "missing timezone in manifest: $name" }
         if (-not $mf.participants) { Add-Err "missing participants in manifest: $name" }
+        if ($mf.assets) {
+          foreach ($a in $mf.assets) {
+            $p = [string]$a
+            if ($p -match '^(?i)https?://') { continue }
+            if ($p -match '^(?i)file://') { Add-Err ("asset must not use file URI: {0}:{1}" -f $name, $p); continue }
+            if ($p -match '^[A-Za-z]:\\' -or $p -match '^\\\\' -or $p -match '^/') { Add-Err ("asset path must be relative: {0}:{1}" -f $name, $p); continue }
+            if ($p -match '(^|[\\/])\\.\\.') { Add-Err ("asset path must not contain .. segments: {0}:{1}" -f $name, $p) }
+          }
+        }
       } catch { Add-Err "invalid manifest json: $name" }
     }
     if (Test-Path $indexJsonl) {
