@@ -1,0 +1,25 @@
+{
+  "agent": "SoloPark-项目总监",
+  "path": "E:\\solo-park\\project-lns\\agents\\SoloPark-项目总监",
+  "timestamp": "2026-02-11T02:37:55.782068",
+  "score": 55,
+  "issues": [
+    {
+      "level": "BLOCKER",
+      "msg": "Missing mandatory section matching pattern: ^## Trigger \\(调用时机\\)"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "Missing mandatory section matching pattern: ^## Output \\(交付物\\)"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "Missing mandatory section matching pattern: ^## Configuration \\(配置要求\\)"
+    },
+    {
+      "level": "CRITICAL",
+      "msg": "Memory Standard Violation: No reference to 'SoloPark-AgentMemory' found."
+    }
+  ],
+  "status": "FAIL"
+}

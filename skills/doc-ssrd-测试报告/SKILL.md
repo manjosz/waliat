@@ -96,7 +96,7 @@ description: Generate, audit, and optimize Test Reports (生成、审计与优�
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/测试报告标准.md](standards/测试报告标准.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物闭环评审迭代规范.md) 定义的验收标准。任何幻觉或主观臆断均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物审计.md) 定义的验收标准。任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -107,4 +107,4 @@ description: Generate, audit, and optimize Test Reports (生成、审计与优�
 | **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的测试数据是否来自实际执行结果？**<br>- [ ] **所有的分析评估是否有数据依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。

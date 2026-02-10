@@ -1,0 +1,13 @@
+{
+  "agent": "SoloPark-项目总监",
+  "path": "E:\\solo-park\\project-lns\\agents\\SoloPark-项目总监",
+  "timestamp": "2026-02-11T02:50:32.656677",
+  "score": 90,
+  "issues": [
+    {
+      "level": "ERROR",
+      "msg": "Proactive Memory Violation: 'Workflow' must include a step for Memory Recall/Storage."
+    }
+  ],
+  "status": "PASS"
+}

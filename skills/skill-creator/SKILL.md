@@ -40,4 +40,4 @@ disabled: false
 -   **Templates**: 内置于 scripts 或参考 [CBS-Agent-Skill.md](../../rules/baselines/大模型规范/CBS-Agent-Skill.md#L149)
 
 ## Verification
-使用 `scripts/quality_validator.py` 和 [CBS-大模型产物闭环评审迭代规范](../../rules/baselines/大模型规范/CBS-大模型产物闭环评审迭代规范.md) 验证输出。
+使用 `scripts/quality_validator.py` 和 [CBS-大模型产物审计](../../rules/baselines/大模型规范/CBS-大模型产物审计.md) 验证输出。

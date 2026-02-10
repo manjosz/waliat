@@ -3,7 +3,7 @@ name: engineering-system-standard
 description: LNS (LLM-Native Standards) 体系的底层“操作系统”规范，定义目录结构、命名规范、合规审计标准与自检流程。
 license: Apache-2.0
 compatibility: LNS v3.0+
-compliance: rules/baselines/大模型规范/CBS-大模型产物闭环评审迭代规范.md
+compliance: rules/baselines/大模型规范/CBS-大模型产物审计.md
 metadata:
   version: 2.2
   author: LNS Architect
@@ -73,7 +73,7 @@ metadata:
 1.  **机制与策略分离 (Separation of Mechanism and Policy)**:
     -   **原则**: 严格遵循 `0.4 核心概念定义` 中的分层原则。
     -   **约束**: 标准文档 (Policy) 仅定义“是什么” (静态标准)；执行逻辑 (Mechanism) 必须封装在 Skill/Agent 中，严禁在文档中硬编码具体脚本或命令。
-    -   **解耦原则**: 所有非 SSOT 标准文档仅提供评分与验收标准，**严禁**定义“闭环优化到100分才可交付”或“小于100分禁止交付”的强制性阻断逻辑。该逻辑由 `CBS-大模型产物闭环评审迭代规范` 独占。
+    -   **解耦原则**: 所有非 SSOT 标准文档仅提供评分与验收标准，**严禁**定义“闭环优化到100分才可交付”或“小于100分禁止交付”的强制性阻断逻辑。该逻辑由 `CBS-大模型产物审计` 独占。
 2.  **中文优先 (Chinese-First)**:
     -   **强制**: 在不影响工程工具（如 Git, CI/CD）兼容性的前提下，文件内容与命名**必须**使用中文，以降低资深母语者的认知成本。
 3.  **技术栈锁定 (Tech Stack Locking)**:
@@ -265,7 +265,7 @@ LNS/
 ---
 
 # 5. 版本管理 (Version Control)
-- **v2.2**: 重构 Section 0，对齐 `CBS-大模型产物闭环评审迭代规范` (v3.2)，引入 Purpose/Problem/When 三要素，明确 Agent vs Skill 核心定义。
+- **v2.2**: 重构 Section 0，对齐 `CBS-大模型产物审计` (v3.2)，引入 Purpose/Problem/When 三要素，明确 Agent vs Skill 核心定义。
 - **v2.1**: 定义 Agent vs Skill 协作关系与核心对比表。
 - **v2.0**: 确立 LNS 体系总纲，定义目录结构与核心原则。
 

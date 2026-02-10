@@ -90,7 +90,7 @@ description: Generate and audit C++ code (生成与审计C++代码) to enforce u
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++ Standard](https://isocpp.org/std/the-standard)`.
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物闭环评审迭代规范.md) 定义的验收标准。任何幻觉或工程违规均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物审计.md) 定义的验收标准。任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

@@ -68,7 +68,7 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[reference/SSRD项目定义规范.md](reference/SSRD项目定义规范.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -78,4 +78,4 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
 | **反幻觉 (Anti-Hallucination)** | 25% | - [ ] **引用的业务背景是否来自用户输入？**<br>- [ ] **所有的推断是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。

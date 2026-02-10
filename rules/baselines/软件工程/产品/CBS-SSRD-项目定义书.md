@@ -49,7 +49,7 @@ metadata:
 5.  **Deliverables (交付物)**: 明确交付的代码、文档、制品。
 
 ### 2.2 防幻觉与质量 (Anti-Hallucination)
-依据 `CBS-大模型产物闭环评审迭代规范.md`：
+依据 `CBS-大模型产物审计.md`：
 1.  **拒绝模糊 (No Vague Terms)**: 禁止使用“高性能”、“尽快”等词。必须量化（如 "P99 < 200ms", "Deadline: 2026-03-01"）。
 2.  **事实驱动 (Fact-Based)**: 技术选型必须基于客观事实。严禁臆造不存在的库版本。
 3.  **范围锁定 (Scope Locking)**: 必须显式定义 `Out-of-Scope`。不确定的功能必须标注 `[TBD]`。
@@ -88,7 +88,7 @@ metadata:
 
 ## 3. 验证与验收 (Verification & Acceptance)
 
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
+> **Pass Line**: 遵循 [CBS-大模型产物审计].
 
 | 维度 | 权重 | 检查项 | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |

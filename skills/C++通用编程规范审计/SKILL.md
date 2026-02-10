@@ -91,7 +91,7 @@ description: Audit C++ programming standards (审计C++通用编程规范) to en
 | [standards/modern-cpp-rules.md](standards/modern-cpp-rules.md) | **The Law** (通用规范) | 在 **Step 2 (Audit)** 和 **Step 4 (Optimize)** 阶段，作为判定和修复的依据。 |
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

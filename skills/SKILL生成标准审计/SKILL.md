@@ -91,7 +91,7 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
     - **作用**: 存放枚举表、映射表、默认配置、历史基线等；作为脚本或模型的输入数据源。
 
 ## 4. Scorecard (验收标准)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

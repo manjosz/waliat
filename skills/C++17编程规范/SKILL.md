@@ -77,7 +77,7 @@ description: Generate and audit C++17 code (生成与审计C++17代码) to enfor
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++17 Standard](https://isocpp.org/std/the-standard)`.
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ description: Generate and audit C++17 code (生成与审计C++17代码) to enfor
 | **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的C++17特性在目标环境是否可用？**<br>- [ ] **是否误用了C++20/23特性当作C++17特性？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。
 
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：

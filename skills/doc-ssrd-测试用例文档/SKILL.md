@@ -93,10 +93,10 @@ description: Generate, audit, and optimize Test Case Documents (生成、审计�
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/测试用例文档标准.md](standards/测试用例文档标准.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

@@ -1,0 +1,22 @@
+{
+  "scripts": [
+    {
+      "name": "market_analysis.py",
+      "description": "市场数据分析脚本",
+      "usage": "python market_analysis.py <data_file>",
+      "dependencies": ["pandas", "numpy"]
+    },
+    {
+      "name": "competitor_monitor.py",
+      "description": "竞争对手监控脚本",
+      "usage": "python competitor_monitor.py",
+      "dependencies": ["requests", "beautifulsoup4"]
+    },
+    {
+      "name": "product_roadmap_generator.py",
+      "description": "产品路线图生成工具",
+      "usage": "python product_roadmap_generator.py <input_file>",
+      "dependencies": ["yaml"]
+    }
+  ]
+}

@@ -50,7 +50,7 @@ metadata:
 | **结论明确性** | 10% | - [ ] 结论是否唯一 (Go/No-Go)？ |
 | **真实性** | 20% | - [ ] 是否无逻辑矛盾（如 Bug=0 但 Pass=50%）？ |
 
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 结论模棱两可 (e.g., "Maybe okay") 为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 结论模棱两可 (e.g., "Maybe okay") 为 Fatal Error。
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 S-D-R-C 模型 (新增 Risks)。

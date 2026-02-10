@@ -86,4 +86,4 @@ description: Generate, audit, and optimize Interface Specification Documents (�
 - **语言**: 中文 (技术术语保持英文)
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。

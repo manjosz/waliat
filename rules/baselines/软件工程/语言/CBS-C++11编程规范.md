@@ -56,7 +56,7 @@ metadata:
 *   **nullptr Over NULL**: 空指针必须使用 `nullptr`，禁止 `NULL` 或 `0`。
 
 ## 6. 验收标准 (Verification Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或 UB 均为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或 UB 均为 Fatal Error。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

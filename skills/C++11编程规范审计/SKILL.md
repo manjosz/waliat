@@ -64,7 +64,7 @@ description: Audit C++11 programming standards (审计C++11编程规范) to enfo
 - **Standards Reference**: 详细的约束、规范和标准参考 `standards/audit-criteria.md`。
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 必须经过多次迭代修复，直到没有任何 P0/P1/P2 问题。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 必须经过多次迭代修复，直到没有任何 P0/P1/P2 问题。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -74,7 +74,7 @@ description: Audit C++11 programming standards (审计C++11编程规范) to enfo
 | **反幻觉 (Anti-Hallucination)** | 10% | - [ ] 所有C++11特性确认在目标环境中可用。<br>- [ ] 不使用C++14/17/20特性误认为是C++11特性。 |
 
 ## 6. Failure Handling (违规处理)
-如果审计得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
+如果审计得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。
 
 ## 约束与规范
 本SKILL必须完全遵循《C++通用编程规范》中的所有规范、标准和约束：

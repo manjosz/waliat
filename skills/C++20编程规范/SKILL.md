@@ -71,7 +71,7 @@ description: 专注于 C++20 标准的深度应用与架构设计，提供高性
 - **Outcome Over Expected**: 错误处理必须使用 `boost::outcome::result` 替代 C++23 `std::expected`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或 UB 均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或 UB 均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -81,7 +81,7 @@ description: 专注于 C++20 标准的深度应用与架构设计，提供高性
 | **反幻觉 (Anti-Hallucination)** | 25% | - [ ] **引用的 C++20 特性 (如 `std::format`) 是否在目标环境可用？**<br>- [ ] **第三方库 (如 fmt, asio) 版本是否匹配？**<br>- [ ] **不确定项是否标注了 `[需查证]`？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定由 [CBS-大模型产物闭环评审迭代规范] 负责。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定由 [CBS-大模型产物审计] 负责。
 
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：

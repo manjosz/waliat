@@ -88,4 +88,4 @@ description: Generate, audit, and optimize Technical Risk Assessments (生成、
 ## 6. 违规处理 (Failure Handling)
 对于未达到标准（Score < 100 或存在 Critical 缺陷）的产物：
 1. **记录问题**: 在 `docs/records/` 下生成问题清单。
-2. **参考 SSOT**: 遵循 [CBS-大模型产物闭环评审迭代规范](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物闭环评审迭代规范.md) 进行修复与迭代。
+2. **参考 SSOT**: 遵循 [CBS-大模型产物审计](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物审计.md) 进行修复与迭代。

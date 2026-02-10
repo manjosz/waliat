@@ -1338,7 +1338,7 @@ ReadResult try_read_file(const std::string& path, std::string& content) {
 > 违反 RULE-EXCP-002：必须提供适当的错误处理机制，不能忽略可能的错误情况。
 
 ## 9. 验收标准 (Verification Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或工程违规均为 Fatal Error。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

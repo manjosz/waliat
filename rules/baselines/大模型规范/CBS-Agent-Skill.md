@@ -100,7 +100,7 @@ LNS 体系遵循 **机制与策略分离 (Separation of Mechanism and Policy)** 
 -   **Naming**: 目录名优先使用中文，若使用英文必须是 `kebab-case`。
 
 ### 1.3 安全层：反幻觉与上下文洁癖 (Anti-Hallucination & Context Hygiene)
-遵循 **[CBS-大模型产物闭环评审迭代规范](./CBS-大模型产物闭环评审迭代规范.md)**，并实施 **Context Hygiene** 策略：
+遵循 **[CBS-大模型产物审计](./CBS-大模型产物审计.md)**，并实施 **Context Hygiene** 策略：
 
 1.  **Context Hygiene (上下文洁癖)**:
     -   **No Fluff**: 严禁包含模型不需要的元数据（如 Author, Version, History, Motivation, Profile）。这些信息仅允许出现在 Front Matter 或注释中。
@@ -183,7 +183,7 @@ disabled: false                  # [Optional] Default: false
 -   **Templates**: [assets/template.md](assets/template.md)
 
 ## Verification
-Verify output using [references/common_scorecard.md](references/common_scorecard.md) and [CBS-大模型产物闭环评审迭代规范](../../../rules/baselines/大模型规范/CBS-大模型产物闭环评审迭代规范.md).
+Verify output using [references/common_scorecard.md](references/common_scorecard.md) and [CBS-大模型产物审计](../../../rules/baselines/大模型规范/CBS-大模型产物审计.md).
 ```
 
 ### 2.2 辅助文件规范 (Auxiliary Files)
@@ -195,7 +195,7 @@ Verify output using [references/common_scorecard.md](references/common_scorecard
 
 ## 3. 验证与验收 (Verification & Acceptance)
 
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范](./CBS-大模型产物闭环评审迭代规范.md).
+> **Pass Line**: 遵循 [CBS-大模型产物审计](./CBS-大模型产物审计.md).
 
 | 维度 (Dimension) | 权重 | 检查项 (Checklist) | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |

@@ -52,7 +52,7 @@ metadata:
 | **ADR 完整性** | 30% | - [ ] 是否包含至少 1 个 ADR？<br>- [ ] ADR 逻辑是否完整？ |
 | **高可用设计** | 20% | - [ ] 是否包含 Sad Path 应对方案？ |
 
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 无版本号或无 ADR 为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 无版本号或无 ADR 为 Fatal Error。
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增 Security & Scalability 设计要求，强化专业性。

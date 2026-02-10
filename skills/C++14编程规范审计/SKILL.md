@@ -60,7 +60,7 @@ description: Audit C++14 programming standards and code (审计C++14编程规范
 - **Quality Assurance**: 见 `standards/quality-assurance.md`。
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
+> **Pass Line**: 遵循 [CBS-大模型产物审计].
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

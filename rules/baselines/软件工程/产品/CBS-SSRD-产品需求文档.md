@@ -11,7 +11,7 @@ metadata:
 # SSRD 产品需求文档 (SSRD Product Requirements Document) v2.0
 
 > **定位**: 定义产品需求文档 (PRD) 的编写标准，确保需求可测试、可交付。
-> **依赖**: [CBS-大模型产物闭环评审迭代规范.md](./CBS-大模型产物闭环评审迭代规范.md)
+> **依赖**: [CBS-大模型产物审计.md](./CBS-大模型产物审计.md)
 
 ## 0. 标准概览 (Standard Overview)
 
@@ -56,7 +56,7 @@ metadata:
 
 ## 3. 验证与验收 (Verification & Acceptance)
 
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
+> **Pass Line**: 遵循 [CBS-大模型产物审计].
 
 | 维度 | 权重 | 检查项 | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |

@@ -72,7 +72,7 @@ description: Generate and audit C++14 code (生成与审计C++14代码) to enfor
 - **Quality Assurance**: 质量验证见 `standards/quality-assurance.md`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或 UB 均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物审计]. 任何幻觉或 UB 均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
