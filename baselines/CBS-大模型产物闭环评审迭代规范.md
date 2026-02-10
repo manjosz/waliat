@@ -234,7 +234,7 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 - **Monthly**: 更新 `Anti-Hallucination` 规则库与模糊词黑名单。
 - **Quarterly**: 修订评分权重与架构设计。
 
-## 8. 版本管理
+## 8. 版本管理 (Version Control)
 - **v3.2**: 集成风险扫描 (Risk Scan) 与持续改进机制 (Continuous Improvement)，达成 100分 SSOT 标准。
 - **v3.1**: 引入防死循环机制 (Anti-Loop)，优化评分权重，强制 JSON 输出。
 - **v3.0**: 合并 CBS 质量规范与评审迭代。

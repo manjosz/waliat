@@ -18,7 +18,7 @@ metadata:
 
 ---
 
-# Part 0: 定义与愿景 (Definition & Vision)
+# 0. 定义与愿景 (Definition & Vision)
 
 ## 0.1 什么是 LNS？
 **LNS (LLM-Native Standards)** 是一套专为 **大语言模型 (LLM)** 与 **人类工程师** 高效协作而设计的 **工程化标准协议栈**。它作为 **“中间件” (Middleware)**，通过 **结构化上下文** 与 **声明式约束**，消除人类模糊意图与机器精确执行之间的鸿沟。
@@ -29,7 +29,7 @@ metadata:
 
 ---
 
-# Part 1: 结构基准 (Structure Baseline)
+# 1. 结构基准 (Structure Baseline)
 > **Intent**: 定义物理存储规范与命名法则。
 
 ## 1.1 核心原则 (Core Principles)
@@ -130,7 +130,7 @@ LNS/
 
 ---
 
-# Part 2: 审计基准 (Audit Baseline)
+# 2. 审计基准 (Audit Baseline)
 > **Intent**: 定义“合规”的最高标准 (Meta-Protocol)。
 
 ## 2.1 核心哲学 (Core Philosophy)
@@ -153,7 +153,7 @@ LNS/
 
 ---
 
-# Part 3: 验收基准 (Acceptance Baseline)
+# 3. 验收基准 (Acceptance Baseline)
 > **Intent**: 具体的评分卡 (Scorecard)。
 
 | 维度 | 权重 | 检查项 (Checklist) | 致命伤 |
@@ -164,7 +164,7 @@ LNS/
 
 ---
 
-# Part 4: 维护与自动化 (Maintenance & Automation)
+# 4. 维护与自动化 (Maintenance & Automation)
 > **Intent**: 标准的自我维护机制。
 
 ## 4.1 自动化原则

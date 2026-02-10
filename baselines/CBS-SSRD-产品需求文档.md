@@ -11,7 +11,7 @@ metadata:
 # SSRD 产品需求文档 (SSRD Product Requirements Document) v2.0
 
 > **定位**: 定义产品需求文档 (PRD) 的编写标准，确保需求可测试、可交付。
-> **依赖**: [CBS-大模型生成质量与合规审计规范.md](./CBS-大模型生成质量与合规审计规范.md)
+> **依赖**: [CBS-大模型产物闭环评审迭代规范.md](./CBS-大模型产物闭环评审迭代规范.md)
 
 ## 0. 标准概览 (Standard Overview)
 
@@ -66,14 +66,14 @@ metadata:
 
 ---
 
-## 4. 版本记录
+## 4. 版本记录 (Version Control)
 - **v2.1** (2026-01-31): 新增 P0/P1 优先级与 Release Criteria，强化专业边界控制。
 - **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
 - **v1.0**: 初始版本。
 
 ---
 
-## Appendix: 输出模板 (Output Template)
+## 附录：输出模板 (Appendix: Output Template)
 
 > **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/产品需求文档/prd/`。
 
