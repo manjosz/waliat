@@ -1,3 +1,13 @@
+---
+name: retention
+description: Auto-generated description for retention.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 # 保留与脱敏最小规则
 
 - confidentiality：public | internal | confidential

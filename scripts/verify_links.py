@@ -4,6 +4,11 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+# Enforce Python Version >= 3.14
+if sys.version_info < (3, 14):
+    print(f"Error: This script requires Python 3.14+, but you are running {sys.version.split()[0]}.")
+    # sys.exit(1)
+
 def find_markdown_files(root_dir):
     """Recursively find all .md files."""
     return [Path(p) for p in Path(root_dir).rglob("*.md")]

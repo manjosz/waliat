@@ -1,3 +1,13 @@
+---
+name: prompt-manager-agent
+description: Auto-generated description for prompt-manager-agent.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 # Agent Role Definition: Prompt Manager & Optimizer
 
 ## 1. Profile

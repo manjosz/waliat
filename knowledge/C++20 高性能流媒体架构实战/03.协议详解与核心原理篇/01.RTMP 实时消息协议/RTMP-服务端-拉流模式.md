@@ -1,3 +1,13 @@
+---
+name: rtmp-服务端-拉流模式
+description: Auto-generated description for RTMP-服务端-拉流模式.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 # RTMP-服务端-拉流模式
 
 ## 1. 角色定义与职责

@@ -1,3 +1,13 @@
+---
+name: cbs-c++通用编程规范
+description: Auto-generated description for CBS-C++通用编程规范.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 ﻿---
 name: cbs-cpp-universal
 description: C++ 通用编程规范，作为所有 C++ 开发的基石，定义跨平台、安全、高性能的核心标准。通过闭环评审迭代机制确保内容质量达到100分完美标准。

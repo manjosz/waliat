@@ -1,3 +1,13 @@
+---
+name: prd模板
+description: Auto-generated description for PRD模板.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 # 产品需求文档 (PRD) - [产品名称]
 
 > **Version**: 1.0

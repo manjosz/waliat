@@ -1,4 +1,6 @@
 ---
+name: session-20260210-01
+description: Chat Session Record for migration-and-docs-refactor
 id: 20260210-01
 date: 2026-02-10
 timezone: UTC+8

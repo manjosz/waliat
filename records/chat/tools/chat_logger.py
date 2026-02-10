@@ -48,6 +48,8 @@ def start_chat_session(id, topic, dt=None):
     
     if not index_md.exists():
         content = f"""---
+name: session-{id}
+description: Chat Session Record for {topic}
 id: {id}
 date: {dt.strftime("%Y-%m-%d")}
 timezone: UTC+8

@@ -1,4 +1,6 @@
 ---
+name: session-20260209-01
+description: Chat Session Record for chat-standards
 id: 20260209-01
 date: 2026-02-09
 timezone: UTC+8

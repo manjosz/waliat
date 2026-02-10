@@ -1,3 +1,13 @@
+---
+name: rtmp-交互原理详解
+description: Auto-generated description for RTMP-交互原理详解.md
+license: Apache-2.0
+compatibility: LNS v3.0+
+metadata:
+  version: 1.0
+  author: LNS Auto-Fixer
+---
+
 # RTMP-交互原理详解
 
 ## 1. 协议组成与组件职责全景图
