@@ -67,7 +67,7 @@ ProjectAssets/
     3.  **Requirements**: Functional + NFRs (量化指标)。
     4.  **Tech Stack**: 深度选型论证 (对比方案 + 版本锁定)。
     5.  **Deliverables**: 代码库、文档集、Docker 镜像。
--   **Audit Criteria (100分)**:
+-   **Audit Criteria (评分标准)**:
     -   [ ] Out-of-Scope 是否明确？
     -   [ ] 技术选型是否有竞品对比？
     -   [ ] NFRs 是否量化 (e.g., QPS > 1000)?

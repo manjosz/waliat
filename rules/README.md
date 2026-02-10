@@ -1,13 +1,3 @@
----
-name: rules
-description: LNS 体系的规则与基准库
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 规则与基准 (Rules & Baselines)
 
 ## 1. 为什么要用这个
@@ -34,17 +24,33 @@ metadata:
 -   **Automation**: 运行 `automation/linters/check_python_style.py` 自动检查代码。
 -   **Agent**: "You must strictly follow the rules defined in `rules/baselines/软件工程/产品/CBS-SSRD.md`."
 
-## 6. 标准与约束
--   **SSOT**: `baselines/` 下的文档是唯一真理来源。
--   **分类**:
-    -   `baselines/`: LNS 核心基准标准 (Core Baseline Standards)，供 LLM 读取与人类查阅。
-    -   `automation/`: 机器执行的 Validators 和 Prompts。
--   **“司法”与“行政”分离原则**:
-    -   **`rules/automation` (执法层)**: **Policy as Code (规则即代码)**。
-        -   **职责**: 特定 `baselines` 的**伴生验证器**。存在纯粹是为了验证某条规则是否被遵守。如果规则（法条）删除，脚本随之删除。
-        -   **示例**: `linters/check_python_style.py` (验证 Python 规范)。
-    -   **`scripts/` (工程层)**: **Engineering Automation (工程自动化)**。
-        -   **职责**: 仓库级**通用运维工具**。关注构建、部署、环境初始化、数据迁移等“动作”，而非“合规性”。
-        -   **示例**: `build.py` (构建), `deploy.py` (部署)。
-    -   **协作关系**: `scripts/` 中的 CI/CD 脚本通常会**调用** `rules/automation` 下的执法脚本，作为流水线中的一个质量卡点（Quality Gate）。
--   **更新**: 修改规则必须经过严格的 RFC 流程（如有）。
+## 6. 标准与约束 (Standards & Constraints)
+
+### 6.1 核心原则 (Core Principles)
+1.  **SSOT (Single Source of Truth)**: `rules/baselines/` 下的文档是唯一真理来源。任何口头约定或散落在代码中的规则均为无效。
+2.  **Code is Law**: 尽可能将规则转化为自动化验证脚本 (`rules/automation/`)。
+
+### 6.2 目录分类体系
+-   `baselines/`: **立法层**。LNS 核心基准标准 (Core Baseline Standards)，供 LLM 读取与人类查阅。
+-   `automation/`: **执法层**。机器执行的 Validators 和 Prompts。
+
+### 6.3 司法与行政分离原则 (Separation of Judicial and Administrative)
+LNS 体系严格区分“规则验证”与“工程运维”：
+
+#### 6.3.1 司法层 (`rules/automation`)
+-   **定义**: **Policy as Code (规则即代码)**。
+-   **职责**: 特定 `baselines` 的**伴生验证器**。存在纯粹是为了验证某条规则是否被遵守。
+-   **生命周期**: 与规则共生。如果规则（法条）被废除，对应的验证脚本也应删除。
+-   **示例**: `linters/check_python_style.py` (验证 Python 规范)。
+
+#### 6.3.2 行政/工程层 (`scripts/`)
+-   **定义**: **Engineering Automation (工程自动化)**。
+-   **职责**: 仓库级**通用运维工具**。关注构建、部署、环境初始化、数据迁移等“动作”，而非“合规性”。
+-   **示例**: `build.py` (构建), `deploy.py` (部署), `migrate_data.py` (迁移)。
+
+#### 6.3.3 协作模式
+CI/CD 流水线（工程层）通常会**调用**验证脚本（司法层）作为质量卡点（Quality Gate）。
+
+### 6.4 变更流程
+-   修改核心规则必须经过 RFC (Request for Comments) 流程（如有）。
+-   禁止在未更新 Baseline 文档的情况下直接修改 Automation 脚本。

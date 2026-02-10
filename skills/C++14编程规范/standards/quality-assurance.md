@@ -27,6 +27,6 @@
 2.  **Safety Scan**: 扫描是否存在 naked new/delete, raw pointers ownership。
 3.  **Style Check**: 检查命名约定和格式。
 
-### 3.2 Feedback Loop (反馈闭环)
+### 3.2 Feedback Handling (反馈处理)
 - 若用户反馈编译错误，必须立即记录为 "Critical Failure"，并生成修正后的代码。
 - 修正时需明确指出 C++14 标准的具体条款。

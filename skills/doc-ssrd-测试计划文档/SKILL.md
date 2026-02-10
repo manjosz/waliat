@@ -29,7 +29,6 @@ description: Generate, audit, and optimize Test Plan Documents (生成、审计�
     - 评审指定测试计划文档相关功能是否完全符合职能范围。
     - 基于 LNS v3.0 标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
-    - 强制执行"生成-审计-修复"闭环。
   - **优化指定测试计划文档**:
     - **内容和职能边界符合性**: 保证被优化的测试计划文档的内容和职能边界和相关数据必须符合用户需求。
     - **正确可用性**: 保证被优化的测试计划文档的内容和职能边界和相关数据必须正确可用（新生成的相关数据必须自测）。
@@ -55,65 +54,38 @@ description: Generate, audit, and optimize Test Plan Documents (生成、审计�
 2.  **审计 (Audit)**: 审查现有测试计划文档的SSRD合规性、反幻觉能力和工程规范。
 3.  **修复 (Fix)**: 自动修复审计中发现的 P0/P1 错误，确保合规性。
 4.  **优化 (Optimize)**: 优化测试计划文档的结构，提升模型触发准确率和输出质量。
-5.  **强制闭环 (Enforce Loop)**: 强制执行"修复-验证"闭环，直至 100 分。
-6.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
+5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Analyze -> Plan -> Verify Loop"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Analyze -> Plan -> Verify"** 流程：
 
 ### Step 1: Analyze (分析)
-- **Target**: 分析系统测试需求和质量要求。
-- **Input**: 用户提供的功能需求、性能要求、质量标准等。
-- **Output**: 确定测试计划的关键要素和范围。
+- **Input Analysis**: 分析项目需求、开发进度及资源情况。
+- **Standard Check**: 检索并加载最新的 CBS 测试计划标准。
 
-### Step 2: Plan (规划/执行)
-- **Testing Strategy**: 制定整体测试策略和方法论。
-- **Test Types**: 确定测试类型（单元测试、集成测试、系统测试、验收测试等）。
-- **Test Environment**: 规划测试环境和基础设施。
-- **Resource Planning**: 安排测试人员和工具资源。
-- **Schedule Definition**: 制定测试时间计划和里程碑。
-- **Risk Assessment**: 识别测试风险并制定应对措施。
-- **Entry/Exit Criteria**: 定义测试准入和退出标准。
-- **Structure**: 遵循SSRD标准的测试计划文档结构。
+### Step 2: Plan (计划)
+- **Strategy Definition**: 确定测试策略（如单元测试、集成测试、系统测试）。
+- **Resource Allocation**: 分配测试资源（人员、环境、工具）。
+- **Schedule Setting**: 制定详细的测试进度计划和里程碑。
 
-### Step 3: Verify (闭环验证)
+### Step 3: Verify (验证)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
-- **Completeness Scan**: 扫描是否遗漏了测试计划文档的关键要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Feasibility Check**: 验证测试计划的可行性和完整性。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
-## 4. 约束 (Constraints)
+## 4. 评分卡 (Scorecard)
+| 维度 | 权重 | 标准 | 检查项 |
+| :--- | :--- | :--- | :--- |
+| **测试策略** | 35% | 清晰、全面 | 1. 是否明确了测试范围？<br>2. 是否定义了测试方法？<br>3. 是否包含准入/准出标准？ |
+| **资源与进度** | 35% | 合理、具体 | 1. 资源分配是否明确？<br>2. 进度安排是否合理？<br>3. 关键里程碑是否清晰？ |
+| **工程规范** | 30% | 符合 CBS 规范 | 1. 术语使用是否规范？<br>2. Markdown 格式是否标准？ |
 
-### 4.1 核心原则
-- **Context-First**: 必须基于用户的实际系统特性和质量要求，拒绝脱离实际的测试规划。
-- **Verification-Driven**: 所有的测试计划必须有明确的验证标准和评估方法。
-- **Standard-Compliance**: 所有输出必须严格遵循SSRD标准。
-
-### 4.2 测试规划约束
-- **Test Coverage Standards**: 测试覆盖必须全面，涵盖功能和非功能需求。
-- **Methodology Standards**: 测试方法必须科学、有效、可重现。
-- **Quality Gate Standards**: 质量门禁必须明确、可衡量、可执行。
-
-### 4.3 工程规范
-- **目录结构**: 必须遵循 `{skill-name}/` 根目录下 `SKILL.md` / `standards/` / `templates/` / `reports/` / `examples/` 的标准结构。
-- **Link Standards**:
-  - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/测试计划文档标准.md](standards/测试计划文档标准.md)`。
-
-## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
-
-| 维度 | 权重 | 检查项 (Checklist) |
-| :--- | :--- | :--- |
-| **计划完整性** | 25% | - [ ] 是否包含完整的测试策略？<br>- [ ] 是否定义了测试类型？<br>- [ ] 是否规划了测试环境？<br>- [ ] 是否明确了测试范围？ |
-| **资源规划** | 25% | - [ ] 人员安排是否合理？<br>- [ ] 工具选择是否适当？<br>- [ ] 时间计划是否可行？<br>- [ ] 预算分配是否明确？ |
-| **标准定义** | 20% | - [ ] 准入标准是否明确？<br>- [ ] 退出标准是否合理？<br>- [ ] 质量指标是否可衡量？<br>- [ ] 通过标准是否清晰？ |
-| **风险管理** | 15% | - [ ] 是否识别了测试风险？<br>- [ ] 应对措施是否可行？<br>- [ ] 应急计划是否完善？<br>- [ ] 风险监控是否到位？ |
-| **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的系统需求是否来自用户输入？**<br>- [ ] **所有的测试规划是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
+## 5. 输出规范 (Output Standards)
+- **文件格式**: Markdown (`.md`)
+- **命名规范**: `doc-ssrd-测试计划文档.md`
+- **语言**: 中文 (技术术语保持英文)
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+对于未达到标准（Score < 100 或存在 Critical 缺陷）的产物：
+1. **记录问题**: 在 `docs/records/` 下生成问题清单。
+2. **参考 SSOT**: 遵循 [CBS-大模型产物闭环评审迭代规范](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物闭环评审迭代规范.md) 进行修复与迭代。

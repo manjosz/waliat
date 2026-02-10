@@ -54,7 +54,7 @@ metadata:
 *   **Relaxed Constexpr**: 充分利用 C++14 放宽的 `constexpr` 限制（允许循环、分支）。
 
 ## 6. 验收标准 (Verification Scorecard)
-> **Pass Line**: 100/100. Fatal Error 必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. Fatal Error 必须重写。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

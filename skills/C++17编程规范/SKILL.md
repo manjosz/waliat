@@ -49,13 +49,10 @@ description: Generate and audit C++17 code (生成与审计C++17代码) to enfor
 - **不确定性标注**:
   - `[需查证: 目标编译器对特定C++17特性的支持程度]`
 
-### Step 3: Verify (验收与闭环)
+### Step 3: Verify (验收)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
 - **Feature Scan**: 显式扫描潜在的 C++17 特性使用机会。
-- **Loop**: 
-  - 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-  - 若得分 = 100，输出最终结果。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终代码。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
 ## 4. 约束 (Constraints)
 ### 4.1 核心原则
@@ -80,7 +77,7 @@ description: Generate and audit C++17 code (生成与审计C++17代码) to enfor
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++17 Standard](https://isocpp.org/std/the-standard)`.
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或工程违规均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -90,12 +87,7 @@ description: Generate and audit C++17 code (生成与审计C++17代码) to enfor
 | **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的C++17特性在目标环境是否可用？**<br>- [ ] **是否误用了C++20/23特性当作C++17特性？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点（如未充分利用 C++17 特性）。
-2.  **Correct**: 修正错误逻辑，优化代码质量。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
 
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：

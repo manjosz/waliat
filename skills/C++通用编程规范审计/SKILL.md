@@ -91,7 +91,7 @@ description: Audit C++ programming standards (审计C++通用编程规范) to en
 | [standards/modern-cpp-rules.md](standards/modern-cpp-rules.md) | **The Law** (通用规范) | 在 **Step 2 (Audit)** 和 **Step 4 (Optimize)** 阶段，作为判定和修复的依据。 |
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -101,11 +101,7 @@ description: Audit C++ programming standards (审计C++通用编程规范) to en
 | **准确性 (Accuracy)** | 10% | - [ ] 审计结果是否准确（无误报/漏报）？<br>- [ ] 引用标准是否正确？ |
 
 ## 6. Failure Handling (违规处理)
-如果审计得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，优化代码/文档质量。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
+如果审计得分 < 100，禁止交付结果。
 
 ## 7. 约束与规范
 本SKILL必须完全遵循《C++通用编程规范》中的所有规范、标准和约束：

@@ -15,10 +15,9 @@ description: 专用于审计《C++20编程规范》SKILL中 standards 目录下�
 1.  **Target Audit**: 强制评审《C++20软件研发专家》standards 目录下的所有内容，确保符合 LNS v3.0 规范。
 2.  **Compliance Guard**: 确保文档内容逻辑严密、无幻觉，且涵盖所有必要的安全约束（如 libwalicpp 内存规范）。
 3.  **Report Generation**: 评审完成后，必须生成结构化的评审报告 (Audit Report)。
-4.  **Auto-Optimization**: 根据评审报告，自动优化《C++20软件研发专家》的 standards 文档，实现闭环修复。
 
 ## 3. Workflow (工作流)
-遵循 **"Initialize -> Audit -> Report -> Optimize"** 的闭环流程：
+遵循 **"Initialize -> Audit -> Report"** 的流程：
 
 ### Step 1: Initialize (锁定目标)
 - **Target**: 锁定 `../C++20软件研发专家/standards/` 目录下的所有 Markdown 文件。
@@ -35,11 +34,6 @@ description: 专用于审计《C++20编程规范》SKILL中 standards 目录下�
   - **Score**: 总体评分 (0-100)。
   - **Issues**: 发现的问题列表（P0/P1/P2）。
   - **Suggestions**: 具体的修改建议或修正后的内容片段。
-
-### Step 4: Optimize (自动优化)
-- **Auto-Fix**: 读取评审报告中的 Suggestions。
-- **Apply**: 使用文件操作工具（`SearchReplace` / `Write`）将修正内容写入目标 standards 文件。
-- **Verify**: 再次快速扫描，确保修改未引入新错误。
 
 ## 4. Constraints (约束)
 ### 4.1 核心原则
@@ -59,7 +53,7 @@ description: 专用于审计《C++20编程规范》SKILL中 standards 目录下�
 - **Atomic Updates**: 修改规则时，尽量保持原子性（Atomic），避免破坏文档结构。
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 100/100. 任何 P0 级违规或幻觉均为 **Fatal Error**。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何 P0 级违规或幻觉均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -69,12 +63,7 @@ description: 专用于审计《C++20编程规范》SKILL中 standards 目录下�
 | **可执行性 (Actionability)** | 15% | - [ ] **每条规则是否都提供了 正确/错误 (Good/Bad) 代码示例？**<br>- [ ] **违规处理流程是否具备可操作性？** |
 
 ## 6. Failure Handling (违规处理)
-如果审计得分 < 100，必须触发 **Mandatory Optimization Loop**：
-1.  **Report**: 在评审报告中详细列出所有扣分点。
-2.  **Plan**: 制定针对性的优化方案（例如：“新增 RULE-MEM-002 补充内存销毁宏的说明”）。
-3.  **Execute**: 执行 `Step 4: Optimize`，自动修改相应的 Standards 文档。
-4.  **Re-Audit**: 对修改后的文档进行二次评审。
-5.  **Pass**: 只有当二次评审得分达到 100 分时，才视为任务完成。
+如果审计得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
 
 ## 7. 约束与规范
 本SKILL必须完全遵循《C++通用编程规范》中的所有规范、标准和约束：

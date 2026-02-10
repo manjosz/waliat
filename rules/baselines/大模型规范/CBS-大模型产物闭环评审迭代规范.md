@@ -64,6 +64,14 @@ metadata:
 - **Convergence**: 每次迭代必须提高得分，否则强制终止。
 - **Stop Condition**: 达到 100分 或 达到最大迭代次数。
 
+### 1.5 审计产物管理规范 (Audit Artifact Management)
+- **Standard Location**: 审计报告必须且只能存放在唯一的标准路径（相对于 LNS 根目录）：
+  - `records/audit_reports`
+  - *Rationale*: 审计报告属于动态生成的历史记录（Time-series Records），而非静态构建资源（Assets），必须严格归档于 `records` 目录。
+- **Forbidden Locations**: 严禁将审计报告存放在 `assets` 目录、Skill 内部目录（如 `skills/*/reports/`）或项目根目录。
+- **Naming Convention**: 文件名**必须中文优先**（除非特殊技术限制），命名格式强制为：`审计报告_{对象名}_{日期}.json` (或 .md)。
+- **Auto-Cleanup**: 生成新报告时，必须检查并清理违规路径（含 `assets/audit_reports`）下的历史遗留报告。
+
 ## 2. 闭环评审机制 (Closed-loop Review Mechanism)
 
 ### 2.1 评分体系 (Scoring System)

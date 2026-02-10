@@ -1,13 +1,3 @@
----
-name: knowledge
-description: 领域知识库
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 领域知识 (Knowledge)
 
 ## 1. 为什么要用这个
@@ -31,7 +21,21 @@ LLM 存在知识幻觉和知识截止日期。为了让 Agent 懂业务、懂特
 -   `knowledge/公司财务报销制度.pdf`: 供行政 Agent 参考。
 -   `knowledge/legacy-system-api-docs/`: 遗留系统接口文档。
 
-## 6. 标准与约束
--   **真实性**: 知识内容必须真实可靠，标明来源。
--   **命名**: 允许保留原始文件名（中文/空格），建议新文件使用 Kebab-case。
--   **格式**: Markdown 为主，支持 PDF/TXT 等纯文本格式。
+## 6. 标准与约束 (Standards & Constraints)
+
+### 6.1 核心原则
+1.  **真实性 (Truthfulness)**: 知识内容必须真实可靠，严禁存入未经验证的猜测。所有外部知识必须标明来源（Source）。
+2.  **单一来源 (SSOT)**: 避免重复存储相同知识的不同版本。
+
+### 6.2 命名规范
+-   **保留文件名**: 允许保留原始文件的命名格式（包括中文、空格），以便于人类检索和对照。
+-   **新文件**: 推荐使用 **Kebab-case** (短横线连接)，例如 `http-protocol-guide.md`。
+
+### 6.3 格式规范
+-   **首选格式**: **Markdown (.md)**。这是 LLM 最友好的格式。
+-   **支持格式**: PDF, TXT, JSON (结构化数据)。
+-   **禁止格式**: 专有二进制格式 (如 doc, xls)，除非作为附件存档。
+
+### 6.4 维护与更新
+-   定期清理过时文档。
+-   对于频繁变更的知识（如 API 文档），建议配置自动同步脚本。

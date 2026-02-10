@@ -16,5 +16,5 @@ The quality of a SKILL directly determines the quality of the LLM's output. A po
 2.  **Context Loss**: Missing atomic structure causes context window overflow.
 3.  **Inconsistency**: Lack of strict rules leads to variable outputs.
 
-## The 100-Point Loop
-The "Audit -> Fix -> Verify" loop is the core mechanism to ensure quality. We do not accept "good enough"; we only accept "perfect compliance".
+## The 100-Point Standard
+The "Audit -> Verify" process is the core mechanism to ensure quality. We do not accept "good enough"; we only accept "perfect compliance".

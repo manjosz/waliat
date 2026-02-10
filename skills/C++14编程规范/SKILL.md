@@ -56,7 +56,7 @@ description: Generate and audit C++14 code (生成与审计C++14代码) to enfor
   > *Thinking*: "此处使用了 `new` 创建智能指针，在 C++14 中应替换为 `std::make_unique` 以保证异常安全..."
 - **Code Generation**: 生成符合 C++14 规范的代码。
 
-### Step 3: Verify (验收与闭环)
+### Step 3: Verify (验收)
 - **Self-Review**: 使用 **Scorecard** 自检。
 - **Refine**: 若发现违规（如未使用 `auto` 推导复杂返回类型），立即修正。
 
@@ -72,7 +72,7 @@ description: Generate and audit C++14 code (生成与审计C++14代码) to enfor
 - **Quality Assurance**: 质量验证见 `standards/quality-assurance.md`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. Fatal Error 必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或 UB 均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

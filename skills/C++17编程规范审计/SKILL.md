@@ -15,10 +15,9 @@ description: Audit C++17 programming standards (审计C++17编程规范) to enfo
 2.  **Enforce C++17 Best Practices**: 强制使用 C++17 特性（`if constexpr`, structured bindings, `std::optional`）替代传统写法。
 3.  **Optimize Performance**: 提升代码性能，合理利用 C++17 并发和并行特性。
 4.  **Ensure Standard Compliance**: 确保代码完全符合 C++17 ISO 标准，充分发挥标准特性。
-5.  **Quality Assurance Loop**: 执行"评审-打分-修复-再评审"的闭环流程，直到达到 100 分。
 
 ## 3. Workflow (工作流)
-遵循 **LNS v3.0** 的 **"Initialize -> Audit -> Report -> Optimize -> Verify"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Initialize -> Audit -> Report -> Verify"** 流程：
 
 ### Step 1: Initialize (初始化)
 - 确认目标代码的 C++ 版本（C++17）。
@@ -35,13 +34,8 @@ description: Audit C++17 programming standards (审计C++17编程规范) to enfo
   - **Issues**: 问题列表（文件、行号、规则ID、修复建议）。
   - **Risk Assessment**: 潜在风险评估。
 
-### Step 4: Optimize (自动优化)
-- 针对 P0/P1 问题，生成修复后的代码片段。
-- **Constraints**: 修复方案必须严格遵循 C++17 标准。
-
-### Step 5: Verify (闭环验证)
-- **Check**: 对修复后的代码重新进行 Step 2 和 Step 3。
-- **Loop**: 若分数 < 100，重复 Step 4 和 Step 5，直到分数达到 100。
+### Step 4: Verify (验收)
+- **Check**: 对代码进行最终核查。
 
 ## 4. Constraints (约束)
 
@@ -61,7 +55,7 @@ description: Audit C++17 programming standards (审计C++17编程规范) to enfo
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++17 Standard](https://isocpp.org/std/the-standard)`。
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 100/100. 必须经过多次迭代修复，直到没有任何 P0/P1/P2 问题。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 必须经过多次迭代修复，直到没有任何 P0/P1/P2 问题。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -71,11 +65,7 @@ description: Audit C++17 programming standards (审计C++17编程规范) to enfo
 | **反幻觉 (Anti-Hallucination)** | 10% | - [ ] 所有C++17特性确认在目标环境中可用。<br>- [ ] 不使用C++20/23特性误认为是C++17特性。 |
 
 ## 6. Failure Handling (违规处理)
-如果审计得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，优化代码/文档质量。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
+如果审计得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。
 
 ## 7. 约束与规范
 本SKILL必须完全遵循《C++通用编程规范》中的所有规范、标准和约束：

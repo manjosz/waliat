@@ -1,13 +1,3 @@
----
-name: scripts
-description: 自动化维护脚本
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 维护脚本 (Scripts)
 
 ## 1. 为什么要用这个
@@ -31,9 +21,22 @@ Scripts 是 LNS 体系的“双手”。它将重复性的维护工作（如检�
 -   `python scripts/fix_front_matter.py`: 自动修复缺失的 Front Matter。
 -   `python scripts/maintain_lns.py merge-lns`: 合并文档。
 
-## 6. 标准与约束
--   **语言**: **必须** 使用 Python。
--   **版本**: **必须** 兼容 Python >= 3.14，且包含版本检查逻辑。
--   **命名**: `snake_case.py` (e.g., `lint_lns_global.py`)。
--   **自文档化**: 必须包含 `--help` 和清晰的文档字符串。
--   **定位区分**: 本目录仅包含通用工程运维脚本，特定规则的验证脚本请放置于 `rules/automation/` (参见 `rules/README.md` 中的“司法与行政分离”原则)。
+## 6. 标准与约束 (Standards & Constraints)
+
+### 6.1 语言与环境
+-   **语言**: **必须** 使用 Python。禁止使用 Shell/Batch 脚本（除非用于引导 Python）。
+-   **版本**: **必须** 兼容 Python >= 3.14。
+-   **版本检查**: 脚本头部必须包含运行时版本检查逻辑，非兼容环境应快速失败 (Fail-Fast)。
+
+### 6.2 命名与风格
+-   **文件名**: 使用 `snake_case.py` (e.g., `lint_lns_global.py`)。
+-   **代码风格**: 必须符合 `CBS-Python编程规范.md`。
+
+### 6.3 文档化 (Self-Documentation)
+-   **Help**: 必须支持 `--help` 参数，输出清晰的使用说明。
+-   **Docstrings**: 必须包含模块级和函数级文档字符串。
+
+### 6.4 定位约束
+-   本目录 (`scripts/`) 仅包含通用工程运维脚本。
+-   特定规则的验证脚本（Lint/Check）请放置于 `rules/automation/`。
+-   请参阅 `../rules/README.md` 中的“司法与行政分离”原则。

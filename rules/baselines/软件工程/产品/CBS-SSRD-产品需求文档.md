@@ -56,7 +56,7 @@ metadata:
 
 ## 3. 验证与验收 (Verification & Acceptance)
 
-> **Pass Line**: 100/100.
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
 
 | 维度 | 权重 | 检查项 | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |

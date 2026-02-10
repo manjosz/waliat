@@ -41,5 +41,5 @@ SKILL 必须引导模型展示思考过程。
 > Conclusion: File is invalid due to raw memory allocation."
 
 ## 3. Continuous Improvement (持续改进)
-- **Feedback Loop**: 收集用户对 SKILL 生成内容的反馈（Thumbs up/down）。
+- **Feedback Mechanism**: 收集用户对 SKILL 生成内容的反馈（Thumbs up/down）。
 - **Bad Case Analysis**: 对每一次生成质量不达标的 Case 进行复盘，更新 `Bad Examples`。

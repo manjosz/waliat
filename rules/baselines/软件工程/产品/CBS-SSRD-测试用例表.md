@@ -51,7 +51,7 @@ metadata:
 | **预期结果** | 20% | - [ ] 结果是否具体可测（非“操作成功”）？ |
 | **覆盖率** | 20% | - [ ] 是否包含 Sad Path？ |
 
-> **Pass Line**: 100/100 (Refer to Audit Spec). 预期结果模糊 (e.g. "it works") 为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 预期结果模糊 (e.g. "it works") 为 Fatal Error。
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 升级为 P-S-E-P 模型，新增 Post-condition 和测试数据约束。

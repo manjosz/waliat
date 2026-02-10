@@ -52,7 +52,7 @@ metadata:
 | **专业性** | 20% | - [ ] 是否分离了执行细节？<br>- [ ] 结论是否基于事实而非情怀？ |
 | **结论明确性** | 10% | - [ ] 结论是否唯一 (Go/No-Go)？ |
 
-> **Pass Line**: 100/100 (Refer to Audit Spec). ROI 无数据支撑或无数据来源为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. ROI 无数据支撑或无数据来源为 Fatal Error。
 
 ## Appendix: 输出模板 (Standard Template)
 

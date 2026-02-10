@@ -1,13 +1,3 @@
----
-name: skills
-description: 可复用的 Agent 技能库
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 原子技能 (Skills)
 
 ## 1. 为什么要用这个
@@ -32,8 +22,6 @@ Agent 需要与外部世界交互，直接生成代码执行存在安全风险�
 -   **Input**: `message`, `files`
 -   **Output**: `commit_hash`
 
-## 6. 标准与约束
--   **命名**: `{skill-name}/` (Kebab-case)。
--   **原子性**: 一个 Skill 只做一件事 (Single Responsibility)。
--   **无状态**: Skill 执行应尽量无状态，输入输出明确。
--   **规范**: 严格遵循 `rules/baselines/大模型规范/CBS-Agent-Skill.md`。
+## 6. 参考标准 (Reference)
+详细的 Skill 构建规范，请参阅：
+- [CBS-Agent-Skill.md](../rules/baselines/大模型规范/CBS-Agent-Skill.md)

@@ -137,7 +137,7 @@ def check_directory_content_alignment(skill_path):
                 pass
     
     # 类似地检查其他目录...
-    reports_dir = skill_path / "reports"
+    reports_dir = skill_path / "assets" / "data" / "reports"
     if reports_dir.exists():
         # reports应该包含分析、报告相关内容
         pass
@@ -147,7 +147,7 @@ def check_directory_content_alignment(skill_path):
         # scripts应该包含自动化、处理等脚本
         pass
     
-    templates_dir = skill_path / "templates"
+    templates_dir = skill_path / "assets" / "templates"
     if templates_dir.exists():
         # templates应该包含文档、格式等模板
         pass

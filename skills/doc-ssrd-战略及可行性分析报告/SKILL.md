@@ -29,7 +29,6 @@ description: Generate, audit, and optimize Strategic Feasibility Analysis Report
     - 评审指定战略及可行性分析报告相关功能是否完全符合职能范围。
     - 基于 LNS v3.0 标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
-    - 强制执行"生成-审计-修复"闭环。
   - **优化指定战略及可行性分析报告**:
     - **内容和职能边界符合性**: 保证被优化的战略及可行性分析报告的内容和职能边界和相关数据必须符合用户需求。
     - **正确可用性**: 保证被优化的战略及可行性分析报告的内容和职能边界和相关数据必须正确可用（新生成的相关数据必须自测）。
@@ -55,11 +54,10 @@ description: Generate, audit, and optimize Strategic Feasibility Analysis Report
 2.  **审计 (Audit)**: 审查现有战略及可行性分析报告的SSRD合规性、反幻觉能力和工程规范。
 3.  **修复 (Fix)**: 自动修复审计中发现的 P0/P1 错误，确保合规性。
 4.  **优化 (Optimize)**: 优化战略及可行性分析报告的结构，提升模型触发准确率和输出质量。
-5.  **强制闭环 (Enforce Loop)**: 强制执行"修复-验证"闭环，直至 100 分。
-6.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
+5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Initialize -> Analyze -> Verify Loop"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Initialize -> Analyze -> Verify"** 流程：
 
 ### Step 1: Initialize (初始化)
 - **Target**: 确定战略及可行性分析报告的主题和范围。
@@ -74,11 +72,10 @@ description: Generate, audit, and optimize Strategic Feasibility Analysis Report
 - **Strategic Alignment**: 确保战略与公司整体战略的一致性。
 - **Structure**: 遵循SSRD标准的战略及可行性分析报告结构。
 
-### Step 3: Verify (闭环验证)
+### Step 3: Verify (验证)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
 - **Completeness Scan**: 扫描是否遗漏了战略及可行性分析的关键要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
 ## 4. 约束 (Constraints)
 
@@ -98,7 +95,7 @@ description: Generate, audit, and optimize Strategic Feasibility Analysis Report
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/战略及可行性分析报告标准.md](standards/战略及可行性分析报告标准.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -109,9 +106,4 @@ description: Generate, audit, and optimize Strategic Feasibility Analysis Report
 | **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的业务背景是否来自用户输入？**<br>- [ ] **所有的推断是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。

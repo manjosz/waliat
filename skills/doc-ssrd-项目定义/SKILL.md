@@ -46,11 +46,10 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
 - **Deliverables (交付物)**: 明确最终交付产物及其验收标准。
 - **思维链 (CoT)**: 在生成文档前，推演各要素之间的逻辑一致性 (例如：交付物是否覆盖了所有需求)。
 
-### Step 3: Verify (验收与闭环)
+### Step 3: Verify (验收)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
 - **Completeness Scan**: 扫描是否遗漏了 SSRD 模型中的任一要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
 ## 4. 约束 (Constraints)
 
@@ -69,7 +68,7 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[reference/SSRD项目定义规范.md](reference/SSRD项目定义规范.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -79,9 +78,4 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
 | **反幻觉 (Anti-Hallucination)** | 25% | - [ ] **引用的业务背景是否来自用户输入？**<br>- [ ] **所有的推断是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。

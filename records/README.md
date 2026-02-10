@@ -1,13 +1,3 @@
----
-name: records
-description: 运行记录与审计日志
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 运行记录 (Records)
 
 ## 1. 为什么要用这个
@@ -30,9 +20,20 @@ AI 系统具有不可解释性和随机性。为了让 AI 的行为可追溯、�
 -   `records/chat/2026-02/20260210-01-python-migration/`: 某次 Python 迁移任务的完整对话记录。
 -   `records/audit/2026-Q1-compliance-report.md`: 2026年第一季度合规审计报告。
 
-## 6. 标准与约束
--   **不可篡改**: 历史记录原则上只读，禁止随意修改 (WORM)。
--   **自动化**: 由机器自动生成或追加，减少人为干预。
--   **目录结构**:
-    -   `chat/`: 对话日志与索引。
-    -   `audit/`: 合规性审查报告。
+## 6. 标准与约束 (Standards & Constraints)
+
+### 6.1 核心原则
+1.  **不可篡改 (Immutability)**: 历史记录原则上是 **只读 (Read-Only)** 的。一旦生成，禁止人为修改内容（WORM - Write Once Read Many）。
+2.  **自动化 (Automation)**: 日志必须由系统自动生成或追加，严禁依赖人工手动记录。
+3.  **完整性 (Integrity)**: 必须记录完整的上下文，而不仅仅是结果。
+
+### 6.2 目录结构规范
+-   `chat/`: 存放所有 Chat Session 的原始记录、索引文件。
+-   `audit/`: 存放生成的合规性审查报告、统计报表。
+
+### 6.3 存储格式
+-   **Chat Logs**: 推荐使用 JSONL (Line-delimited JSON) 或 Markdown。
+-   **Audit Reports**: 使用 Markdown。
+
+### 6.4 隐私与安全
+-   严禁明文记录敏感信息（如密码、API Key）。必须在写入前进行脱敏处理。

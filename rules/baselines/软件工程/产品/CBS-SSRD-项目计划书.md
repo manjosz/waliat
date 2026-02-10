@@ -38,7 +38,7 @@ metadata:
 - [ ] 是否定义了变更管理流程 (CR Process)？
 - [ ] 是否分离了技术/产品决策？
 
-> **Pass Line**: 100/100 (Refer to Audit Spec).
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 WBS-R-C 模型 (新增 Change Management)。

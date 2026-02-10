@@ -29,7 +29,6 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
     - 评审指定里程碑文档相关功能是否完全符合职能范围。
     - 基于 LNS v3.0 标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
-    - 强制执行"生成-审计-修复"闭环。
   - **优化指定里程碑文档**:
     - **内容和职能边界符合性**: 保证被优化的里程碑文档的内容和职能边界和相关数据必须符合用户需求。
     - **正确可用性**: 保证被优化的里程碑文档的内容和职能边界和相关数据必须正确可用（新生成的相关数据必须自测）。
@@ -55,18 +54,17 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
 2.  **审计 (Audit)**: 审查现有里程碑文档的SSRD合规性、反幻觉能力和工程规范。
 3.  **修复 (Fix)**: 自动修复审计中发现的 P0/P1 错误，确保合规性。
 4.  **优化 (Optimize)**: 优化里程碑文档的结构，提升模型触发准确率和输出质量。
-5.  **强制闭环 (Enforce Loop)**: 强制执行"修复-验证"闭环，直至 100 分。
-6.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
+5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Define -> Plan -> Verify Loop"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Define -> Plan -> Verify"** 流程：
 
 ### Step 1: Define (定义)
 - **Target**: 定义项目关键里程碑。
 - **Input**: 用户提供的项目阶段、关键节点、交付成果等。
 - **Output**: 确定里程碑的关键要素和定义标准。
 
-### Step 2: Plan (规划/执行)
+### Step 2: Plan (规划)
 - **Milestone Identification**: 识别项目中的关键里程碑节点。
 - **Success Criteria**: 定义每个里程碑的完成标准。
 - **Timeline Setting**: 设定里程碑的时间节点。
@@ -75,11 +73,10 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
 - **Review Process**: 规划里程碑评审流程。
 - **Structure**: 遵循SSRD标准的里程碑文档结构。
 
-### Step 3: Verify (闭环验证)
+### Step 3: Verify (验证)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
 - **Completeness Scan**: 扫描是否遗漏了里程碑文档的关键要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
 ## 4. 约束 (Constraints)
 
@@ -99,7 +96,7 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/里程碑文档标准.md](standards/里程碑文档标准.md)`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或主观臆断均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -110,9 +107,4 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
 | **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的项目信息是否来自用户输入？**<br>- [ ] **所有的里程碑设定是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。

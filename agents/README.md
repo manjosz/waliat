@@ -1,13 +1,3 @@
----
-name: agents
-description: 存放 Agent 定义与系统提示词
-license: Apache-2.0
-compatibility: LNS v3.0+
-metadata:
-  version: 1.0
-  author: LNS Architect
----
-
 # 智能体 (Agents)
 
 ## 1. 为什么要用这个
@@ -44,8 +34,6 @@ Agent 是 LNS 体系的决策中枢与执行主体。将 Agent 定义标准化�
 - Always output in Markdown.
 ```
 
-## 6. 标准与约束
--   **命名**: `{agent-name}-agent.md` (e.g., `code-review-agent.md`)。
--   **单一职责**: 每个 Agent 专注解决一类特定问题。
--   **引用标准**: 必须遵循 `rules/baselines/` 中的 CBS 标准。
--   **禁止**: 不包含具体业务代码，代码应放在 `scripts/` 或 `skills/` 中。
+## 6. 参考标准 (Reference)
+详细的 Agent 定义与构建规范，请参阅：
+- [CBS-Agent.md](../rules/baselines/大模型规范/CBS-Agent.md)

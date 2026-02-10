@@ -26,6 +26,6 @@
 2.  **Code Verify**: 建议的修复代码是否符合 C++14 标准？
 3.  **Tone Check**: 语气是否专业、客观？
 
-### 3.2 Feedback Loop (反馈闭环)
+### 3.2 Feedback Handling (反馈处理)
 - 若用户质疑审计结果，需重新查阅 ISO C++14 标准文档进行核实。
 - 若确认误报，必须更新 `standards/audit-criteria.md` 中的 Edge Case 说明。

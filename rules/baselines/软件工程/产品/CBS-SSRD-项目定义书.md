@@ -88,7 +88,7 @@ metadata:
 
 ## 3. 验证与验收 (Verification & Acceptance)
 
-> **Pass Line**: 100/100 (Refer to Audit Spec).
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
 
 | 维度 | 权重 | 检查项 | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |
@@ -181,4 +181,4 @@ metadata:
 -   [ ] 所有 Functional Requirements 均已实现并通过测试。
 -   [ ] NFRs 指标达标 (附测试报告)。
 -   [ ] 技术选型文档完整且经过评审。
--   [ ] 文档完整且无幻觉 (LNS Scorecard 100分)。
+- [ ] 文档完整且无幻觉 (基于 LNS Scorecard 评分)。

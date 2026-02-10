@@ -55,7 +55,7 @@ metadata:
 *   **std::optional Over Pointers**: 可选值必须使用 `std::optional`，禁止使用裸指针模拟可选语义。
 
 ## 6. 验收标准 (Verification Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或工程违规均为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 Fatal Error。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

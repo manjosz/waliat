@@ -29,7 +29,6 @@ description: Generate, audit, and optimize Interface Specification Documents (�
     - 评审指定接口规范文档相关功能是否完全符合职能范围。
     - 基于 LNS v3.0 标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
-    - 强制执行"生成-审计-修复"闭环。
   - **优化指定接口规范文档**:
     - **内容和职能边界符合性**: 保证被优化的接口规范文档的内容和职能边界和相关数据必须符合用户需求。
     - **正确可用性**: 保证被优化的接口规范文档的内容和职能边界和相关数据必须正确可用（新生成的相关数据必须自测）。
@@ -55,64 +54,36 @@ description: Generate, audit, and optimize Interface Specification Documents (�
 2.  **审计 (Audit)**: 审查现有接口规范文档的SSRD合规性、反幻觉能力和工程规范。
 3.  **修复 (Fix)**: 自动修复审计中发现的 P0/P1 错误，确保合规性。
 4.  **优化 (Optimize)**: 优化接口规范文档的结构，提升模型触发准确率和输出质量。
-5.  **强制闭环 (Enforce Loop)**: 强制执行"修复-验证"闭环，直至 100 分。
-6.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
+5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Analyze -> Specify -> Verify Loop"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Analyze -> Specify -> Verify"** 流程：
 
 ### Step 1: Analyze (分析)
-- **Target**: 分析接口需求和交互场景。
-- **Input**: 用户提供的功能需求、数据格式、通信协议等。
-- **Output**: 确定接口规范的关键要素和约束条件。
+- **Input Analysis**: 分析用户需求、代码库现状及上下文。
+- **Standard Check**: 检索并加载最新的 CBS 接口规范标准。
 
-### Step 2: Specify (规范/执行)
-- **API Endpoints**: 定义接口端点和HTTP方法。
-- **Request Parameters**: 规范请求参数及其类型、格式。
-- **Response Format**: 定义响应格式和数据结构。
-- **Error Handling**: 规范错误码和异常处理机制。
-- **Authentication & Authorization**: 定义认证授权机制。
-- **Rate Limiting**: 规范频率限制策略。
-- **Structure**: 遵循SSRD标准的接口规范文档结构。
+### Step 2: Specify (定义)
+- **Structure Generation**: 根据 `doc-ssrd-接口规范文档.md` 模板生成/更新文档结构。
+- **Content Population**: 填充接口定义、参数说明、返回值示例等核心内容。
+- **Refinement**: 优化描述清晰度，消除歧义。
 
-### Step 3: Verify (闭环验证)
+### Step 3: Verify (验证)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
-- **Completeness Scan**: 扫描是否遗漏了接口规范的关键要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Consistency Check**: 验证接口定义与实际代码实现的一致性。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
-## 4. 约束 (Constraints)
+## 4. 评分卡 (Scorecard)
+| 维度 | 权重 | 标准 | 检查项 |
+| :--- | :--- | :--- | :--- |
+| **结构完整性** | 30% | 必须包含所有必填章节 | 1. 是否包含 `1. 概述`？<br>2. 是否包含 `2. 接口列表`？<br>3. 是否包含 `3. 数据字典`？ |
+| **内容准确性** | 40% | 描述准确，无歧义 | 1. 接口路径、方法是否准确？<br>2. 参数类型、必填项是否明确？<br>3. 返回值示例是否真实有效？ |
+| **工程规范** | 30% | 符合 CBS 接口规范 | 1. 命名是否符合规范（如 RESTful）？<br>2. 错误码定义是否规范？<br>3. Markdown 格式是否标准？ |
 
-### 4.1 核心原则
-- **Context-First**: 必须基于用户的实际业务场景和功能需求，拒绝脱离实际的接口定义。
-- **Verification-Driven**: 所有的接口规范必须有明确的验证手段。
-- **Standard-Compliance**: 所有输出必须严格遵循SSRD标准。
-
-### 4.2 规范约束
-- **API Standards**: 接口定义必须符合RESTful或其他公认的API设计规范。
-- **Parameter Validation Standards**: 参数验证规则必须明确且一致。
-- **Error Code Standards**: 错误码定义必须统一且具有可读性。
-
-### 4.3 工程规范
-- **目录结构**: 必须遵循 `{skill-name}/` 根目录下 `SKILL.md` / `standards/` / `templates/` / `reports/` / `examples/` 的标准结构。
-- **Link Standards**:
-  - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/接口规范文档标准.md](standards/接口规范文档标准.md)`。
-
-## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
-
-| 维度 | 权重 | 检查项 (Checklist) |
-| :--- | :--- | :--- |
-| **接口完整性** | 25% | - [ ] 是否包含清晰的接口列表？<br>- [ ] 是否定义了请求方法和路径？<br>- [ ] 是否描述了请求参数？<br>- [ ] 是否定义了响应格式？ |
-| **参数规范性** | 25% | - [ ] 参数类型是否明确？<br>- [ ] 参数验证规则是否清晰？<br>- [ ] 必填/可选参数是否标识？<br>- [ ] 参数示例是否提供？ |
-| **错误处理** | 20% | - [ ] 是否定义了错误码？<br>- [ ] 错误信息是否明确？<br>- [ ] 异常场景是否覆盖？<br>- [ ] 重试机制是否说明？ |
-| **安全机制** | 15% | - [ ] 认证机制是否明确？<br>- [ ] 授权策略是否清晰？<br>- [ ] 数据加密是否考虑？<br>- [ ] 频率限制是否定义？ |
-| **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的功能需求是否来自用户输入？**<br>- [ ] **所有的接口设计是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
+## 5. 输出规范 (Output Standards)
+- **文件格式**: Markdown (`.md`)
+- **命名规范**: `doc-ssrd-接口规范文档.md` (或根据模块命名，如 `api-user-spec.md`)
+- **语言**: 中文 (技术术语保持英文)
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物闭环评审迭代规范]。

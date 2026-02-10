@@ -62,7 +62,7 @@ metadata:
 | **错误处理** | 20% | - [ ] 是否列出了错误码？<br>- [ ] 状态码使用是否正确？ |
 | **命名规范** | 20% | - [ ] URL 是否遵循 RESTful 规范（名词复数等）？ |
 
-> **Pass Line**: 100/100 (Refer to Audit Spec). 无 JSON 示例或 URL 动词混用为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 无 JSON 示例或 URL 动词混用为 Fatal Error。
 
 ## 4. 版本管理
 - **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。

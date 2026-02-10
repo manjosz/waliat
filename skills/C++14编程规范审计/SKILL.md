@@ -46,8 +46,8 @@ description: Audit C++14 programming standards and code (审计C++14编程规范
 ### Step 3: Report (生成报告)
 - 生成 `reports/audit_report.md`，必须包含 `Target Skill Overview`。
 
-### Step 4: Verify (闭环验证)
-- 若有修复，重新审计直至满分。
+### Step 4: Verify (验收)
+- **Final Check**: 只有当得分达到 100 分时，方可输出最终结果。
 
 ## 4. Constraints (约束)
 ### 4.1 核心原则
@@ -60,7 +60,7 @@ description: Audit C++14 programming standards and code (审计C++14编程规范
 - **Quality Assurance**: 见 `standards/quality-assurance.md`。
 
 ## 5. Scorecard (验收标准)
-> **Pass Line**: 100/100.
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范].
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

@@ -9,10 +9,10 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
 - **Author**: System
 - **Version**: 3.0
 - **Language**: Chinese
-- **Description**: 专门用于对《SKILL生成标准》进行审计、评审、打分，并进入迭代优化直到100分的闭环流程。一旦启动此SKILL，其唯一任务就是审计《SKILL生成标准》，确保其能够引导大模型生成高质量、意图精准、格式语义适配的其他SKILL。
+- **Description**: 专门用于对《SKILL生成标准》进行审计、评审、打分。一旦启动此SKILL，其唯一任务就是审计《SKILL生成标准》，确保其能够引导大模型生成高质量、意图精准、格式语义适配的其他SKILL。
 
 ## 2. Workflow (工作流)
-遵循 **LNS v3.0** 的 **"Initialize -> Audit -> Report -> Optimize -> Verify"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Initialize -> Audit -> Report -> Optimize -> Verify"** 流程：
 
 ### Step 1: Initialize (初始化)
 - 确认审计目标为《SKILL生成标准》。
@@ -35,9 +35,8 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
 - 针对 P0/P1 问题，生成修复后的代码片段或结构优化建议。
 - **Constraints**: 修复方案必须确保大模型能更好理解和执行意图。
 
-### Step 5: Verify (闭环验证)
+### Step 5: Verify (验收)
 - **Check**: 对《SKILL生成标准》修复后重新进行审计。
-- **Loop**: 若分数 < 100，重复 Step 4 和 Step 5，直到分数达到 100。
 - **Intent Validation**: 确保优化后的标准能让大模型完整体会意图。
 
 ## 3. Constraints (约束)
@@ -92,7 +91,7 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
     - **作用**: 存放枚举表、映射表、默认配置、历史基线等；作为脚本或模型的输入数据源。
 
 ## 4. Scorecard (验收标准)
-> **Pass Line**: 100/100. 任何幻觉或工程违规均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -103,12 +102,7 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
 | **意图传达 (Intent Clarity)** | 15% | - [ ] 《SKILL生成标准》能让大模型完整体会意图。<br>- [ ] 《SKILL生成标准》指令清晰、无歧义。<br>- [ ] 《SKILL生成标准》工作流程可执行、可验证。<br>- [ ] 《SKILL生成标准》是否包含单一职责设计原则？<br>- [ ] 《SKILL生成标准》是否包含渐进披露设计原则？<br>- [ ] 《SKILL生成标准》是否包含可组合性设计原则？<br>- [ ] 《SKILL生成标准》是否包含可审计性设计原则？ | 
 
 ## 5. Failure Handling (违规处理)
-如果《SKILL生成标准》审计得分 < 100：
-1.  **Locate**: 定位《SKILL生成标准》中违规文件和规则 ID，特别关注影响大模型意图理解的部分。
-2.  **Refer**: 查阅 `standards/audit-criteria.md` 获取详细修复指导。
-3.  **Correct**: 根据规则定义生成修复方案，确保《SKILL生成标准》能让大模型更好地理解意图。
-4.  **Verify**: 对《SKILL生成标准》重新运行审计，直至 100 分。
-5.  **Loop**: 重复上述步骤，确保《SKILL生成标准》能让大模型完整体会意图并输出符合标准的内容。
+如果《SKILL生成标准》审计得分 < 100，禁止交付结果。
 
 ## 6. 参考依据
 本SKILL专门用于审计以下LNS v3.0规范：
@@ -126,7 +120,6 @@ description: Audit "SKILL Generation Standard" and its derivatives (审计《SKI
 >
 > • **审计目标**：确保《SKILL生成标准》能引导大模型生成高质量、意图精准、格式语义适配的其他SKILL
 > • **执行标准**：严格按照standards/audit-criteria.md中的P0/P1/P2规则进行逐项检查
-> • **闭环要求**：持续迭代优化修复，直至《SKILL生成标准》达到100/100分
 > • **交付承诺**：完成审计后生成完整的audit_report.md并进入下一阶段
 >
 > 审计工作现在开始...

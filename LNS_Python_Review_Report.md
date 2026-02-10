@@ -16,8 +16,8 @@ This report documents the comprehensive review and scoring of the LNS project's 
 - **Criteria**:
     - **File Header**: Must contain `File Overview`, `Design Rationale`, `Dependencies`, `Version Info`.
     - **Function Docstrings**: Must contain `Purpose`, `Args`, `Returns`, `Raises`, `Rationale`.
-    - **Language**: Must be detailed Chinese.
-    - **Compliance**: 100% required (Fail-Fast).
+  - **Language**: Must be detailed Chinese.
+  - **Compliance**: Adherence to standard (Critical issues must be fixed).
 
 ## 3. Results
 

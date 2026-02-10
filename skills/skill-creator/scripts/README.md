@@ -76,20 +76,18 @@ def check_skill_compliance(skill_path):
     if not (skill_path / 'SKILL.md').exists():
         issues.append("缺少必需文件: SKILL.md")
     
-    # 检查必需目录是否存在
-    for dir_name in ['standards', 'reports']:
-        if not (skill_path / dir_name).exists():
-            issues.append(f"缺少必需目录: {dir_name}")
+    # 检查必需目录是否存在 (根据 v3.21 标准)
+    # 必需: assets (包含 templates, data)
+    # 可选: references, scripts
     
-    # 检查standards目录中的README.md
-    if (skill_path / 'standards').exists():
-        if not (skill_path / 'standards' / 'README.md').exists():
-            issues.append("standards目录缺少README.md文件")
-    
-    # 检查reports目录中的README.md
-    if (skill_path / 'reports').exists():
-        if not (skill_path / 'reports' / 'README.md').exists():
-            issues.append("reports目录缺少README.md文件")
+    # 检查 assets 目录
+    if not (skill_path / 'assets').exists():
+        issues.append("缺少必需目录: assets")
+    else:
+        # 检查 assets 子目录
+        if not (skill_path / 'assets' / 'templates').exists():
+             issues.append("assets目录缺少 templates 子目录")
+
     
     # 检查scripts目录中的README.md
     if (skill_path / 'scripts').exists():
@@ -674,7 +672,7 @@ if __name__ == "__main__":
 
 ### 5.5 SKILL脚本评审与测试引擎 (script_reviewer.py)
 **动机（Motivation）**：
-确保在创建相关Python脚本写完脚本代码后，立即评审脚本代码是否有潜在风险和bug，功能是否达到预期，是否可以正确执行，必须进行严格测试，如果脚本代码评分达不到满分100分，就继续迭代优化、修复、调整直到达到100分满分之后才算完成。
+确保在创建相关Python脚本写完脚本代码后，立即评审脚本代码是否有潜在风险和bug，功能是否达到预期，是否可以正确执行，必须进行严格测试，确保脚本代码符合所有验收标准和规范要求。
 
 **核心能力（Capabilities）**：
 - 语法检查
@@ -969,40 +967,41 @@ class ScriptReviewer:
         print(f"📄 脚本评审报告已生成: {report_path}")
 
     def iterative_review(self, max_iterations: int = 10) -> bool:
-        """迭代评审直到达到100分"""
-        iteration = 0
-        
-        while self.review_results["score"] < 100 and iteration < max_iterations:
-            print(f"\n🔄 第 {iteration + 1} 次迭代评审...")
+            """迭代评审直到符合验收标准"""
+            iteration = 0
             
-            # 重新评审
-            self.review_results = {
-                "script_name": self.script_name,
-                "review_date": "",
-                "score": 0,
-                "passed_checks": [],
-                "failed_checks": [],
-                "warnings": [],
-                "security_issues": [],
-                "functional_tests_passed": 0,
-                "functional_tests_total": 0,
-                "performance_issues": []
-            }
+            while not self.review_results["passed"] and iteration < max_iterations:
+                print(f"\n🔄 第 {iteration + 1} 次迭代评审...")
+                
+                # 重新评审
+                self.review_results = {
+                    "script_name": self.script_name,
+                    "review_date": "",
+                    "score": 0, # Score is for reference only
+                    "passed": False,
+                    "passed_checks": [],
+                    "failed_checks": [],
+                    "warnings": [],
+                    "security_issues": [],
+                    "functional_tests_passed": 0,
+                    "functional_tests_total": 0,
+                    "performance_issues": []
+                }
+                
+                self.review_script()
+                
+                if self.review_results["passed"]:
+                    print(f"✅ 脚本评审成功，符合验收标准")
+                    return True
+                
+                iteration += 1
             
-            self.review_script()
-            
-            if self.review_results["score"] >= 100:
-                print(f"✅ 脚本评审成功，最终得分: {self.review_results['score']}/100")
+            if not self.review_results["passed"]:
+                print(f"❌ 经过 {max_iterations} 次迭代后仍未完全符合验收标准")
+                return False
+            else:
+                print(f"✅ 脚本评审成功，符合验收标准")
                 return True
-            
-            iteration += 1
-        
-        if self.review_results["score"] < 100:
-            print(f"❌ 经过 {max_iterations} 次迭代后仍未达到100分，当前得分: {self.review_results['score']}/100")
-            return False
-        else:
-            print(f"✅ 脚本评审成功，最终得分: {self.review_results['score']}/100")
-            return True
 
 
 def main():

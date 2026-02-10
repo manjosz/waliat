@@ -10,7 +10,7 @@ metadata:
 
 ﻿---
 name: cbs-cpp-universal
-description: C++ 通用编程规范，作为所有 C++ 开发的基石，定义跨平台、安全、高性能的核心标准。通过闭环评审迭代机制确保内容质量达到100分完美标准。
+description: C++ 通用编程规范，作为所有 C++ 开发的基石，定义跨平台、安全、高性能的核心标准。通过严格的验收机制确保内容质量符合评分规范。
 license: Apache-2.0
 compatibility: LNS v3.0+
 metadata:
@@ -1338,7 +1338,7 @@ ReadResult try_read_file(const std::string& path, std::string& content) {
 > 违反 RULE-EXCP-002：必须提供适当的错误处理机制，不能忽略可能的错误情况。
 
 ## 9. 验收标准 (Verification Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或工程违规均为 Fatal Error。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或工程违规均为 Fatal Error。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -1396,4 +1396,4 @@ public:
 - v3.1 (2026-02-10): 增强左右值语义和命名规范说明
 - v3.2 (2026-02-10): 添加命名规范总结表格，提高可读性
 - v3.3 (2026-02-10): 修复编码问题，完善文档结构
-- v3.4 (2026-02-10): 通过闭环评审迭代达到100分标准
+- v3.4 (2026-02-10): 通过闭环评审迭代达到验收标准

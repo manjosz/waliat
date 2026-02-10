@@ -5,12 +5,12 @@ license: Apache-2.0
 compatibility: LNS v3.0+
 compliance: rules/baselines/大模型规范/CBS-大模型产物闭环评审迭代规范.md
 metadata:
-  version: 2.0
+  version: 2.2
   author: LNS Architect
   status: Published
 ---
 
-# LNS 体系总纲 (LNS Constitution) v2.0
+# LNS 体系总纲 (LNS Constitution) v2.2
 
 > **定位**: LNS (LLM-Native Standards) 体系的底层“操作系统”规范与最高宪法。
 > **功能**: 定义目录结构、命名规范、合规审计标准与自检流程。
@@ -18,14 +18,51 @@ metadata:
 
 ---
 
-# 0. 定义与愿景 (Definition & Vision)
+# 0. 标准概览 (Standard Overview)
 
-## 0.1 什么是 LNS？
-**LNS (LLM-Native Standards)** 是一套专为 **大语言模型 (LLM)** 与 **人类工程师** 高效协作而设计的 **工程化标准协议栈**。它作为 **“中间件” (Middleware)**，通过 **结构化上下文** 与 **声明式约束**，消除人类模糊意图与机器精确执行之间的鸿沟。
+## 0.1 核心目的 (Purpose)
+建立一套专为 **大语言模型 (LLM)** 与 **人类工程师** 高效协作的 **工程化标准协议栈 (LNS)**。作为 **“中间件” (Middleware)**，通过 **结构化上下文** 与 **声明式约束**，消除人类模糊意图与机器精确执行之间的鸿沟，实现 **Zero-Shot** 高质量交付。
 
-## 0.2 核心愿景 (Core Vision)
-**从模糊的人类意图 (Vague Intent) 到可执行的机器现实 (Executable Reality)。**
-让大模型不仅是“超级实习生”，更成为具备判断力与架构思维的“资深合伙人”，实现 **Zero-Shot** 高质量交付。
+## 0.2 解决的核心问题 (Problem Solved)
+1.  **Ambiguity (模糊意图)**: 人类指令 ("写个脚本") 缺乏边界，导致机器执行偏差。
+2.  **Inconsistency (非标执行)**: 缺乏统一目录与命名规范，导致项目熵增。
+3.  **Hallucination (幻觉风险)**: 缺乏 SSOT (Single Source of Truth) 约束，导致 AI 臆造事实。
+4.  **Inefficiency (协作低效)**: 缺乏 "Agent vs Skill" 的明确分工，导致机制与策略耦合。
+
+## 0.3 适用场景 (When to Use)
+- **Project Initialization**: 新项目立项时，构建标准目录树。
+- **Development**: 编写代码、文档或定义 Agent/Skill 时。
+- **Audit**: 执行 `maintain_lns.py` 进行合规性审查时。
+- **Collaboration**: 人机协作或多 Agent 协作时，作为最高仲裁标准。
+
+## 0.4 核心概念定义 (Core Concepts)
+
+### Agent vs Skill
+
+在 LNS 体系中，Agent 与 Skill 是"大脑"与"手脚"的关系，两者遵循 **机制与策略分离 (Separation of Mechanism and Policy)** 原则。
+
+#### 1. 协作关系详解 (Mechanism vs. Policy)
+
+- **策略 (Agent/Docs)**：决定 **要做什么**（例如：“我们需要评审代码质量”）。
+- **机制 (Skill)**：决定 **怎么做**（例如：运行 `check_comments.py` 脚本，按 5 段式标准检查注释，输出 Markdown 报告）。
+
+#### 2. 核心对比表 (Core Comparison)
+
+| 维度 | Agent (智能体) | Skill (技能) |
+| :--- | :--- | :--- |
+| **隐喻** | **大脑 (Brain) / 人格 (Persona)** | **手脚 (Hands) / 工具 (Tools)** |
+| **关注点** | **WHO (谁)** & **INTENT (意图)** | **WHAT (做什么)** & **HOW (怎么做)** |
+| **核心职责** | 负责决策、规划、理解上下文、扮演特定角色。 | 负责具体的执行、计算、数据处理、标准化输出。 |
+| **性质** | **策略层 (Policy)**：定义“要解决什么问题”。 | **机制层 (Mechanism)**：定义“如何具体解决问题”。 |
+| **输入** | 自然语言 (Natural Language) / 上下文 (Context) | 结构化参数 (Structured Args) / 文件路径 |
+| **输出** | 决策 / 计划 / 对话 (Decision/Plan/Conversation) | 工件 (Artifact) / 数据 (Data) / 状态码 |
+| **状态** | **Stateful (有状态)**：维护会话历史与记忆。 | **Stateless (无状态)**：幂等执行，不依赖隐式上下文。 |
+| **错误处理** | 重规划 / 寻求人类介入 (Re-plan/Ask) | 快速失败 / 抛出异常 (Fail-Fast/Raise) |
+| **复用性** | 低 (Context-bound) | 高 (Context-agnostic) |
+| **存储位置** | `LNS/agents/` | `LNS/skills/` |
+
+> **协作总结**：当你需要一个“人”来思考和规划时，你是在定义 **Agent**；当你需要这个“人”具备某种具体的、可重复执行的专业能力（如写代码、查规范）时，你是在为他安装 **Skill**。
+
 
 ---
 
@@ -34,8 +71,9 @@ metadata:
 
 ## 1.1 核心原则 (Core Principles)
 1.  **机制与策略分离 (Separation of Mechanism and Policy)**:
-    -   **策略 (Policy/What)**: CBS 文档仅定义静态标准、结构与验收模型。
-    -   **机制 (Mechanism/How)**: 执行流程、生成指令与审计逻辑由 Skill/Agent 动态接管，严禁硬编码在标准文档中。
+    -   **原则**: 严格遵循 `0.4 核心概念定义` 中的分层原则。
+    -   **约束**: 标准文档 (Policy) 仅定义“是什么” (静态标准)；执行逻辑 (Mechanism) 必须封装在 Skill/Agent 中，严禁在文档中硬编码具体脚本或命令。
+    -   **解耦原则**: 所有非 SSOT 标准文档仅提供评分与验收标准，**严禁**定义“闭环优化到100分才可交付”或“小于100分禁止交付”的强制性阻断逻辑。该逻辑由 `CBS-大模型产物闭环评审迭代规范` 独占。
 2.  **中文优先 (Chinese-First)**:
     -   **强制**: 在不影响工程工具（如 Git, CI/CD）兼容性的前提下，文件内容与命名**必须**使用中文，以降低资深母语者的认知成本。
 3.  **技术栈锁定 (Tech Stack Locking)**:
@@ -48,7 +86,7 @@ metadata:
     -   **例外 (Exceptions)**:
         -   **Python 脚本/模块**: 必须使用 **snake_case** (e.g., `lint_lns_global.py`) 以符合 Python 导入规范。
         -   **特定文档**: 遵循 `1.3 命名与归档规范` 中定义的特定格式（如 `CBS-{Description}.md`）。
-        -   **Knowledge Base**: `knowledge/` 目录下允许保留原始文件名（包含空格或非标准字符），但建议新建文件遵循 Kebab-case。
+        -   **Knowledge Base**: `knowledge/` 目录下允许保留原始文件名（包含空格或非标准字符），但新建文件必须遵循 Kebab-case。
 5.  **单一真理 (Single Source of Truth)**:
     -   严禁重复定义，必须使用引用。
 6.  **文件编码**:
@@ -65,10 +103,13 @@ metadata:
         3.  **解决了什么问题**
         4.  **怎么使用**
         5.  **使用相关示例**
-        6.  **标准与约束**
+        6.  **参考标准 (Reference)**
+    -   **标准自包含 (Standard Self-Containment)**:
+        -   **推荐**: 对于仅适用于该特定目录的管理规范（如 Knowledge 的命名、Records 的保留策略），应直接包含在 README 的 **6. 标准与约束** 章节中，以保持文档的自封闭性。
+        -   **例外**: 对于跨目录共用的通用标准（如 Python 编程规范），必须在 `rules/baselines/` 中定义 CBS 文档并引用。
 
 ## 1.2 标准目录树 (Standard Directory Structure)
-仅一级目录强制全英文规范，其他目录推荐 Kebab-case。
+仅一级目录强制全英文规范，其他非标准规范规定的目录及文档优先使用 Kebab-case 风格中文命名。
 
 ```text
 LNS/
@@ -220,4 +261,11 @@ LNS/
 ## 4.2 脚本规范
 - **必须实现**: `--help` 参数，清晰的文档字符串。
 - **编码规范**: 遵循 `rules/baselines/` 中的 Python 编程规范（如有）。
+
+---
+
+# 5. 版本管理 (Version Control)
+- **v2.2**: 重构 Section 0，对齐 `CBS-大模型产物闭环评审迭代规范` (v3.2)，引入 Purpose/Problem/When 三要素，明确 Agent vs Skill 核心定义。
+- **v2.1**: 定义 Agent vs Skill 协作关系与核心对比表。
+- **v2.0**: 确立 LNS 体系总纲，定义目录结构与核心原则。
 

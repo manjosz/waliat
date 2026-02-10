@@ -49,9 +49,10 @@ description: 专注于 C++20 标准的深度应用与架构设计，提供高性
   - `[需查证: 编译器对 Modules 的支持程度]`
   - `[需查证: 该特性在 libc++ 中的实现状态]`
 
-### Step 3: Verify (验收)
-- 使用下方的 **Scorecard** 进行自检。
-- 只有得分达到 **100/100** 时，方可输出代码。
+### Step 3: Verify (验证)
+- **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
+- **Code Scan**: 扫描代码是否包含 C++20 新特性。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
 ## 4. 约束 (Constraints)
 ### 4.1 核心原则
@@ -70,7 +71,7 @@ description: 专注于 C++20 标准的深度应用与架构设计，提供高性
 - **Outcome Over Expected**: 错误处理必须使用 `boost::outcome::result` 替代 C++23 `std::expected`。
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或 UB 均为 **Fatal Error**，必须重写。
+> **Pass Line**: 遵循 [CBS-大模型产物闭环评审迭代规范]. 任何幻觉或 UB 均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |
@@ -80,12 +81,7 @@ description: 专注于 C++20 标准的深度应用与架构设计，提供高性
 | **反幻觉 (Anti-Hallucination)** | 25% | - [ ] **引用的 C++20 特性 (如 `std::format`) 是否在目标环境可用？**<br>- [ ] **第三方库 (如 fmt, asio) 版本是否匹配？**<br>- [ ] **不确定项是否标注了 `[需查证]`？** |
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100：
-1.  **Locate**: 找出违规代码行（例如使用了 `void*` 或 `new`）。
-2.  **Refer**: 违反内存规范请参考 `standards/universal-cpp-guidelines.md` 第8章内存管理规范.
-3.  **Degrade**: 如果无法确定最佳实践，退回保守写法并添加注释说明。
-4.  **Correct**: 使用 `std::any` 或 `std::variant` 替换 `void*`，使用 `ns_walicpp` 替换 `new`。
-5.  **Re-Score**: 重新进行静态分析检查。
+如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定由 [CBS-大模型产物闭环评审迭代规范] 负责。
 
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：

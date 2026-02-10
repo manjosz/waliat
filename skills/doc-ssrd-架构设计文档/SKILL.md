@@ -29,7 +29,6 @@ description: Generate, audit, and optimize Architectural Design Documents (生�
     - 评审指定架构设计文档相关功能是否完全符合职能范围。
     - 基于 LNS v3.0 标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
-    - 强制执行"生成-审计-修复"闭环。
   - **优化指定架构设计文档**:
     - **内容和职能边界符合性**: 保证被优化的架构设计文档的内容和职能边界和相关数据必须符合用户需求。
     - **正确可用性**: 保证被优化的架构设计文档的内容和职能边界和相关数据必须正确可用（新生成的相关数据必须自测）。
@@ -55,64 +54,39 @@ description: Generate, audit, and optimize Architectural Design Documents (生�
 2.  **审计 (Audit)**: 审查现有架构设计文档的SSRD合规性、反幻觉能力和工程规范。
 3.  **修复 (Fix)**: 自动修复审计中发现的 P0/P1 错误，确保合规性。
 4.  **优化 (Optimize)**: 优化架构设计文档的结构，提升模型触发准确率和输出质量。
-5.  **强制闭环 (Enforce Loop)**: 强制执行"修复-验证"闭环，直至 100 分。
-6.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
+5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Analyze -> Design -> Verify Loop"** 闭环流程：
+遵循 **LNS v3.0** 的 **"Analyze -> Design -> Verify"** 流程：
 
 ### Step 1: Analyze (分析)
-- **Target**: 分析系统需求和技术约束。
-- **Input**: 用户提供的功能需求、性能要求、技术栈限制等。
-- **Output**: 确定架构设计的关键要素和约束条件。
+- **Input Analysis**: 分析业务需求、非功能性需求（NFR）及约束条件。
+- **Standard Check**: 检索并加载最新的 CBS 架构设计标准。
 
-### Step 2: Design (设计/执行)
-- **Architectural Patterns**: 选择合适的架构模式（如微服务、分层架构、事件驱动等）。
-- **Component Design**: 设计系统组件及其交互关系。
-- **Technology Stack**: 确定技术选型和工具链。
-- **Data Flow**: 定义数据流向和处理流程。
-- **Security Considerations**: 考虑安全设计要点。
-- **Scalability & Performance**: 规划扩展性和性能优化方案。
-- **Structure**: 遵循SSRD标准的架构设计文档结构。
+### Step 2: Design (设计)
+- **Architecture Style**: 确定系统架构风格（如微服务、单体、事件驱动）。
+- **Component Design**: 定义核心组件、模块划分及交互关系。
+- **Data Design**: 设计数据模型、存储方案及数据流向。
+- **Diagram Generation**: 生成架构图（C4模型）、时序图等。
 
-### Step 3: Verify (闭环验证)
+### Step 3: Verify (验证)
 - **Self-Review**: 使用下方的 **Scorecard** 进行严格自检。
-- **Completeness Scan**: 扫描是否遗漏了架构设计的关键要素。
-- **Loop**: 若得分 < 100，**必须** 自动进入 "Modify -> Re-Verify" 循环，直至满分。
-- **Final Output**: 只有得分达到 **100/100** 时，方可输出最终结果。
+- **Alignment Check**: 验证架构设计是否满足业务需求和 NFR。
+- **Final Output**: 确认所有检查项均已通过，且无 Critical 级别的问题。
 
-## 4. 约束 (Constraints)
+## 4. 评分卡 (Scorecard)
+| 维度 | 权重 | 标准 | 检查项 |
+| :--- | :--- | :--- | :--- |
+| **架构合理性** | 40% | 满足需求，高内聚低耦合 | 1. 架构风格是否适用？<br>2. 模块划分是否清晰？<br>3. 是否考虑了扩展性和维护性？ |
+| **完整性** | 30% | 包含所有关键视图 | 1. 是否有逻辑架构图？<br>2. 是否有部署架构图？<br>3. 是否有数据架构说明？ |
+| **工程规范** | 30% | 符合 CBS 架构规范 | 1. 图表是否清晰规范？<br>2. 技术选型是否有据可依？<br>3. Markdown 格式是否标准？ |
 
-### 4.1 核心原则
-- **Context-First**: 必须基于用户的实际业务场景和需求，拒绝脱离实际的架构设计。
-- **Verification-Driven**: 所有的架构决策必须有明确的理由和验证手段。
-- **Standard-Compliance**: 所有输出必须严格遵循SSRD标准。
-
-### 4.2 设计约束
-- **Architecture Pattern Standards**: 架构模式选择必须符合系统规模和业务特点。
-- **Component Design Standards**: 组件设计必须遵循高内聚、低耦合原则。
-- **Technology Selection Standards**: 技术选型必须考虑团队能力、维护成本和未来扩展。
-
-### 4.3 工程规范
-- **目录结构**: 必须遵循 `{skill-name}/` 根目录下 `SKILL.md` / `standards/` / `templates/` / `reports/` / `examples/` 的标准结构。
-- **Link Standards**:
-  - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/架构设计文档标准.md](standards/架构设计文档标准.md)`。
-
-## 5. 验收标准 (Scorecard)
-> **Pass Line**: 100/100. 任何幻觉或主观臆断均为 **Fatal Error**，必须重写。
-
-| 维度 | 权重 | 检查项 (Checklist) |
-| :--- | :--- | :--- |
-| **架构完整性** | 25% | - [ ] 是否包含清晰的架构概述？<br>- [ ] 是否定义了系统组件和它们的关系？<br>- [ ] 是否描述了数据流向？<br>- [ ] 是否考虑了安全设计？ |
-| **技术合理性** | 25% | - [ ] 技术选型是否合理？<br>- [ ] 架构模式是否适合业务需求？<br>- [ ] 性能考虑是否充分？<br>- [ ] 扩展性设计是否合理？ |
-| **设计决策** | 20% | - [ ] 是否提供了决策依据？<br>- [ ] 是否考虑了替代方案？<br>- [ ] 是否评估了风险？<br>- [ ] 是否有回滚计划？ |
-| **实现可行性** | 15% | - [ ] 设计是否可实现？<br>- [ ] 是否考虑了开发资源？<br>- [ ] 是否评估了实施难度？<br>- [ ] 时间安排是否合理？ |
-| **反幻觉 (Anti-Hallucination)** | 15% | - [ ] **引用的技术要求是否来自用户输入？**<br>- [ ] **所有的架构决策是否有事实依据？**<br>- [ ] **不确定的信息是否已标注 `[需查证]`？**<br>- [ ] **是否符合《大模型AI输出防幻觉规范和约束》的所有强制要求？** |
+## 5. 输出规范 (Output Standards)
+- **文件格式**: Markdown (`.md`)
+- **命名规范**: `doc-ssrd-架构设计文档.md`
+- **语言**: 中文 (技术术语保持英文)
 
 ## 6. 违规处理 (Failure Handling)
-如果自检得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，补充缺失要素。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
-5.  **Stop**: 禁止在未达 100 分的情况下交付结果。
+对于未达到标准（Score < 100 或存在 Critical 缺陷）的产物：
+1. **记录问题**: 在 `docs/records/` 下生成问题清单。
+2. **参考 SSOT**: 遵循 [CBS-大模型产物闭环评审迭代规范](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物闭环评审迭代规范.md) 进行修复与迭代。
