@@ -1,0 +1,144 @@
+{
+  "scripts": [
+    {
+      "name": "cpp11_validator",
+      "path": "./cpp11_validator.py",
+      "trigger_timing": "在代码提交前或定期检查时运行，用于验证C++代码是否符合C++11编程规范",
+      "function_description": "检查C++代码的C++11特性使用、语法规范和标准符合性",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--exclude-patterns"],
+      "motivation": "为确保代码符合C++11标准，自动化验证C++代码是否使用了C++11特性或违反了C++11规范，减少人工审查工作量",
+      "capabilities": [
+        "检查C++11特性的正确使用（如auto、lambda、智能指针）",
+        "验证移动语义的正确实现",
+        "检查constexpr和noexcept的使用"
+      ],
+      "problem_solved": "确保所有C++代码都符合C++11标准，避免使用更高版本的特性或不当使用C++11特性",
+      "out_of_scope": [
+        "修复代码问题",
+        "执行编译操作"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "smart_pointer_checker",
+      "path": "./smart_pointer_checker.py",
+      "trigger_timing": "在代码审查过程中运行，验证资源管理是否符合C++11标准",
+      "function_description": "检查代码中智能指针的使用是否符合C++11最佳实践",
+      "dependencies": ["python3"],
+      "parameters": ["--analyze-file", "--report-format"],
+      "motivation": "C++11强调RAII原则和智能指针的使用，检查代码中智能指针的使用是否符合最佳实践",
+      "capabilities": [
+        "检查std::unique_ptr的使用",
+        "验证std::shared_ptr的正确使用",
+        "检测裸指针的不安全使用"
+      ],
+      "problem_solved": "防止内存泄漏和资源管理问题，确保代码符合C++11的资源管理最佳实践",
+      "out_of_scope": [
+        "修复代码中的资源管理问题",
+        "验证业务逻辑的正确性"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "auto_ptr_detector",
+      "path": "./auto_ptr_detector.py",
+      "trigger_timing": "在代码迁移或现代化过程中运行，检测需要更新的代码",
+      "function_description": "检测代码中已弃用的std::auto_ptr使用",
+      "dependencies": ["python3"],
+      "parameters": ["--scan-path", "--output-report"],
+      "motivation": "C++11中std::auto_ptr已被弃用，需要检测代码中是否仍在使用这一危险特性",
+      "capabilities": [
+        "检测std::auto_ptr的使用",
+        "标记需要替换为std::unique_ptr的位置",
+        "提供迁移建议"
+      ],
+      "problem_solved": "防止使用已弃用的危险特性，确保代码的现代性和安全性",
+      "out_of_scope": [
+        "自动替换代码中的auto_ptr",
+        "验证替换后的代码正确性"
+      ],
+      "boundaries": "仅进行检测和报告，不修改源代码"
+    },
+    {
+      "name": "lambda_formatter",
+      "path": "./lambda_formatter.py",
+      "trigger_timing": "在代码审查期间，验证Lambda表达式是否符合规范",
+      "function_description": "确保Lambda表达式的使用符合C++11规范和项目编码风格",
+      "dependencies": ["python3"],
+      "parameters": ["--check-complexity", "--validate-capture"],
+      "motivation": "确保Lambda表达式的使用符合C++11规范和项目编码风格",
+      "capabilities": [
+        "检查Lambda捕获列表的使用",
+        "验证Lambda参数和返回类型",
+        "检查Lambda表达式的复杂度"
+      ],
+      "problem_solved": "保持Lambda表达式的一致性和可读性",
+      "out_of_scope": [
+        "重构复杂的Lambda表达式",
+        "评估Lambda性能"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "rvalue_ref_analyzer",
+      "path": "./rvalue_ref_analyzer.py",
+      "trigger_timing": "在审查包含移动语义的代码时运行",
+      "function_description": "分析右值引用和移动语义的正确使用，防止移动后使用等错误",
+      "dependencies": ["python3"],
+      "parameters": ["--analyze-moves", "--check-after-move"],
+      "motivation": "分析右值引用和移动语义的正确使用，防止移动后使用等错误",
+      "capabilities": [
+        "检测移动构造函数的实现",
+        "验证移动赋值操作符",
+        "分析std::move的使用"
+      ],
+      "problem_solved": "确保移动语义的正确实现，避免性能问题和运行时错误",
+      "out_of_scope": [
+        "修复移动语义错误",
+        "性能基准测试"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "move_semantic_benchmark",
+      "path": "./move_semantic_benchmark.py",
+      "trigger_timing": "在性能关键代码的开发过程中运行",
+      "function_description": "验证移动语义是否带来预期的性能提升",
+      "dependencies": ["python3", "pytest"],
+      "parameters": ["--benchmark-file", "--compare-mode"],
+      "motivation": "验证移动语义是否带来预期的性能提升",
+      "capabilities": [
+        "比较拷贝和移动操作的性能",
+        "生成性能报告",
+        "检测移动操作是否被正确触发"
+      ],
+      "problem_solved": "确保移动语义的实现有效提升了性能",
+      "out_of_scope": [
+        "优化性能问题",
+        "深度性能剖析"
+      ],
+      "boundaries": "仅进行性能测试，不修改源代码"
+    },
+    {
+      "name": "nullptr_checker",
+      "path": "./nullptr_checker.py",
+      "trigger_timing": "在代码审查期间，验证空指针使用是否符合C++11规范",
+      "function_description": "确保代码使用C++11的nullptr而不是NULL或0",
+      "dependencies": ["python3"],
+      "parameters": ["--check-null", "--suggest-replacement"],
+      "motivation": "确保代码使用C++11的nullptr而不是NULL或0",
+      "capabilities": [
+        "检测NULL和0的使用",
+        "验证nullptr的正确使用",
+        "提供替换建议"
+      ],
+      "problem_solved": "防止类型安全问题，确保代码使用C++11推荐的空指针表示方法",
+      "out_of_scope": [
+        "自动修复代码",
+        "类型推导验证"
+      ],
+      "boundaries": "仅进行检测和建议，不修改源代码"
+    }
+  ]
+}

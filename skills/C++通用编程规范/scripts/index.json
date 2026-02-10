@@ -1,0 +1,64 @@
+{
+  "scripts": [
+    {
+      "name": "cpp_style_checker.py",
+      "path": "./cpp_style_checker.py",
+      "trigger_timing": "在代码提交前或定期检查时运行，用于验证C++代码是否符合通用编程规范",
+      "function_description": "检查C++代码的命名规范、格式规范和通用性",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--exclude-patterns"],
+      "motivation": "自动化检查C++代码是否符合通用编程规范，减少人工审查工作量",
+      "capabilities": [
+        "检查命名规范符合性",
+        "验证固定宽度类型使用",
+        "检查RAII原则遵循情况"
+      ],
+      "problem_solved": "确保所有C++代码都符合通用编程规范，提高代码一致性",
+      "out_of_scope": [
+        "修复代码问题",
+        "执行编译操作"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "cross_platform_validator.py",
+      "path": "./cross_platform_validator.py",
+      "trigger_timing": "在跨平台代码开发过程中运行，验证代码的可移植性",
+      "function_description": "验证C++代码的跨平台兼容性",
+      "dependencies": ["python3"],
+      "parameters": ["--target-platforms", "--source-files"],
+      "motivation": "确保C++代码能够在不同平台上正常编译和运行",
+      "capabilities": [
+        "检查固定宽度类型使用",
+        "验证字节序处理",
+        "检查平台相关代码"
+      ],
+      "problem_solved": "避免平台差异导致的编译错误和运行时错误",
+      "out_of_scope": [
+        "性能优化",
+        "功能测试"
+      ],
+      "boundaries": "仅验证代码兼容性，不执行实际编译"
+    },
+    {
+      "name": "resource_management_analyzer.py",
+      "path": "./resource_management_analyzer.py",
+      "trigger_timing": "在代码审查过程中运行，分析资源管理是否符合规范",
+      "function_description": "分析C++代码的资源管理是否遵循RAII和0/3/5法则",
+      "dependencies": ["python3"],
+      "parameters": ["--analyze-file", "--check-rule-of-five"],
+      "motivation": "确保C++代码正确管理资源，避免内存泄漏和资源竞争",
+      "capabilities": [
+        "检查RAII原则遵循情况",
+        "验证析构函数实现",
+        "检查拷贝和移动语义"
+      ],
+      "problem_solved": "防止资源泄漏和对象生命周期管理问题",
+      "out_of_scope": [
+        "性能分析",
+        "功能验证"
+      ],
+      "boundaries": "仅进行静态分析，不执行代码"
+    }
+  ]
+}

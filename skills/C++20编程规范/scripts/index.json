@@ -1,0 +1,144 @@
+{
+  "scripts": [
+    {
+      "name": "cpp20_validator.py",
+      "path": "./cpp20_validator.py",
+      "trigger_timing": "在代码提交前或定期检查时运行，用于验证C++代码是否符合C++20编程规范",
+      "function_description": "检查C++代码的C++20特性使用、语法规范和标准符合性",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--exclude-patterns"],
+      "motivation": "为确保代码符合C++20标准，自动化验证C++代码是否使用了C++20特性或违反了C++20规范，减少人工审查工作量",
+      "capabilities": [
+        "检查C++20特性的正确使用（如Concepts、Coroutines、Modules、Ranges）",
+        "验证consteval和constexpr的使用",
+        "检查std::format和std::span的使用"
+      ],
+      "problem_solved": "确保所有C++代码都符合C++20标准，避免使用更高版本的特性或不当使用C++20特性",
+      "out_of_scope": [
+        "修复代码问题",
+        "执行编译操作"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "concept_checker.py",
+      "path": "./concept_checker.py",
+      "trigger_timing": "在代码审查过程中运行，验证Concepts是否符合C++20标准",
+      "function_description": "检查代码中Concepts的使用是否符合最佳实践，确保替代SFINAE",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "C++20强调Concepts的使用，检查代码中Concepts的使用是否符合最佳实践，确保替代SFINAE",
+      "capabilities": [
+        "检查Concepts的正确定义",
+        "验证requires子句的使用",
+        "检测SFINAE模式的使用"
+      ],
+      "problem_solved": "确保代码使用Concepts替代SFINAE，提高代码可读性和可维护性",
+      "out_of_scope": [
+        "修复Concepts定义",
+        "验证业务逻辑的正确性"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "coroutine_analyzer.py",
+      "path": "./coroutine_analyzer.py",
+      "trigger_timing": "在审查包含协程的代码时运行",
+      "function_description": "分析协程的使用是否正确，特别是frame生命周期和潜在的悬挂引用问题",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "分析协程的使用是否正确，特别是frame生命周期和潜在的悬挂引用问题",
+      "capabilities": [
+        "检测co_await和co_return的使用",
+        "分析协程frame的生命周期",
+        "检测潜在的悬挂引用问题"
+      ],
+      "problem_solved": "防止协程相关的内存安全问题和悬挂引用",
+      "out_of_scope": [
+        "修复协程实现",
+        "验证协程逻辑的正确性"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "ranges_transformer.py",
+      "path": "./ranges_transformer.py",
+      "trigger_timing": "在代码审查期间，验证Ranges使用是否符合规范",
+      "function_description": "确保代码使用Ranges管道而非传统循环，提升代码的声明式编程风格",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "确保代码使用Ranges管道而非传统循环，提升代码的声明式编程风格",
+      "capabilities": [
+        "检查std::views的使用",
+        "验证Ranges管道的正确性",
+        "检测传统for循环的使用"
+      ],
+      "problem_solved": "保持Ranges使用的规范性，推动从命令式向声明式编程的转变",
+      "out_of_scope": [
+        "重构循环为Ranges",
+        "性能基准测试"
+      ],
+      "boundaries": "仅提供分析结果，不修改源代码"
+    },
+    {
+      "name": "memory_pool_checker.py",
+      "path": "./memory_pool_checker.py",
+      "trigger_timing": "在代码审查期间，验证内存管理是否符合安全规范",
+      "function_description": "确保代码使用ns_walicpp::memory接口而非裸new/delete，提高内存安全性",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "确保代码使用ns_walicpp::memory接口而非裸new/delete，提高内存安全性",
+      "capabilities": [
+        "检测new/delete的使用",
+        "验证内存池接口的使用",
+        "检查安全销毁宏的使用"
+      ],
+      "problem_solved": "防止内存管理错误，确保使用安全的内存管理方式",
+      "out_of_scope": [
+        "自动修复内存管理",
+        "性能分析"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "compile_time_evaluator.py",
+      "path": "./compile_time_evaluator.py",
+      "trigger_timing": "在性能关键代码的开发过程中运行",
+      "function_description": "验证代码是否最大化使用编译期计算，提升程序运行时性能",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "验证代码是否最大化使用编译期计算，提升程序运行时性能",
+      "capabilities": [
+        "检查consteval和constexpr的使用",
+        "评估编译期计算的利用率",
+        "生成性能报告"
+      ],
+      "problem_solved": "确保代码充分利用C++20的编译期计算能力",
+      "out_of_scope": [
+        "优化性能问题",
+        "运行时性能分析"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    },
+    {
+      "name": "module_validator.py",
+      "path": "./module_validator.py",
+      "trigger_timing": "在使用C++20 Modules的代码审查期间运行",
+      "function_description": "验证C++20 Modules的使用是否符合规范，推动模块化开发",
+      "dependencies": ["python3"],
+      "parameters": ["--source-dir", "--analyze-file"],
+      "motivation": "验证C++20 Modules的使用是否符合规范，推动模块化开发",
+      "capabilities": [
+        "检查模块接口文件的使用",
+        "验证import/export语句",
+        "检测头文件包含的使用"
+      ],
+      "problem_solved": "确保代码使用Modules而非传统头文件，提高编译效率",
+      "out_of_scope": [
+        "重构头文件为Modules",
+        "构建系统集成"
+      ],
+      "boundaries": "仅进行静态分析，不修改源代码"
+    }
+  ]
+}

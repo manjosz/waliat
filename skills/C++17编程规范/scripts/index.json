@@ -1,0 +1,28 @@
+{
+  "skill_scripts_index": {
+    "skill_name": "C++17编程规范",
+    "skill_id": "cpp17-programming-standard",
+    "description": "C++17编程规范SKILL的脚本索引文件，定义了各脚本的触发时机、功能描述和调用方式",
+    "scripts": [
+      {
+        "name": "cpp17_compliance_checker.py",
+        "path": "./cpp17_compliance_checker.py",
+        "trigger_timing": "在C++代码生成完成后自动执行；在C++代码提交前进行预检查；定期批量检查现有C++代码的合规性",
+        "function_description": "C++17合规性检查脚本，确保生成的C++代码符合C++17标准和各项规范要求，自动检测常见的合规性问题",
+        "dependencies": ["python3"],
+        "parameters": ["--source-dir", "--exclude-patterns"],
+        "motivation": "确保生成的C++代码符合C++17标准和各项规范要求，自动检测常见的合规性问题",
+        "capabilities": [
+          "检查C++17特性使用是否正确",
+          "验证代码是否符合C++17标准",
+          "检查结构化绑定使用是否恰当",
+          "验证if constexpr使用是否正确"
+        ],
+        "problem_solved": "解决了手动检查C++17代码合规性效率低、易遗漏的问题",
+        "out_of_scope": "不修复发现的问题，仅报告合规性检查结果"
+      }
+    ],
+    "last_updated": "2026-01-29",
+    "version": "1.0.0"
+  }
+}

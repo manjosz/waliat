@@ -1,0 +1,64 @@
+{
+  "scripts": [
+    {
+      "name": "market_analysis.py",
+      "path": "./market_analysis.py",
+      "trigger_timing": "在进行市场分析或竞争情报收集时运行",
+      "function_description": "自动收集和分析市场数据、竞品信息和行业趋势",
+      "dependencies": ["python3"],
+      "parameters": ["--market-data-source", "--competitor-list"],
+      "motivation": "为产品战略制定提供准确的市场数据支持",
+      "capabilities": [
+        "自动收集市场数据",
+        "分析竞品功能和策略",
+        "生成市场趋势报告"
+      ],
+      "problem_solved": "减少手动收集和分析数据的时间，提高市场分析的准确性",
+      "out_of_scope": [
+        "产品功能的具体实现",
+        "技术架构设计"
+      ],
+      "boundaries": "仅进行数据分析，不涉及产品开发实现"
+    },
+    {
+      "name": "competitor_monitor.py",
+      "path": "./competitor_monitor.py",
+      "trigger_timing": "定期运行以监控竞争对手动态",
+      "function_description": "监控和分析竞争对手的产品更新和市场策略",
+      "dependencies": ["python3"],
+      "parameters": ["--monitor-frequency", "--competitor-config"],
+      "motivation": "及时了解竞争态势变化，支持战略调整决策",
+      "capabilities": [
+        "自动监控竞品更新",
+        "分析竞争策略变化",
+        "生成竞争情报报告"
+      ],
+      "problem_solved": "确保产品战略与市场变化保持同步",
+      "out_of_scope": [
+        "直接参与市场竞争",
+        "制定具体的竞争策略"
+      ],
+      "boundaries": "仅提供监控和分析，不制定具体应对策略"
+    },
+    {
+      "name": "product_roadmap_generator.py",
+      "path": "./product_roadmap_generator.py",
+      "trigger_timing": "在制定或更新产品路线图时运行",
+      "function_description": "基于市场数据和战略目标生成产品路线图建议",
+      "dependencies": ["python3"],
+      "parameters": ["--strategic-goals", "--market-insights"],
+      "motivation": "确保产品路线图与市场机会和战略目标对齐",
+      "capabilities": [
+        "分析战略目标优先级",
+        "生成路线图时间轴",
+        "评估资源分配合理性"
+      ],
+      "problem_solved": "提高产品路线图制定的科学性和一致性",
+      "out_of_scope": [
+        "具体功能的详细设计",
+        "技术实现方案"
+      ],
+      "boundaries": "仅提供建议，不涉及具体执行细节"
+    }
+  ]
+}
