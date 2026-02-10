@@ -61,7 +61,7 @@ metadata:
 
 ## Appendix: 输出模板 (Output Template)
 
-> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `SoloParkAssets/其他杂项/test-plans/`。
+> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/其他杂项/test-plans/`。
 
 # 测试计划文档 (Test Plan) - [项目名称]
 

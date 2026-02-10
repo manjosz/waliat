@@ -105,7 +105,7 @@ metadata:
 - **v1.2**: 初始 SSRD 模型定义。
 
 ## Appendix: 输出模板 (Output Template)
-> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `SoloParkAssets/产品需求文档/strategy/`。
+> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/产品需求文档/strategy/`。
 
 # 项目定义书 (Project Definition) - [项目名称]
 

@@ -60,7 +60,7 @@ metadata:
 
 ## Appendix: 输出模板 (Output Template)
 
-> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `SoloParkAssets/架构设计原理/system/`。
+> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/架构设计原理/system/`。
 
 # 性能指标文档 (Performance Metrics) - [系统名称]
 

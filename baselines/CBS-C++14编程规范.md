@@ -16,7 +16,7 @@ metadata:
 
 ## 1. Hierarchy & Relationships
 *   **Root Standard**: [CBS-C++通用编程规范](./CBS-C++通用编程规范.md) (**Mandatory / 强制遵守**). 本文档必须建立在《C++通用编程规范》的基础之上。
-*   **Inherits From**: [CBS-C++11编程规范](./CBS-C++11编程规范.md)
+*   **Inherits From**: [CBS-C++通用编程规范](./CBS-C++通用编程规范.md)
 *   **Role**: **Incremental Standard**. 定义 C++14 特有的编程规范与最佳实践。
 *   **Rule**: **Strict Adherence (严格遵守)**. 必须无条件遵守 **[CBS-C++通用编程规范](./CBS-C++通用编程规范.md)** 的**所有内容**。本文档仅在此基础上提供 C++14 特有的增量约束，严禁与通用规范冲突。
 *   **Derivatives**:
@@ -53,7 +53,7 @@ metadata:
 *   **Digit Separators**: 使用数字分隔符（如 `1'000'000`）提升可读性。
 *   **Relaxed Constexpr**: 充分利用 C++14 放宽的 `constexpr` 限制（允许循环、分支）。
 
-## 5. Verification Scorecard (验收标准)
+## 6. Verification Scorecard (验收标准)
 > **Pass Line**: 100/100. Fatal Error 必须重写。
 
 | 维度 | 权重 | 检查项 (Checklist) |
@@ -62,12 +62,13 @@ metadata:
 | **代码质量** | 30% | - [ ] 是否使用数字分隔符？<br>- [ ] 是否避免 naked new/delete？ |
 | **生成质量** | 30% | - [ ] 是否包含 CoT 推理过程？<br>- [ ] 是否提供 Bad/Good Examples 对比？ |
 
-## 6. Failure Handling (违规处理)
-如果审计得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，优化代码/文档质量。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
+## 5. 通用规范引用
+本规范严格遵循 **[CBS-C++通用编程规范](./CBS-C++通用编程规范.md)** 的以下章节要求：
+- **命名规范**: 类名 snake_case、结构体 t_前缀、静态函数 PascalCase 等
+- **库选型规范**: libwalicpp、fmt、boost 的强制使用要求
+- **资源管理**: RAII 原则、0/3/5 法则的强制要求
+- **异常处理**: 异常安全性和错误处理策略
+- **跨平台规范**: 固定宽度类型、字节序处理等要求
 
 ## 7. Anti-Hallucination Checklist
 *   引用的 C++14 特性在目标环境是否可用？

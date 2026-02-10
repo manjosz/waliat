@@ -71,7 +71,7 @@ metadata:
 -   **Language**: 推荐目录名英文 (e.g., `references/`)，文件名推荐中文 (e.g., `references/参考文档.md`)。
 
 ### 2.3 安全层：反幻觉机制 (Anti-Hallucination)
-遵循 `CBS-大模型生成质量与合规审计规范.md`，重点检查：
+遵循 **[CBS-大模型产物闭环评审迭代规范](./CBS-大模型产物闭环评审迭代规范.md)**，重点检查：
 1.  **指令确定性**: 严禁使用“可能”、“尽量”、“视情况”等模糊词。
 2.  **上下文强绑**: 引用变量必须使用 `WHEN <Scenario> THEN READ <File>`。
 3.  **来源验证**: 所有知识必须有明确的出处引用。
@@ -142,25 +142,3 @@ metadata:
     -   仅保留静态工程规范 (What)。
 - **v3.16** (2026-01-31): **基准合并 (Baseline Merge)**。
     -   合并 `LNS-Agent-Skill-核心基准.md` 的核心价值。
-
----
-
-## Appendix A: 提示词重构模式 (Prompt Refactoring Patterns)
-
-| 模糊模式 (Vague Pattern) | 问题 (Problem) | 精确模式 (Precise Pattern) |
-| :--- | :--- | :--- |
-| "Analyze the code carefully." | 无法度量"carefully"的程度。 | "Step 1: Parse the AST using `ast` module.<br>Step 2: Identify all function definitions.<br>Step 3: Check cyclomatic complexity > 10." |
-| "Generate a good summary." | "Good" 是主观的。 | "Generate a summary that includes:<br>- The core problem solved.<br>- The technical approach used.<br>- The quantitative results achieved." |
-| "Fix the bug if possible." | 给了放弃的借口。 | "Identify the root cause of the bug.<br>IF fixable within current context THEN apply fix.<br>ELSE generate a detailed bug report with reproduction steps." |
-| "Use appropriate variable names." | 依赖模型偏好。 | "Use `snake_case` for variables and `PascalCase` for classes.<br>Variable names MUST be descriptive (e.g., `user_id` not `u`)." |
-
----
-
-## Appendix B: 故障排查矩阵 (Troubleshooting Matrix)
-
-| 症状 (Symptom) | 根因 (Root Cause) | 标准修复动作 (Standard Fix Action) |
-| :--- | :--- | :--- |
-| **Hallucination (幻觉)** | 上下文缺失或引用未验证。 | 1. 检查是否使用了外部知识。<br>2. 强制添加 `WHEN <Scenario> THEN READ <File>`。<br>3. 验证引用链接是否真实存在。 |
-| **Execution Failure (执行失败)** | 指令模糊或逻辑断层。 | 1. 将大步骤拆解为原子步骤 (Atomic Steps)。<br>2. 为每个步骤添加 `Verify` 检查点。<br>3. 转换自然语言指令为伪代码 (Pseudo-code)。 |
-| **Low Quality Output (低质输出)** | 约束条件不足 (Weak Constraints)。 | 1. 引入 `<templates>` 目录下的标准模板。<br>2. 增加 `Negative Constraints` (e.g., "Do NOT use markdown in JSON"). |
-| **Context Drift (上下文漂移)** | 角色定义不牢固。 | 1. 在每个 Prompt 头部重申 Role 和 Goal。<br>2. 使用 XML 标签隔离不同上下文 (e.g., `<context>...</context>`). |

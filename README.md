@@ -3,7 +3,7 @@ name: engineering-system-standard
 description: LNS (LLM-Native Standards) 体系的底层“操作系统”规范，定义目录结构、命名规范、合规审计标准与自检流程。
 license: Apache-2.0
 compatibility: LNS v3.0+
-compliance: baselines/CBS-大模型生成质量与合规审计规范.md
+compliance: baselines/CBS-大模型产物闭环评审迭代规范.md
 metadata:
   version: 1.4
   author: LNS Architect

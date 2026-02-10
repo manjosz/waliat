@@ -46,7 +46,7 @@ metadata:
 - **v1.0**: 初始版本。
 
 ## Appendix: 输出模板 (Output Template)
-> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `SoloParkAssets/产品需求文档/strategy/`。
+> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/产品需求文档/strategy/`。
 
 # 项目计划书 (Project Plan) - [项目名称]
 

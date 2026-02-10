@@ -56,7 +56,7 @@ metadata:
 
 ## Appendix: 输出模板 (Standard Template)
 
-Agent 在生成产出物时，必须严格遵守以下 Markdown 结构，并将其保存至 `SoloParkAssets/产品需求文档/strategy/`。本模板包含了强制性的技术选型论证与竞品对比分析。
+Agent 在生成产出物时，必须严格遵守以下 Markdown 结构，并将其保存至 `ProjectAssets/产品需求文档/strategy/`。本模板包含了强制性的技术选型论证与竞品对比分析。
 
 ```markdown
 # [产品名称] 产品及战略可行性分析报告

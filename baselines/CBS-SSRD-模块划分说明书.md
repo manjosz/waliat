@@ -61,7 +61,7 @@ metadata:
 
 ## Appendix: 输出模板 (Output Template)
 
-> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `SoloParkAssets/类设计原理/implementation/`。
+> **Note**: 文档编写者必须严格遵循以下 Markdown 结构，必须严格遵循以下 Markdown 结构，并将其保存至 `ProjectAssets/类设计原理/implementation/`。
 
 # 模块划分文档 (Module Breakdown) - [系统名称]
 

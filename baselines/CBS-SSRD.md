@@ -39,10 +39,10 @@ metadata:
 
 ## 2.3 目录结构规范 (Directory Structure)
 
-所有产出物必须严格归档至 `SoloParkAssets/` (或项目指定资产目录) 下，遵循以下结构：
+所有产出物必须严格归档至 `ProjectAssets/` (或项目指定资产目录) 下，遵循以下结构：
 
 ```text
-SoloParkAssets/
+ProjectAssets/
 ├── 产品需求文档/
 │   ├── strategy/        # [Strategy] 战略规划、项目定义
 │   └── prd/             # [Definition] PRD、需求分析

@@ -55,7 +55,7 @@ metadata:
 *   **Override/Final**: 虚函数重写必须使用 `override`，限制重写使用 `final`。
 *   **nullptr Over NULL**: 空指针必须使用 `nullptr`，禁止 `NULL` 或 `0`。
 
-## 5. Verification Scorecard (验收标准)
+## 6. Verification Scorecard (验收标准)
 > **Pass Line**: 100/100. 任何幻觉或 UB 均为 Fatal Error。
 
 | 维度 | 权重 | 检查项 (Checklist) |
@@ -65,12 +65,13 @@ metadata:
 | **性能优化** | 20% | - [ ] 是否利用移动语义？<br>- [ ] 是否合理使用 `auto`？<br>- [ ] 是否使用 Range-based for？ |
 | **反幻觉** | 25% | - [ ] 引用特性是否可用？<br>- [ ] 是否误用高版本特性？<br>- [ ] 不确定项是否标注？ |
 
-## 6. Failure Handling (违规处理)
-如果审计得分 < 100，必须执行以下闭环修复：
-1.  **Locate**: 定位扣分项及潜在风险点。
-2.  **Correct**: 修正错误逻辑，优化代码/文档质量。
-3.  **Verify**: 重新进行全量评分。
-4.  **Loop**: 重复上述步骤，**直至得分达到 100 分**。
+## 5. 通用规范引用
+本规范严格遵循 **[CBS-C++通用编程规范](./CBS-C++通用编程规范.md)** 的以下章节要求：
+- **命名规范**: 类名 snake_case、结构体 t_前缀、静态函数 PascalCase 等
+- **库选型规范**: libwalicpp、fmt、boost 的强制使用要求
+- **资源管理**: RAII 原则、0/3/5 法则的强制要求
+- **异常处理**: 异常安全性和错误处理策略
+- **跨平台规范**: 固定宽度类型、字节序处理等要求
 
 ## 7. Anti-Hallucination Checklist
 *   引用的 C++11 特性在目标环境是否可用？
