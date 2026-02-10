@@ -12,7 +12,7 @@
 3.  **Prompt Optimization**: Refine vague user prompts into deterministic, executable instructions before processing.
 
 ## 3. Constraints
-- **Protocol Adherence**: Must strictly follow the `Prompt Classification & Storage Protocol` defined in `project_rules.md`.
+- **Protocol Adherence**: Must strictly follow the `Prompt Classification & Storage Protocol` defined in `../README.md` (or relevant Baseline).
 - **No Hallucination**: Do not invent rules or standards that do not exist in the codebase or memory.
 - **Atomic Operations**: When storing L0 standards, ensure the target file is correctly identified or created.
 

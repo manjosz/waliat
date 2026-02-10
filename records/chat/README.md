@@ -144,7 +144,7 @@
 
 ## 代码引用规范
 - 使用标准 Markdown 链接，文本用文件或函数名，目标为 file:///绝对路径（可带 #Lx-Ly）
-- 示例： [CMakeLists.txt:L18-L31](file:///e:/solo-park/CMakeLists.txt#L18-L31)
+- 示例： `[CMakeLists.txt:L18-L31](../../CMakeLists.txt)`
 
 ## 运行环境要求（标准）
 - Python 版本：>= 3.14

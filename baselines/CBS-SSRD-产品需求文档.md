@@ -4,7 +4,7 @@ description: 定义产品需求文档 (PRD) 的编写标准，确保需求可测
 license: Apache-2.0
 compatibility: LNS v3.0+
 metadata:
-  version: 2.0
+  version: 3.0
   author: Product Owner
 ---
 
@@ -13,7 +13,23 @@ metadata:
 > **定位**: 定义产品需求文档 (PRD) 的编写标准，确保需求可测试、可交付。
 > **依赖**: [CBS-大模型生成质量与合规审计规范.md](./CBS-大模型生成质量与合规审计规范.md)
 
+## 0. 标准概览 (Standard Overview)
 
+### 0.1 核心目的 (Purpose)
+本标准旨在定义产品需求文档 (PRD) 的**工程化编写规范**。通过强制确立 User Story、Acceptance Criteria (AC) 和异常流程 (Sad Path) 的核心地位，确保需求描述从一开始就是**可测试**、**可验证**且**无歧义**的。
+
+### 0.2 解决的核心问题 (Problem Solved)
+本协议致力于解决 PRD 编写中的以下痛点：
+1.  **需求模糊**: 使用“美观”、“好用”等无法量化的词汇。
+2.  **不可测试**: 缺乏验收标准，导致开发与测试对需求的理解不一致。
+3.  **Happy Path Bias**: 仅关注正常流程，忽略异常与边界情况，导致上线后 Bug 频发。
+4.  **结构混乱**: 文档结构随意，极其不利于 AI Agent 解析与辅助生成。
+
+### 0.3 适用场景 (When to Use)
+本规范在以下场景强制生效：
+1.  **PRD 编写**: 产品经理撰写新功能需求时。
+2.  **需求评审**: 开发与测试团队评审 PRD 时，作为 Checkilist 使用。
+3.  **AI 生成**: 使用 Agent 辅助生成 PRD 时的 System Prompt 约束。
 
 ---
 
