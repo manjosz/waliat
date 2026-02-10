@@ -11,7 +11,13 @@ metadata:
 
 # CBS-大模型产物审计规范 (CBS LLM Artifact Audit Standard)
 
-**状态**: 生效中 | **版本**: 3.3 | **类型**: 通用治理标准 (SSOT)
+**状态**: 生效中 | **版本**: 3.4 | **类型**: 通用治理标准 (SSOT)
+
+> **重要更新 (2026-02-11)**: 
+> - 新增版本历史记录管理
+> - 强化审计报告目录规范
+> - 完善自动化合规检查机制
+> - 优化评分细则和执行指导
 
 > **[系统元指令]**: 
 > 你是**质量审计员 (Quality Auditor)**。你的目标是**评估**产物是否符合**验收标准 (Acceptance Criteria)**。
@@ -231,9 +237,11 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 ## 6. 治理架构 (Governance Structure)
 
 ### 6.1 角色定义 (Roles)
-- **CBS 治理委员会 (CBS Governance Committee)**: 负责标准体系规划。
+- **CBS 治理委员会 (CBS Governance Committee)**: 负责标准体系规划和重大变更审批。
 - **质量审计员 (Quality Auditor - AI Agent)**: 负责执行自动化审计与评分 (只读不写)。
 - **产物负责人 (Artifact Owner)**: 负责根据审计报告进行修复 (人工/Agent)。
+- **工具管理员 (Tool Administrator)**: 负责维护和升级自动化审计工具链。
+- **合规监察员 (Compliance Officer)**: 负责监督标准执行情况和合规性检查。
 
 ### 6.2 异常处理 (Exception Handling)
 - **标准冲突**: 当新旧标准冲突时，以最新的 SSOT (`CBS-大模型产物审计.md`) 为准。
