@@ -95,7 +95,7 @@ metadata:
 name: skill-id-kebab-case        # [必填] 必须与父目录名完全一致！仅限小写字母、数字、连字符 (a-z, 0-9, -)，禁止连续连字符。
 description: A brief summary...  # [必填] 简要描述 (推荐中英双语)，建议 < 1024 字符。
 license: Apache-2.0              # [可选] 许可证
-compatibility: python >= 3.10    # [可选] 环境兼容性
+compatibility: python >= 3.14    # [可选] 环境兼容性
 allowed-tools: Bash(git:*) Read  # [可选] 预批准工具列表 (空格分隔)
 metadata:
   version: 1.0.0                 # [可选] 语义化版本号

@@ -200,13 +200,13 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 ## 5. 应用示例 (Examples)
 
 ### 5.1 优化对比 (Optimization)
-**Input**: "这个功能可能需要 Python 3.8 以上。"
+**Input**: "这个功能可能需要 Python 3.14 以上。"
 **Audit**: 
 - Score: 0 (Ambiguous "可能", "以上" undefined).
 - Issue: Indeterministic requirement.
 
 **Output (Fixed)**: 
-"**Requirement**: Python >= 3.8.0 (Strict)."
+"**Requirement**: Python >= 3.14.0 (Strict)."
 **Reasoning**: Converted to boolean constraint.
 
 ## 6. 治理架构 (Governance Structure)

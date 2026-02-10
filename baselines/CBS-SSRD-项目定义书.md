@@ -49,7 +49,7 @@ metadata:
 5.  **Deliverables (交付物)**: 明确交付的代码、文档、制品。
 
 ### 2.2 防幻觉与质量 (Anti-Hallucination)
-依据 `CBS-AI-大模型生成质量与合规审计规范.md`：
+依据 `CBS-大模型产物闭环评审迭代规范.md`：
 1.  **拒绝模糊 (No Vague Terms)**: 禁止使用“高性能”、“尽快”等词。必须量化（如 "P99 < 200ms", "Deadline: 2026-03-01"）。
 2.  **事实驱动 (Fact-Based)**: 技术选型必须基于客观事实。严禁臆造不存在的库版本。
 3.  **范围锁定 (Scope Locking)**: 必须显式定义 `Out-of-Scope`。不确定的功能必须标注 `[TBD]`。
@@ -73,8 +73,8 @@ metadata:
 
 #### 2.3.2 版本锁定与差异分析 (Version Locking & Diff Analysis)
 必须明确指定版本，并提供选择该版本的理由及差异分析：
--   **Selected Version**: e.g., Python 3.11
--   **Reasoning**: 为什么选 3.11 而不是 3.10 或 3.12？(e.g., 3.11 相比 3.10 有 10-60% 的性能提升)。
+-   **Selected Version**: e.g., Python 3.14
+-   **Reasoning**: 为什么选 3.14 而不是 3.13？(e.g., 3.14 引入了真正的无 GIL 多线程支持)。
 -   **Diff Analysis**: 列出关键的特性差异或 Breaking Changes，说明对本项目的影响。
 
 ### 2.4 全生命周期强制执行 (Lifecycle Enforcement)
@@ -147,11 +147,11 @@ metadata:
     -   **不能做什么**: [例如: 实时高频交易 (需低延迟)]
 
 ### 3.2 版本决策 (Version Decision)
--   **选择版本**: [例如: v3.10.x]
+-   **选择版本**: [例如: v3.14.x]
 -   **版本差异分析 (Version Diff)**:
-    -   **v3.10 vs v3.9**: [例如: 引入了 `match-case` 结构化模式匹配，大幅简化解析逻辑]
-    -   **v3.10 vs v3.11**: [例如: v3.11 虽然更快，但部分依赖库尚未完全适配，故保守选择 3.10]
--   **锁定理由 (Verdict)**: [例如: 兼顾新特性 (Pattern Matching) 与生态稳定性 (LTS)]
+    -   **v3.14 vs v3.13**: [例如: 引入了 JIT 编译器，大幅提升 CPU 密集型任务性能]
+    -   **v3.14 vs v3.12**: [例如: v3.12 的 Subinterpreters 支持尚不完善，v3.14 提供了更稳定的并行模型]
+-   **锁定理由 (Verdict)**: [例如: 兼顾新特性 (Free-Threading) 与生态稳定性]
 
 ## 4. Requirements (核心需求)
 
