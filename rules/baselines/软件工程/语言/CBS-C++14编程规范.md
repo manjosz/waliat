@@ -22,19 +22,14 @@ metadata:
 *   **Derivatives**:
     *   [CBS-C++17编程规范](./CBS-C++17编程规范.md)
 
-## 2. 概述 (Overview)
-### 2.1 Profile
-*   **Language**: Chinese
-*   **Description**: 专注于 C++14 标准的深度应用与架构设计，提供高性能、零开销抽象的现代化 C++ 解决方案。
-
-### 2.2 Purpose
+## 1. 核心目的 (Purpose)
 *   **Motivation**: 解决 C++11 代码中尚未完全释放的性能潜力和代码简洁性问题。
 *   **Capabilities**:
     *   自动将 C++11 代码重构为 C++14 标准（如使用 `std::make_unique` 替代 `std::unique_ptr(new T)`）。
     *   提供 C++14 特性（Generic Lambdas, Variable Templates）的最佳实践指导。
     *   在编译期进一步优化性能（通过扩展的 `constexpr`）。
 
-## 3. 目标 (Goals)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **Modernize C++11 Code**: 将 C++11 代码升级为 C++14 标准，利用 `std::make_unique`、泛型 Lambda 等特性。
 2.  **Enhance Performance**: 利用 C++14 扩展的 `constexpr` 和 `std::shared_timed_mutex` 设计更高性能系统。
 3.  **Improve Readability**: 通过数字分隔符、二进制字面量提升代码可读性。

@@ -16,26 +16,22 @@ metadata:
 **适用对象**: 所有创建、修改 Agent 的工程师及 AI Agents。
 ---
 
-## 1. 规范总纲 (Protocol Overview)
-
-### 1.1 核心定义 (Core Definition)
+## 1. 核心目的 (Purpose)
 Agent 是 LNS 体系的决策中枢与执行主体。它是具有特定人格、职责边界和上下文记忆的虚拟角色，通过系统提示词 (System Prompt) 被赋予“生命”。
-
 - **Policy (策略)**: Agent 负责制定策略（要做什么）。
 - **Mechanism (机制)**: Agent 调用 Skill (在 `LNS/skills/` 下) 来执行具体操作（怎么做）。
 
-### 1.2 全生命周期覆盖 (Full Lifecycle Coverage)
-本规范不仅是静态文档，更是 Agent 全生命周期的操作手册：
-- **生成 (Generation)**: 遵循 `Section 3` 协议，LLM 可零样本生成合规 Agent。
-- **升级 (Upgrade)**: 依据 `Section 2` 结构，支持增量添加 Skills 和 Memory。
-- **纠错 (Correction)**: 对照 `Section 2.2` 反模式，快速定位架构违规。
-- **审计 (Audit)**: 执行 `Section 6` 标准，实现 CI/CD 级质量门禁。
-
-### 1.3 解决的核心问题 (Problem Solved)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **角色漂移**: 缺乏明确约束导致 Agent 行为不可控。
 2.  **黑盒化**: Prompt 散落在代码中，无法审计和版本管理。
 3.  **平台割裂**: 定义文件无法直接映射到 IDE 或 AI 平台的配置界面。
 4.  **生命周期缺失**: 缺乏初始化、销毁、状态持久化等工程化定义。
+
+## 3. 适用场景 (When to Use)
+-   **生成 (Generation)**: 遵循 `Section 3` 协议，LLM 可零样本生成合规 Agent。
+-   **升级 (Upgrade)**: 依据 `Section 2` 结构，支持增量添加 Skills 和 Memory。
+-   **纠错 (Correction)**: 对照 `Section 2.2` 反模式，快速定位架构违规。
+-   **审计 (Audit)**: 执行 `Section 6` 标准，实现 CI/CD 级质量门禁。
 
 ---
 

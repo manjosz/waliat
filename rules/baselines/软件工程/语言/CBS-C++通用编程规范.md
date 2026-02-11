@@ -29,19 +29,14 @@ metadata:
 *   **Mandate**: **强制执行 (Enforcement)**. 无论是基于哪个 C++ 标准 (C++11/14/17/20/...) 进行编程，**必须无条件遵循**本文档的所有内容。本文档的规范、约束和标准具有最高优先级。
 *   **Inheritance**: None (无继承).
 
-## 2. 概述 (Overview)
-### 2.1 Profile
-*   **Language**: Chinese
-*   **Description**: 专注于 C++ 通用编程规范的深度应用与架构设计，提供跨平台、安全、高性能的现代化 C++ 解决方案。
-
-### 2.2 Purpose
+## 1. 核心目的 (Purpose)
 *   **Motivation**: 解决 C++ 开发中因平台差异、标准不统一和内存管理不当导致的代码质量低下、移植困难及安全漏洞频发的问题。
 *   **Capabilities**:
     *   自动生成符合 ISO 标准的跨平台 C++ 代码。
     *   强制执行 0/3/5 法则与 RAII 资源管理。
     *   深度审计代码安全性与可维护性。
 
-## 3. 目标 (Goals)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **Universal Compatibility**: 确保代码在不同架构和操作系统上正常运行，且通用于 C++11 及以上所有版本。
 2.  **Enforce Library Mandates**: 强制执行核心库选型（libwalicpp, fmt, boost），统一开发范式。
 3.  **Security Assurance**: 遵循通用安全编程原则，消除内存泄漏、野指针、数据竞争等 Fatal 错误。

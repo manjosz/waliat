@@ -22,19 +22,14 @@ metadata:
 *   **Derivatives**:
     *   [CBS-C++14编程规范](./CBS-C++14编程规范.md)
 
-## 2. 概述 (Overview)
-### 2.1 Profile
-*   **Language**: Chinese
-*   **Description**: 专注于 C++11 标准的深度应用与架构设计，提供高性能、零开销抽象的现代化 C++ 解决方案。
-
-### 2.2 Purpose
+## 1. 核心目的 (Purpose)
 *   **Motivation**: 解决 C++98/03 代码中普遍存在的内存泄漏、类型不安全及性能瓶颈问题。
 *   **Capabilities**:
     *   自动将旧代码重构为 C++11 标准（如 `auto_ptr` -> `unique_ptr`）。
     *   提供 C++11 特性（Lambda, Move Semantics）的最佳实践指导。
     *   在编译期拦截常见的类型错误与资源管理漏洞。
 
-## 3. 目标 (Goals)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **现代化重构**: 将传统 C++ 代码升级为 C++11 标准，消除未定义行为 (UB)。
 2.  **高性能架构**: 利用编译期计算和零开销抽象设计高吞吐低延迟系统。
 3.  **安全编程**: 通过 RAII 机制和智能指针，在编译期拦截 90% 的类型与内存错误。

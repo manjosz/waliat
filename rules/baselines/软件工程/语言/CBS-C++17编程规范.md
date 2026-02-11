@@ -22,19 +22,14 @@ metadata:
 *   **Derivatives**:
     *   [CBS-C++20编程规范](./CBS-C++20编程规范.md)
 
-## 2. 概述 (Overview)
-### 2.1 Profile
-*   **Language**: Chinese
-*   **Description**: 专注于 C++17 标准的深度应用与架构设计，提供高性能、零开销抽象的现代化 C++ 解决方案。
-
-### 2.2 Purpose
+## 1. 核心目的 (Purpose)
 *   **Motivation**: 解决 C++14 代码中性能和表达能力的局限性问题。
 *   **Capabilities**:
     *   自动将 C++14 代码重构为 C++17 标准（如使用结构化绑定替代 `std::tie`）。
     *   提供 C++17 特性（Structured Bindings, if constexpr）的最佳实践指导。
     *   通过并行算法和文件系统库提升性能和开发效率。
 
-## 3. 目标 (Goals)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **Modernize C++14 Code**: 将 C++14 代码升级为 C++17 标准，利用更多便利特性。
 2.  **Enhance Performance**: 利用 C++17 并发和并行特性设计更高性能的系统。
 3.  **Improve Code Quality**: 通过结构化绑定、if constexpr 等特性提升代码质量。

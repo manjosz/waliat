@@ -10,6 +10,7 @@ metadata:
 
 # LNS SSRD 全栈开发标准 (LNS SSRD Full-Stack Development Standard) v2.0
 
+## 1. 核心目的 (Purpose)
 > **SSRD 全称**: Software System Research and Development (软件系统研究与开发)
 > **定位**: LNS 体系下的核心**执行层**标准，定义了从“一个想法”到“一个上线系统”的全过程文档模型与 AI 协作规范。
 > **目标**: 定义从需求分析、架构设计到代码实现的闭环标准。

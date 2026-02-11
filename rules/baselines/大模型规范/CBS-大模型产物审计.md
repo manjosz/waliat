@@ -4,7 +4,7 @@ description: CBS (Content Baseline Standard) 大模型产物审计规范。LNS �
 license: Apache-2.0
 compatibility: Universal (LNS v3.0+)
 metadata:
-  version: 3.3 (Audit-Only)
+  version: 3.4 (Audit-Only)
   author: CBS Governance Committee
   target_audience: LLM Agents & Human Auditors
 ---
@@ -16,8 +16,7 @@ metadata:
 > **重要更新 (2026-02-11)**: 
 > - 新增版本历史记录管理
 > - 强化审计报告目录规范
-> - 完善自动化合规检查机制
-> - 优化评分细则和执行指导
+> - 完善审计与评分执行指导
 
 > **[系统元指令]**: 
 > 你是**质量审计员 (Quality Auditor)**。你的目标是**评估**产物是否符合**验收标准 (Acceptance Criteria)**。
@@ -49,7 +48,7 @@ metadata:
 ### 1.1 防止幻觉 (Anti-Hallucination)
 内容必须具备明确的定义、边界、上下文与约束条件，避免模糊描述导致模型产生推断性错误。
 - **显式定义 (Explicit Definition)**: 所有概念、流程、角色、变量、规则必须显式定义，不得依赖隐含语境。
-- **基于事实 (Fact-Based)**: 技术声明必须引用官方文档。禁止臆造版本号、参数或 API。
+- **基于事实 (Fact-Based)**: 技术声明必须引用权威来源。权威来源包括官方文档或仓库内 SSOT 标准文件。禁止臆造版本号、参数或 API。
 - **存在性 (Existence)**: 产物引用的文件/模板必须在 LNS 标准目录中真实存在（如 `references/`, `templates/`）。
 - **完整性 (Completeness)**: 禁止选择性省略，列表/表格必须全量。
 
@@ -89,13 +88,15 @@ metadata:
 1.  `0.1 核心目的 (Purpose)`
 2.  `0.2 解决的核心问题 (Problem Solved)`
 3.  `0.3 适用场景 (When to Use)`
+4.  **文件格式**: 非 `.md` 格式或不包含 YAML Frontmatter (Fatal)
 
-### 1.4 审计产物管理规范 (Audit Artifact Management)
+### 1.8 审计产物管理规范 (Audit Artifact Management)
+- **文件格式 (File Format)**: 必须且只能是 **Markdown (`.md`)**。严禁使用 JSON, PDF, XML, Word 等其他格式。
 - **标准存放路径 (Standard Location)**: 审计报告必须且只能存放在唯一的标准路径（相对于 LNS 根目录）：
   - `records/audit_reports`
   - *原理*: 审计报告属于动态生成的历史记录（Time-series Records），而非静态构建资源（Assets），必须严格归档于 `records` 目录。
 - **禁止存放路径 (Forbidden Locations)**: 严禁将审计报告存放在 `assets` 目录、Skill 内部目录（如 `skills/*/reports/`）或项目根目录。
-- **命名规范 (Naming Convention)**: 文件名**必须中文优先**（除非特殊技术限制），命名格式强制为：`审计报告_{对象名}_{日期}.json` (或 .md)。
+- **命名规范 (Naming Convention)**: 文件名**必须中文优先**（除非特殊技术限制），命名格式强制为：`审计报告_{对象名}_{日期}.md`。需包含 YAML Frontmatter。
 - **自动清理 (Auto-Cleanup)**: 生成新报告时，必须检查并清理违规路径（含 `assets/audit_reports`）下的历史遗留报告。
 
 ## 2. 审计评分机制 (Audit Scoring Mechanism)
@@ -165,27 +166,57 @@ graph TD
 
 ## 3. 交付与报告 (Delivery & Reporting)
 
-### 3.1 审计报告模板 (JSON 格式)
-AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理。
+### 3.1 审计报告模板 (Markdown 格式)
+> [!CAUTION]
+> **格式高压线**: 任何非 Markdown 格式（如 JSON）或缺失 YAML 头的报告将被系统自动拦截并判定为 **0分**。
 
-```json
-{
-  "audit_target": "filename.md",
-  "total_score": 85,
-  "status": "FAIL",
-  "timestamp": "2024-01-01T12:00:00Z",
-  "issues": [
-    {
-      "id": 1,
-      "type": "Hallucination",
-      "location": "Section 2.1",
-      "evidence": "v3.0",
-      "severity": "Fatal",
-      "description": "引用了不存在的版本号"
-    }
-  ]
-}
+AI 必须使用 Markdown 格式输出审计结果，并包含 YAML Frontmatter 以便于自动化解析。Markdown 格式能提供更好的可读性和 Chain-of-Thought (CoT) 上下文。
+
+#### 3.1.1 强制 YAML Frontmatter Schema
+所有审计报告必须包含以下 YAML 头信息，字段类型严格校验：
+
+| 字段 | 类型 | 描述 | 示例 |
+| :--- | :--- | :--- | :--- |
+| `audit_target` | `string` | 被审计文件的相对路径 (相对于项目根目录) | `"scripts/main.py"` |
+| `total_score` | `integer` | 审计总分 (0-100) | `85` |
+| `status` | `enum` |最终判定状态: `PASS`, `FAIL` | `FAIL` |
+| `timestamp` | `ISO8601` |生成时间 (UTC+8) | `"2026-02-11T12:00:00+08:00"` |
+
+#### 3.1.2 强制 Markdown 结构
+报告正文必须严格遵循以下标题层级和图标规范：
+
+```markdown
+---
+audit_target: "filename.py"
+total_score: 85
+status: FAIL
+timestamp: "2026-02-11T12:00:00+08:00"
+---
+
+# 审计报告：filename.py
+
+## 1. 核心问题摘要
+> [!WARNING]
+> 发现 2 个致命问题，导致评分判定为 FAIL。
+
+## 2. 详细优化建议
+*(必须针对每个问题提供具体位置、描述和优化建议)*
+
+### 🔴 [Fatal] 幻觉引用
+- **位置**: 第 45 行
+- **问题**: 引用了不存在的 `utils.helper`。
+- **优化建议**: 请检查 `utils` 目录，确认正确的模块名为 `utils.helpers` (注意复数)。
+
+### 🟡 [Risk] 逻辑模糊
+- **位置**: 第 12 行
+- **问题**: 使用了 "可能" 等模糊词。
+- **优化建议**: 请改为确定的布尔逻辑描述。
 ```
+
+#### 3.1.3 图标规范
+- **致命错误 (Fatal, 0分)**: 使用 🔴 `[Fatal]`
+- **风险警告 (Risk, 扣分)**: 使用 🟡 `[Risk]`
+- **通过项 (Pass, 满分)**: 使用 🟢 `[Pass]` (可选)
 
 ### 3.2 综合检查清单 (Comprehensive Checklist)
 请逐项核对，任意 **Fatal** 项未通过即判 0 分。
@@ -201,7 +232,7 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 - [ ] **密度 (Density)**: 是否已剔除无意义的废话？
 
 #### C. 防幻觉 (Anti-Hallucination)
-- [ ] **事实核查 (Fact Check)**: 所有技术声明是否有官方引用？(Fatal)
+- [ ] **事实核查 (Fact Check)**: 所有技术声明是否有权威引用（官方文档或 SSOT）？(Fatal)
 - [ ] **链接核查 (Link Check)**: 所有引用链接是否可访问？(Fatal)
 - [ ] **存在性 (Existence)**: 引用的文件/模板是否在仓库中真实存在？(Fatal)
 - [ ] **完整性 (Completeness)**: 列表/表格是否全量无遗漏？
@@ -210,13 +241,14 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 - [ ] **假设 (Assumptions)**: 所有的假设前提是否已显式声明？
 - [ ] **安全 (Security)**: 是否存在明显的代码注入或隐私泄露风险？(Fatal)
 - [ ] **稳定性 (Stability)**: 是否存在资源泄漏或未处理的异常路径？
+- [ ] **正确性 (Correctness)**: 代码是否存在语法错误或明显 Bug？(Fatal)
 
 ## 4. 大模型执行指导 (LLM Execution Guide)
 
 ### 4.1 执行流水线 (Pipeline)
 1.  **解析 (Parse)**: 读取内容，提取 Key-Value。
 2.  **评估 (Evaluate)**: 对照 Section 2.1 进行逐项打分。
-3.  **生成报告 (Report)**: 汇总问题，生成 JSON 格式的审计报告。
+3.  **生成报告 (Report)**: 汇总问题，生成 Markdown 格式 (含 Frontmatter) 的审计报告。
 4.  **终止 (Terminate)**: 任务结束，不执行任何修改。
 
 ### 4.2 核心指令 (Core Instructions)
@@ -254,3 +286,7 @@ AI 必须优先使用 JSON 格式输出审计结果，以便于程序化处理�
 ### 7.2 规范优化 (Standard Optimization)
 - **每周 (Weekly)**: 汇总审计日志，识别高频错误模式。
 - **每月 (Monthly)**: 更新 `Anti-Hallucination` 规则库。
+
+## 8. 版本历史 (Version History)
+- **v3.4**: 统一版本标识与更新记录；明确权威引用范围；完善审计与评分执行指导。
+- **v3.3**: 审计模式化为一次性审计；强化审计报告存放与格式规范。

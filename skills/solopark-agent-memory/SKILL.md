@@ -1,5 +1,5 @@
 ---
-name: SoloPark-AgentMemory
+name: solopark-agent-memory
 description: WHEN <Scenario> THEN <Action>. (e.g. WHEN 需要审计代码 THEN 运行 audit.py)
 disabled: false
 ---

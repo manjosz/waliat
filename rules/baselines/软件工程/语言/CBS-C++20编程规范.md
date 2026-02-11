@@ -22,12 +22,7 @@ metadata:
 *   **Derivatives**:
     *   (Future C++23/26 standards)
 
-## 2. 概述 (Overview)
-### 2.1 Profile
-*   **Language**: Chinese
-*   **Description**: 专注于 C++20 标准的深度应用与架构设计，提供模块化、协程、概念等现代化特性在项目中的应用标准。
-
-### 2.2 Purpose
+## 1. 核心目的 (Purpose)
 *   **Motivation**: 解决 C++17 及旧版本中的依赖地狱、模板错误晦涩、回调地狱等核心痛点。
 *   **Capabilities**:
     *   通过 Modules 解决依赖地狱问题
@@ -35,7 +30,7 @@ metadata:
     *   通过 Coroutines 简化异步编程
     *   通过 Ranges 提升循环安全性
 
-## 3. 目标 (Goals)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **现代化重构**: 将传统 C++ 代码升级为 C++20 标准，消除未定义行为 (UB)。
 2.  **模块化架构**: 利用 Modules 特性实现真正的模块化开发。
 3.  **类型安全**: 通过 Concepts 在编译期约束模板参数。

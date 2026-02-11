@@ -11,18 +11,18 @@ metadata:
 
 # CBS-Go编程规范
 
-## 1. 为什么要用这个
+## 1. 核心目的 (Purpose)
 Go (Golang) 是 LNS 体系中云原生基础设施、微服务网关及高并发 Agent 运行时的核心语言。建立统一的 Go 规范，旨在发挥其“简单、高效、并发”的特性，避免因错误的 Goroutine 使用导致的泄漏和 Panic。
 
-## 2. 产生这个的历史背景
+### 1.1 历史背景 (Background)
 Go 语言虽然语法简单，但在错误处理、依赖管理（Go Modules）和 Context 传递上容易出现不规范代码。特别是在 Goroutine 泄漏和 interface{} 滥用方面，曾导致严重的生产事故。
 
-## 3. 解决了什么问题
+## 2. 解决的核心问题 (Problem Solved)
 -   **稳定性**: 杜绝 Goroutine 泄漏，规范 Panic/Recover 使用。
 -   **性能**: 优化内存分配（逃逸分析友好），减少 GC 压力。
 -   **可维护性**: 统一错误处理模式（Error Wrapping）和项目布局（Standard Go Project Layout）。
 
-## 4. 怎么使用
+## 3. 适用场景 (When to Use)
 1.  **版本**: 项目必须基于 **Go 1.22+**。
 2.  **检查**: 必须通过 `golangci-lint` 检查。
 3.  **布局**: 遵循 `cmd/`, `internal/`, `pkg/` 标准布局。

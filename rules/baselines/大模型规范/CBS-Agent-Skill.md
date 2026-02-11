@@ -17,19 +17,17 @@ metadata:
 ---
 
 
-## 0. 标准概览 (Standard Overview)
-
-### 0.1 核心目的 (Purpose)
+## 1. 核心目的 (Purpose)
 本协议旨在定义 Agent Skill 的**全生命周期工程规范**，从目录结构、逻辑实现、文档编写到交付验收，建立一套可执行、可验证的标准体系。
 
-### 0.2 解决的核心问题 (Problem Solved)
+## 2. 解决的核心问题 (Problem Solved)
 1.  **碎片化 (Fragmentation)**：解决 Skill 结构随意、目录混乱、命名不统一的问题。
 2.  **不可执行 (Non-Executable)**：将模糊的“意图”转化为确定的“流程”和“代码”。
 3.  **幻觉 (Hallucination)**：通过结构化上下文和负面约束，最大限度减少模型臆造。
 4.  **质量失控 (Quality Control)**：通过强制的**代码预审**和**验收**，确保交付物 100% 可用。
 5.  **兼容性 (Compatibility)**：确保符合官方 Agent Skills Specification 标准，实现跨生态互通。
 
-### 0.3 适用场景 (When to Use)
+## 3. 适用场景 (When to Use)
 -   **Create**: 创建新的 Skill 时。
 -   **Modify**: 修改或优化现有 Skill 时。
 -   **Audit**: 审计现有 Skill 时。

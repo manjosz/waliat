@@ -1,9 +1,9 @@
 ---
-name: LNS-产物闭环审计器
+name: lns-artifact-audit-loop
 description: WHEN 需要审计文档或代码的合规性 THEN 运行此 Skill 以检查 CBS 标准符合度。
 ---
 
-# LNS-产物闭环审计器
+# LNS 产物闭环审计器
 
 ## Overview
 本 Skill 用于**执行** LNS 体系的审计标准。它不定义标准，而是作为标准的执行器，确保所有大模型产物（文档、代码、Agent定义等）符合工程化合规标准。

@@ -3,7 +3,7 @@ name: skill-generation-standard-audit
 description: Audit "SKILL Generation Standard" and its derivatives (审计《SKILL生成标准》及其衍生品) to ensure correctness and compliance (确保正确性与合规性). Use when verifying standards or auditing skills (验证标准或审计技能时).
 ---
 
-# Role: SKILL生成标准审计
+# Role: Skill 生成标准审计
 
 ## 1. Profile
 - **Author**: System
