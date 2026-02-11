@@ -1,18 +1,96 @@
-# Build and Release Folders
+# ==========================================
+# Python 缓存（关键修复）
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# ==========================================
+# 构建产物
+# ==========================================
+# Flash/ActionScript 构建目录
 bin-debug/
 bin-release/
+
+# 通用构建目录
 [Oo]bj/
 [Bb]in/
+build/
+dist/
 
-# Other files and folders
+# 编译输出
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ==========================================
+# IDE 和编辑器配置
+# ==========================================
+# Eclipse/Flash Builder
 .settings/
 
-# Executables
+# Visual Studio Code
+.vscode/
+
+# JetBrains 系列
+.idea/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# ==========================================
+# 依赖管理
+# ==========================================
+node_modules/
+vendor/
+
+# ==========================================
+# 测试和覆盖率
+# ==========================================
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ==========================================
+# 日志和临时文件
+# ==========================================
+*.log
+*.swp
+*.bak
+*.tmp
+*.temp
+*~
+
+# ==========================================
+# 操作系统文件
+# ==========================================
+# Windows
+Thumbs.db
+desktop.ini
+
+# macOS
+.DS_Store
+
+# ==========================================
+# 项目特定文件
+# ==========================================
+# Flash/ActionScript 可执行文件
 *.swf
 *.air
 *.ipa
 *.apk
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# 审计报告（自动生成）
+assets/data/audit_reports/
