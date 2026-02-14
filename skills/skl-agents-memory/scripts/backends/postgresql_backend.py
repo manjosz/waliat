@@ -100,8 +100,8 @@ class PostgreSQLBackend(MemoryBackend):
         # 从环境变量或参数获取配置
         self.host = host or os.getenv("PG_HOST", "localhost")
         self.port = port or int(os.getenv("PG_PORT", "5432"))
-        self.database = database or os.getenv("PG_DATABASE", "agent_memory")
-        self.user = user or os.getenv("PG_USER", "lns")
+        self.database = database or os.getenv("PG_DATABASE", "wali-agents-memory")
+        self.user = user or os.getenv("PG_USER", "postgres")
         self.password = password or os.getenv("PG_PASSWORD", "")
         self.min_conn = min_conn or int(os.getenv("PG_MIN_CONN", "5"))
         self.max_conn = max_conn or int(os.getenv("PG_MAX_CONN", "20"))
@@ -150,14 +150,22 @@ class PostgreSQLBackend(MemoryBackend):
                 version = cur.fetchone()[0]
                 print(f"✅ PostgreSQL 连接成功: {version}")
                 
-                # 检查 pgvector 扩展
-                cur.execute("SELECT * FROM pg_extension WHERE extname = 'vector'")
-                if cur.fetchone():
-                    print("✅ pgvector 扩展已安装")
+                # 检查 pgvector 扩展或兼容层
+                cur.execute("SELECT proname FROM pg_proc WHERE proname IN ('l2_distance', 'inner_product', 'cosine_distance')")
+                vector_functions = set(f[0] for f in cur.fetchall())
+                
+                if vector_functions:
+                    print("✅ pgvector 兼容层已安装")
                     self.pgvector_available = True
                 else:
-                    print("⚠️ pgvector 扩展未安装，向量搜索功能不可用")
-                    self.pgvector_available = False
+                    # 检查原生扩展
+                    cur.execute("SELECT * FROM pg_extension WHERE extname = 'vector'")
+                    if cur.fetchone():
+                        print("✅ pgvector 扩展已安装")
+                        self.pgvector_available = True
+                    else:
+                        print("⚠️ pgvector 扩展未安装，向量搜索功能不可用")
+                        self.pgvector_available = False
             
             if self.pool and conn:
                 self.pool.putconn(conn)

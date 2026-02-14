@@ -33,6 +33,7 @@ def check_python_version() -> None:
 check_python_version()
 
 import os
+import json
 from typing import Any, Dict, List, Optional
 
 from .backends.base import MemoryBackend
@@ -59,6 +60,7 @@ class MemoryManager:
         - 支持向量搜索（PostgreSQL 后端）
         - 连接池管理
         - 健康检查
+        - 三级缓存（L1内存/L2进程/L3数据库）
     
     环境变量:
         - AGENT_MEMORY_BACKEND: 后端类型 (file/postgresql/redis)
@@ -66,31 +68,82 @@ class MemoryManager:
         - PG_PORT: PostgreSQL 端口
         - PG_DATABASE: PostgreSQL 数据库名
         - PG_USER: PostgreSQL 用户名
-        - PG_PASSWORD: PostgreSQL 密码
+        - PG_PASSWORD: 数据库密码
     """
     
-    MAX_DEPTH = 3  # 最大递归深度，防止记忆触发死循环
+    MAX_DEPTH = 3
+    
+    # 有效触发类型
+    VALID_TRIGGER_TYPES = {"USER_EXPLICIT", "USER_IMPLICIT", "AUTO_INFER", "POLICY_TRIGGER"}
+    
+    # 有效记忆类型
+    VALID_MEMORY_TYPES = {"semantic", "procedural", "episodic", "working"}
     
     def __init__(
         self, 
         agent_id: str,
-        backend_type: Optional[str] = None
+        backend_type: Optional[str] = None,
+        enable_cache: bool = True
     ):
         """
         初始化记忆管理器
         """
         self.agent_id = agent_id
         self.backend_type = backend_type or os.getenv("AGENT_MEMORY_BACKEND", "file")
-        self._depth = 0  # 当前操作深度
-        self._is_degraded = False  # 是否处于降级模式
+        self._depth = 0
+        self._is_degraded = False
+        self._enable_cache = enable_cache
+        
+        # 初始化三级缓存
+        self._cache = None
+        if enable_cache:
+            try:
+                from .infrastructure import LRUCache
+                self._cache = LRUCache(max_size=1000)
+            except ImportError:
+                pass
+        
         self.backend: MemoryBackend = self._create_backend()
         
-        # 连接后端
         try:
             if not self.backend.connect():
                 self._handle_backend_failure()
         except Exception:
             self._handle_backend_failure()
+    
+    def _get_cache_key(self, key: str) -> str:
+        """生成缓存键"""
+        return f"{self.agent_id}:{key}"
+    
+    def _get_from_cache(self, key: str) -> Optional[Any]:
+        """从缓存获取"""
+        if self._cache is None:
+            return None
+        cache_key = self._get_cache_key(key)
+        cached = self._cache.get(cache_key)
+        if cached:
+            try:
+                return json.loads(cached)
+            except:
+                return None
+        return None
+    
+    def _set_cache(self, key: str, value: Any) -> None:
+        """设置缓存"""
+        if self._cache is None:
+            return
+        cache_key = self._get_cache_key(key)
+        try:
+            self._cache.set(cache_key, json.dumps(value), ttl=3600)
+        except:
+            pass
+    
+    def _invalidate_cache(self, key: str) -> None:
+        """使缓存失效"""
+        if self._cache is None:
+            return
+        cache_key = self._get_cache_key(key)
+        self._cache.delete(cache_key)
 
     def _handle_backend_failure(self):
         """后端连接失败的处理逻辑（熔断与降级）"""
@@ -153,7 +206,17 @@ class MemoryManager:
         if self._depth >= self.MAX_DEPTH:
             print(f"🛑 达到最大记忆操作深度 ({self.MAX_DEPTH})，跳过键: {key}")
             return False
-            
+        
+        # 校验触发类型
+        if trigger_type is not None and trigger_type not in self.VALID_TRIGGER_TYPES:
+            print(f"⚠️ 无效触发类型 '{trigger_type}'，自动修正为 AUTO_INFER")
+            trigger_type = "AUTO_INFER"
+        
+        # 校验记忆类型
+        if entry_type not in self.VALID_MEMORY_TYPES:
+            print(f"⚠️ 无效记忆类型 '{entry_type}'，自动修正为 semantic")
+            entry_type = "semantic"
+        
         self._depth += 1
         try:
             if trigger_type is None:
@@ -179,6 +242,13 @@ class MemoryManager:
         finally:
             self._depth -= 1
     
+    def _remember_with_cache(self, key: str, value: Any, **kwargs) -> bool:
+        """带缓存的记忆写入"""
+        result = self.remember(key, value, **kwargs)
+        if result:
+            self._set_cache(key, value)
+        return result
+    
     def recall(self, key: str) -> Optional[Any]:
         """
         读取记忆
@@ -189,7 +259,19 @@ class MemoryManager:
         Returns:
             Optional[Any]: 记忆值，不存在返回 None
         """
-        return self.backend.recall(self.agent_id, key)
+        # 优先从缓存获取
+        cached = self._get_from_cache(key)
+        if cached is not None:
+            return cached
+        
+        # 从后端获取
+        result = self.backend.recall(self.agent_id, key)
+        
+        # 存入缓存
+        if result is not None:
+            self._set_cache(key, result)
+        
+        return result
     
     def query(
         self,

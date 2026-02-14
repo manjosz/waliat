@@ -7,13 +7,11 @@ CBS-Memory v3.0+ 标准环境
 Python 版本要求: >= 3.14.0
 
 使用方式:
-    方式1: 设置环境变量后运行
-        export PGROOT="<项目根目录>/tools/postgresql"  # Linux/macOS
-        set PGROOT=<项目根目录>\tools\postgresql       # Windows
+    方式1: 自动检测 PostgreSQL 目录
         python install_pgvector_sql.py
 
     方式2: 通过参数指定
-        python install_pgvector_sql.py --pgroot "<项目根目录>/tools/postgresql"
+        python install_pgvector_sql.py --pgroot "C:/Program Files/PostgreSQL/18"
 
 触发条件:
     - 选择使用 SQL-only 版本的 pgvector（非编译版）
@@ -23,7 +21,6 @@ Python 版本要求: >= 3.14.0
 特点:
     - 无需 Visual Studio Build Tools
     - 安装时间 < 1分钟
-    - 跨平台兼容（Windows/Linux/macOS）
 """
 
 import os
@@ -42,13 +39,24 @@ def check_python_version() -> None:
 check_python_version()
 
 
+def get_system_download_dir():
+    """获取系统默认下载目录"""
+    if sys.platform == "win32":
+        import ctypes.wintypes
+        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
+        return Path(buf.value)
+    else:
+        return Path.home() / "Downloads"
+
+
 # pgvector 0.8.0 SQL-only 完整定义
 SQL_CONTENT = '''-- complain if script is executed in psql, rather than via CREATE EXTENSION
 \\echo Use "CREATE EXTENSION vector" to load this file. \\quit
 
 -- ============================================================
 -- pgvector SQL-only Version 0.8.0
--- PostgreSQL 18.1 Compatible
+-- PostgreSQL >= 18.0 Compatible
 -- CBS-Memory v3.0+ Standard
 -- ============================================================
 
@@ -288,28 +296,46 @@ relocatable = true
 def get_postgres_dir(pgroot: str = None) -> Path:
     """获取 PostgreSQL 目录"""
     if pgroot:
-        return Path(pgroot)
+        return Path(pgroot).expanduser()
 
-    # 尝试从环境变量获取
+    # 1. 从环境变量获取
     pgroot_env = os.environ.get("PGROOT")
     if pgroot_env:
-        return Path(pgroot_env)
+        return Path(pgroot_env).expanduser()
 
-    # 尝试自动检测（相对于脚本位置）
-    script_dir = Path(__file__).parent.parent
-    # setup/scripts/ -> setup/ -> skl-agents-memory/ -> skills/ -> wali-lns/
-    project_root = script_dir.parent.parent.parent.parent
-    postgres_dir = project_root / "tools" / "postgresql"
-
-    if postgres_dir.exists():
-        return postgres_dir
-
+    # 2. 查找正在运行的 PostgreSQL
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", 
+             "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        path = result.stdout.strip()
+        if path and path.endswith("postgres.exe"):
+            return Path(path).parent.parent
+    except Exception:
+        pass
+    
+    # 3. 检查标准安装位置
+    standard_paths = [
+        Path("C:/Program Files/PostgreSQL"),
+        Path("C:/Program Files (x86)/PostgreSQL"),
+    ]
+    
+    for base in standard_paths:
+        if base.exists():
+            versions = [d for d in base.iterdir() if d.is_dir() and d.name[0].isdigit()]
+            if versions:
+                return max(versions, key=lambda x: x.name)
+    
     raise RuntimeError(
         "无法自动检测 PostgreSQL 目录。\n"
         "请使用以下方式之一指定:\n"
         "  1. 设置 PGROOT 环境变量\n"
         "  2. 使用 --pgroot 参数\n"
-        "  3. 确保 PostgreSQL 安装在 <项目根目录>/tools/postgresql"
+        "  3. 确保 PostgreSQL 已安装并运行"
     )
 
 
@@ -361,11 +387,43 @@ def install_pgvector_sql_only(pgroot: str = None) -> bool:
     print()
     print("使用方法:")
     print("  1. 启动 PostgreSQL 服务")
-    print("  2. 连接到数据库: psql -U lns -d agent_memory")
+    print("  2. 连接到数据库: psql -U postgres -d wali-agents-memory")
     print("  3. 创建扩展: CREATE EXTENSION vector;")
     print()
 
     return True
+
+
+def prompt_postgres_directory():
+    """交互式询问用户 PostgreSQL 目录"""
+    print("\n" + "=" * 50)
+    print("PostgreSQL 目录配置")
+    print("=" * 50)
+    
+    default_dir = get_postgres_dir()
+    print(f"\n自动检测到的 PostgreSQL 目录: {default_dir}")
+    print("\n选项:")
+    print("  1. 使用自动检测的目录")
+    print("  2. 输入自定义目录")
+    print("  3. 退出")
+    
+    choice = input("\n请选择 [1-3]: ").strip()
+    
+    if choice == "1":
+        return str(default_dir)
+    elif choice == "2":
+        custom_dir = input("\n请输入 PostgreSQL 安装目录路径: ").strip()
+        if custom_dir:
+            return str(Path(custom_dir).expanduser().resolve())
+        else:
+            print("未输入有效路径，使用自动检测的目录")
+            return str(default_dir)
+    elif choice == "3":
+        print("退出")
+        sys.exit(0)
+    else:
+        print("无效选择，使用自动检测的目录")
+        return str(default_dir)
 
 
 def main():
@@ -375,17 +433,26 @@ def main():
         epilog="""
 示例:
   python install_pgvector_sql.py
-  python install_pgvector_sql.py --pgroot "C:/projects/wali-lns/tools/postgresql"
+  python install_pgvector_sql.py --pgroot "C:/Program Files/PostgreSQL/18"
         """
     )
     parser.add_argument(
         "--pgroot",
         help="PostgreSQL 安装目录 (默认从 PGROOT 环境变量或自动检测)"
     )
+    parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="非交互模式，不询问目录"
+    )
 
     args = parser.parse_args()
 
-    success = install_pgvector_sql_only(args.pgroot)
+    pgroot = args.pgroot
+    if not pgroot and not args.non_interactive:
+        pgroot = prompt_postgres_directory()
+
+    success = install_pgvector_sql_only(pgroot)
     sys.exit(0 if success else 1)
 
 

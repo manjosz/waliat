@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""
+r"""
 pgvector Windows 编译脚本
 
 使用方式:
     方式1: 设置环境变量后运行
-        export PGROOT="<项目根目录>/tools/postgresql"  # Linux/macOS
-        set PGROOT=<项目根目录>\tools\postgresql       # Windows
+        export PGROOT="/path/to/postgresql"  # Linux/macOS
+        set PGROOT=C:\path\to\postgresql     # Windows
         python build_pgvector_windows.py
 
     方式2: 通过参数指定
-        python build_pgvector_windows.py --pgroot "<项目根目录>/tools/postgresql"
+        python build_pgvector_windows.py --pgroot "C:/Program Files/PostgreSQL/18"
 
 触发条件:
-    - 需要编译 pgvector C 扩展（非 SQL-only 版本）
+    - 需要编译 pgvector C 扩展（非编译版）
     - 需要 HNSW/IVFFlat 索引支持
     - 已安装 Visual Studio Build Tools 2022
 
 前置要求:
     - Visual Studio Build Tools 2022 (含 MSVC v143, Windows SDK 10.0.22621)
-    - PostgreSQL 18.1 已安装
+    - PostgreSQL >= 18.0 已安装
     - 网络连接（下载 pgvector 源码）
 
 Python 版本要求: >= 3.14.0
@@ -44,31 +44,60 @@ def check_python_version() -> None:
         sys.exit(1)
 
 
+def get_system_download_dir():
+    """获取系统默认下载目录"""
+    if sys.platform == "win32":
+        import ctypes.wintypes
+        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
+        return Path(buf.value)
+    else:
+        return Path.home() / "Downloads"
+
+
 def get_postgres_dir(pgroot: str | None = None) -> Path:
     """获取 PostgreSQL 目录"""
     if pgroot:
-        return Path(pgroot)
+        return Path(pgroot).expanduser()
 
-    # 尝试从环境变量获取
+    # 1. 从环境变量获取
     pgroot_env = os.environ.get("PGROOT")
     if pgroot_env:
-        return Path(pgroot_env)
+        return Path(pgroot_env).expanduser()
 
-    # 尝试自动检测（相对于脚本位置）
-    script_dir = Path(__file__).parent.parent
-    # setup/scripts/ -> setup/ -> skl-agents-memory/ -> skills/ -> wali-lns/
-    project_root = script_dir.parent.parent.parent.parent
-    postgres_path = project_root / "tools" / "postgresql"
-
-    if postgres_path.exists():
-        return postgres_path
-
+    # 2. 查找正在运行的 PostgreSQL
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", 
+             "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        path = result.stdout.strip()
+        if path and path.endswith("postgres.exe"):
+            return Path(path).parent.parent
+    except Exception:
+        pass
+    
+    # 3. 检查标准安装位置
+    standard_paths = [
+        Path("C:/Program Files/PostgreSQL"),
+        Path("C:/Program Files (x86)/PostgreSQL"),
+    ]
+    
+    for base in standard_paths:
+        if base.exists():
+            versions = [d for d in base.iterdir() if d.is_dir() and d.name[0].isdigit()]
+            if versions:
+                return max(versions, key=lambda x: x.name)
+    
     raise RuntimeError(
         "无法自动检测 PostgreSQL 目录。\n"
         "请使用以下方式之一指定:\n"
         "  1. 设置 PGROOT 环境变量\n"
         "  2. 使用 --pgroot 参数\n"
-        "  3. 确保 PostgreSQL 安装在 <项目根目录>/tools/postgresql"
+        "  3. 确保 PostgreSQL 已安装并运行"
     )
 
 
@@ -303,6 +332,38 @@ def build_pgvector(
     return True
 
 
+def prompt_postgres_directory():
+    """交互式询问用户 PostgreSQL 目录"""
+    print("\n" + "=" * 60)
+    print("PostgreSQL 目录配置")
+    print("=" * 60)
+    
+    default_dir = get_postgres_dir()
+    print(f"\n自动检测到的 PostgreSQL 目录: {default_dir}")
+    print("\n选项:")
+    print("  1. 使用自动检测的目录")
+    print("  2. 输入自定义目录")
+    print("  3. 退出")
+    
+    choice = input("\n请选择 [1-3]: ").strip()
+    
+    if choice == "1":
+        return str(default_dir)
+    elif choice == "2":
+        custom_dir = input("\n请输入 PostgreSQL 安装目录路径: ").strip()
+        if custom_dir:
+            return str(Path(custom_dir).expanduser().resolve())
+        else:
+            print("未输入有效路径，使用自动检测的目录")
+            return str(default_dir)
+    elif choice == "3":
+        print("退出")
+        sys.exit(0)
+    else:
+        print("无效选择，使用自动检测的目录")
+        return str(default_dir)
+
+
 def main() -> int:
     """主函数"""
     check_python_version()
@@ -313,7 +374,7 @@ def main() -> int:
         epilog="""
 示例:
   python build_pgvector_windows.py
-  python build_pgvector_windows.py --pgroot "C:/projects/wali-lns/tools/postgresql"
+  python build_pgvector_windows.py --pgroot "C:/Program Files/PostgreSQL/18"
   python build_pgvector_windows.py --skip-pg18-fix
         """
     )
@@ -331,11 +392,20 @@ def main() -> int:
         action="store_true",
         help="跳过 PostgreSQL 18 兼容性修复"
     )
+    parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="非交互模式，不询问目录"
+    )
 
     args = parser.parse_args()
 
+    pgroot = args.pgroot
+    if not pgroot and not args.non_interactive:
+        pgroot = prompt_postgres_directory()
+
     success = build_pgvector(
-        pgroot=args.pgroot,
+        pgroot=pgroot,
         version=args.version,
         skip_pg18_fix=args.skip_pg18_fix
     )

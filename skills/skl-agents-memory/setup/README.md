@@ -1,137 +1,70 @@
-# Agent Memory 完整环境安装指南
+# Agent Memory 安装指南 (skl-agents-memory)
 
 ## 概述
 
-本安装器为 **skl-agents-memory** Skill 提供完整的运行环境安装。
+skl-agents-memory 是一个高性能的 Agent 记忆体系统。本安装器提供“零卡死”、“顶级安全”且“极致幂等”的安装体验。
 
 ## 快速开始
 
+### 1. 推荐安装 (交互模式)
 ```powershell
-cd <wali-lns安装目录>/skills/skl-agents-memory/setup
+cd setup
 python setup.py
 ```
+*交互模式会引导您完成路径选择、组件检测及 `--dry-run` 计划预览。*
 
-**说明**: `<wali-lns安装目录>` 是 wali-lns 项目的根目录，可以是任意路径（Windows/Linux/macOS）。
-
-## 安装内容
-
-- ✅ **PostgreSQL 18.1** - 关系型数据库
-- ✅ **pgvector 0.8.0** - 向量扩展（SQL-only 版本）
-- ✅ **Python 依赖** - psycopg2, numpy, pgvector 等
-- ✅ **配置文件** - JSON 配置和环境变量
-- ✅ **数据库结构** - 完整的表、索引、函数、触发器
-
-## 命令选项
-
-```powershell
-python setup.py [选项]
-
-选项:
-  --skip-postgres    跳过 PostgreSQL 安装
-  --skip-pgvector    跳过 pgvector 安装
-  --skip-python      跳过 Python 环境安装
-  --skip-config      跳过配置文件创建
-  --skip-init        跳过数据库初始化
-  --verify-only      仅验证安装
+### 2. 自动化部署 (非交互模式)
+```bash
+python setup.py --non-interactive --download-dir="C:\Downloads" --stop-if-needed
 ```
 
-## 系统要求
+## 技术标准要求
 
-| 项目 | 要求 |
-|------|------|
-| 操作系统 | Windows 10/11 x64 / Linux / macOS |
-| Python | >= 3.14.0 |
-| 磁盘空间 | >= 1GB |
+| 组件 | 最低版本 | 说明 |
+| :--- | :--- | :--- |
+| **PostgreSQL** | >= 18.0 | 核心数据库 |
+| **pgvector** | >= 0.8.0 | 向量搜索支持 |
+| **Python** | >= 3.14.0 | 运行时环境 |
 
-## 目录结构
+## 核心优化特性 (Ultimate Optimization)
 
-```
-setup/                                    # 标准安装入口目录 (所有安装相关脚本)
-├── setup.py                              # 主安装程序 (Python >= 3.14.0)
-├── docker-compose.yml                    # Docker Compose 部署配置
-├── README.md                             # 本文件 - 使用指南
-│
-├── scripts/                              # 安装脚本 (Python >= 3.14.0)
-│   ├── install_pgvector_sql.py           # pgvector SQL-only 安装
-│   ├── verify_installation.py            # 安装验证
-│   ├── service_manager.py                # 服务管理 (Windows/Linux/macOS)
-│   ├── fix_pgvector_pg18.py             # PostgreSQL 18 兼容性修复
-│   ├── build_pgvector_windows.py         # Windows pgvector 编译
-│   └── set_env.py                       # 环境变量设置
-│
-├── sql/                                  # SQL 初始化脚本
-│   └── init_database.sql                # CBS-Memory v3.0+ 标准 (PostgreSQL 18.1 + pgvector 0.8.0)
-│
-├── config/                               # 配置文件（安装时生成）
-├── logs/                                 # 安装日志
-└── docs/                                 # 详细文档
-    ├── INSTALLATION_STANDARD.md          # 技术规范、版本要求、路径约束
-    └── PGVECTOR_BUILD_GUIDE.md           # pgvector 编译指南
+1.  **零卡死 (Zero-Stall)**: 遇到版本冲突或环境异常时，自动尝试多种修复方案，确保安装成功。
+2.  **顶级安全**: 全链路 SHA256 校验和 GPG 签名验证；数据库迁移受事务保护并支持自动回滚。
+3.  **Windows 优化**: pgvector 采用 SQL-only 版本，无需手动编译，全程自动化安装。
+4.  **大表保护**: 自动识别规模超过 1GB 的数据库表，强制提示备份并支持 `--dry-run-db-migration`。
 
-scripts/                                  # 运行时脚本 (业务逻辑)
-├── backends/                             # 后端实现
-│   ├── base.py
-│   ├── file_backend.py
-│   └── postgresql_backend.py
-├── memory_manager.py                     # 内存管理
-├── init_agent_memory.py                  # Agent 初始化
-└── migrate_to_postgres.py                # 数据迁移
+## 常用命令选项
 
-references/                               # 参考文档
-├── 记忆体-设计规范与实现标准.md            # 架构规范 (SSOT)
-├── 记忆体-触发条件规范.md                  # 触发条件规范
-├── 记忆体-数据库设计标准.md                # 数据库设计规范
-├── 记忆体-Python架构设计.md               # Python 架构设计
-├── 记忆体-智能记忆强化.md                  # 智能记忆强化
-└── 运维标准/                             # 运维标准
-    ├── README.md
-    └── 备份与恢复标准.md                   # 备份恢复标准
-```
-
-**注意**: 所有安装相关脚本统一在 `setup/` 目录下，Python 版本要求 >= 3.14.0
+| 选项 | 说明 |
+| :--- | :--- |
+| `--dry-run` | 仅输出安装计划，不执行任何实际更改。 |
+| `--non-interactive` | 非交互模式部署。 |
+| `--download-dir=<路径>` | 自定义组件下载路径。 |
+| `--stop-if-needed` | 安装过程中自动停止冲突的服务。 |
+| `--log-format=json` | 输出 JSON 格式日志，便于自动审计。 |
 
 ## 详细文档
 
-| 文档 | 说明 | 查看时机 |
-|------|------|----------|
-| [docs/INSTALLATION_STANDARD.md](./docs/INSTALLATION_STANDARD.md) | 技术选型、版本规范、路径约束 | 想知道为什么选这个版本 |
-| [docs/PGVECTOR_BUILD_GUIDE.md](./docs/PGVECTOR_BUILD_GUIDE.md) | pgvector编译失败案例、解决方案 | 编译pgvector失败 |
+*   [安装技术标准规范 (INSTALLATION_STANDARD.md)](./docs/INSTALLATION_STANDARD.md)
+*   [pgvector 安装指南 (PGVECTOR_BUILD_GUIDE.md)](./docs/PGVECTOR_BUILD_GUIDE.md)
 
-## 安装后验证
+## 故障排查
 
+若遇到安装失败，请首选检查日志文件：`<安装目录>/logs/install-YYYYMMDD.log`。
+
+### pgvector 安装失败
+安装程序会自动尝试修复。如果仍然失败，请运行：
 ```powershell
-# 验证 PostgreSQL
-psql --version
-
-# 验证 pgvector
-psql -d agent_memory -c "SELECT * FROM pg_extension WHERE extname = 'vector';"
-
-# 验证数据库连接
-python setup/scripts/verify_installation.py
+# 自动修复 pgvector
+python scripts/install_pgvector.py --fix
 ```
 
-## 常见问题
+### PostgreSQL 连接问题
+```powershell
+# 检查 PostgreSQL 是否运行
+pg_isready -h 127.0.0.1 -p 5432
 
-### Q1: Python 版本不满足要求
+## 验证安装
+```powershell
+python scripts/verify_installation.py
 ```
-错误: Python 3.14+ is required
-解决: 安装 Python 3.14 或更高版本
-```
-
-### Q2: PostgreSQL 安装失败
-```
-错误: PostgreSQL installation failed
-解决: 检查防火墙设置，确保 5432 端口可用
-```
-
-### Q3: pgvector 编译失败
-```
-错误: pgvector compilation failed
-解决: 参考 docs/PGVECTOR_BUILD_GUIDE.md 获取解决方案
-```
-
-## 下一步
-
-安装完成后，请参考：
-- [快速启动指南](../setup/docs/快速启动指南.md)
-- [记忆体-设计规范与实现标准.md](../references/记忆体-设计规范与实现标准.md)

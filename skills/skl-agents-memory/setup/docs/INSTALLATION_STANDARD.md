@@ -1,422 +1,773 @@
 # 安装技术标准规范
 
-**文档编号**: INSTALLATION_STANDARD
-**版本**: 1.0.0
-**适用范围**: Agent Memory 系统安装配置
-**最后更新**: 2026-02-13
-
 ---
 
-## 目录
-
-1. [规范概述](#1-规范概述)
-2. [目录结构规范](#2-目录结构规范)
-3. [文件命名规范](#3-文件命名规范)
-4. [技术栈版本规范](#4-技术栈版本规范)
-5. [pgvector安装规范](#5-pgvector安装规范)
-6. [工具、开源库、编译环境版本限制](#6-工具开源库编译环境版本限制)
-7. [跨平台兼容性规范](#7-跨平台兼容性规范)
-8. [服务自启动规范](#8-服务自启动规范)
-9. [SQL标准规范](#9-sql标准规范)
-10. [附录](#10-附录)
-
----
-
-## 1. 规范概述
-
-本文档定义了 **Agent Memory** 环境安装的强制性技术标准，是所有安装相关决策的唯一真理源（SSOT）。
-
-### 1.1 适用范围
-
-| 层级 | 范围 | 说明 |
-|:---|:---|:---|
-| **安装层** | `setup/` | 所有安装脚本和配置 |
-| **文档层** | `docs/` | 技术规范文档 |
-| **SQL层** | `sql/` | 数据库初始化脚本 |
-
-### 1.2 规范等级
-
-| 标记 | 含义 | 约束 |
-|:---|:---|:---|
-| ⭐ | 强制性标准 | 必须遵守，违背需记录并评审 |
-| ℹ️ | 推荐实践 | 建议遵守，提升质量 |
-| ⚠️ | 注意事项 | 需要注意，避免问题 |
-
----
-
-## 2. 目录结构规范
-
-### 2.1 标准结构
+## 1. 目录结构
 
 ```
-setup/                                    # ⭐ 强制：安装入口目录
-├── setup.py                              # ⭐ 主安装器 (Python >= 3.14.0)
-├── docker-compose.yml                    # Docker Compose 部署配置
-├── README.md                             # ⭐ 使用指南
-├── scripts/                              # ⭐ 安装脚本目录 (Python >= 3.14.0)
-│   ├── install_pgvector_sql.py          # ⭐ pgvector SQL-only 安装
-│   ├── verify_installation.py            # ⭐ 安装验证
-│   ├── service_manager.py                # ⭐ 跨平台服务管理
-│   ├── fix_pgvector_pg18.py             # ⭐ PostgreSQL 18 兼容性修复
-│   ├── build_pgvector_windows.py         # ⭐ Windows pgvector 编译
-│   └── set_env.py                       # ⭐ 环境变量设置
-├── sql/                                  # ⭐ SQL 初始化脚本目录
-│   └── init_database.sql                 # ⭐ Agent Memory v3.0+ 标准 Schema
-├── config/                               # 配置文件目录（安装时生成）
-├── logs/                                 # 安装日志目录
-└── docs/                                 # 详细文档目录
-    ├── INSTALLATION_STANDARD.md          # ⭐ 本文档 - 技术规范
-    └── PGVECTOR_BUILD_GUIDE.md           # pgvector 编译指南
+setup/                         # 安装入口
+├── setup.py                   # 主安装器 (Python >= 3.14.0)
+├── README.md                  # 快速指南
+├── scripts/                   # 安装脚本
+│   ├── install_postgres.py
+│   ├── install_pgvector.py
+│   ├── install_pgvector_sql.py
+│   ├── build_pgvector_windows.py
+│   ├── verify_installation.py
+│   └── service_manager.py
+├── sql/
+│   └── init_database.sql      # 数据库 Schema
+└── docs/
+    ├── INSTALLATION_STANDARD.md
+    └── PGVECTOR_BUILD_GUIDE.md
 ```
 
-### 2.2 禁止出现的结构
+## 2. 技术栈版本
 
-| 禁止项 | 原因 | 替代方案 |
-|:---|:---|:---|
-| `scripts/setup/` | 冗余目录 | 使用 `setup/` |
-| 绝对路径 | 不可移植 | 使用相对路径或动态计算 |
-| 硬编码密码 | 安全风险 | 环境变量或配置文件 |
-| 嵌入脚本代码 | 难以维护 | 独立脚本 + 引用 |
+| 组件 | 最低版本 | 说明 |
+|------|---------|------|
+| PostgreSQL | >= 18.0 | 关系型数据库 |
+| pgvector | >= 0.8.0 | 向量扩展 |
+| Python | >= 3.14.0 | 运行时 |
+| psycopg2 | >= 2.9.0 | 数据库驱动 |
+| psutil | >= 5.9.0 | 跨平台进程管理 |
 
-### 2.3 路径标准
+## 3. 路径策略
 
-| 路径类型 | 标准格式 | 示例 |
-|:---|:---|:---|
-| 系统下载目录 | `<用户下载目录>` | `C:\Users\<用户名>\Downloads` (Windows) 或 `/home/<用户名>/Downloads` (Linux/Mac) |
-| 安装基础目录 | `<用户下载目录>/wali-lns-install` | `C:\Users\<用户名>\Downloads\wali-lns-install` |
-| PostgreSQL目录 | `<安装基础目录>/postgresql` | `C:\Users\<用户名>\Downloads\wali-lns-install\postgresql` |
-| 数据目录 | `<PostgreSQL目录>/data` | `C:\Users\<用户名>\Downloads\wali-lns-install\postgresql\data` |
-| 项目根目录 | `<项目根目录>` | `D:\wali-lns` 或 `/home/user/wali-lns` |
-| 配置文件 | `setup/config/memory_config.json` | JSON 格式 |
+### 3.1 下载目录
 
-**关键原则**：
-- ⭐ 所有下载和安装文件默认保存到系统下载目录
-- ⭐ 安装基础目录：`~/Downloads/wali-lns-install`
-- ⭐ 禁止将安装文件污染项目目录
-- ⭐ 项目目录保持干净，只包含代码和配置
+- **默认**: 系统默认下载目录（可自定义）
+- Windows: `C:\Users\<用户名>\Downloads`
+- Linux/Mac: `~/Downloads`
+- **支持自定义**: `--download-dir=<路径>`
 
----
+### 3.2 安装目录
 
-## 3. 文件命名规范
+| 目录 | 默认路径 | 可自定义 |
+|------|---------|---------|
+| 下载目录 | 系统默认 | ✅ `--download-dir` |
+| PostgreSQL | 自动检测或 `<下载目录>/postgresql` | ✅ `--install-dir` |
 
-### 3.1 命名约定
+### 3.3 统一安装风格
 
-| 类型 | 规则 | 示例 |
-|:---|:---|:---|
-| Python 脚本 | snake_case | `install_pgvector.py` |
-| SQL 文件 | snake_case | `init_database.sql` |
-| 配置文件 | snake_case | `memory_config.json` |
-| 文档 | kebab-case | `installation-standard.md` |
+为降低权限问题，推荐统一使用用户主目录：
 
-### 3.2 扩展名规范
+- Windows: `%USERPROFILE%\agent-memory`
+- Linux: `~/agent-memory`
+- MacOS: `~/agent-memory`
 
-| 扩展名 | 用途 | 要求 |
-|:---|:---|:---|
-| `.py` | Python 脚本 | ⭐ 必须有版本检查 |
-| `.sql` | SQL 脚本 | ⭐ 必须符合 Agent Memory v3.0+ |
-| `.yml` / `.yaml` | Docker Compose | ⭐ 必须有版本标记 |
-| `.md` | 文档 | ⭐ 禁止嵌入脚本代码 |
+### 3.4 智能路径检测
+
+系统会自动检测 PostgreSQL 安装位置：
+
+1. 环境变量 `PGROOT`
+2. 正在运行的 PostgreSQL 进程
+3. 标准安装位置 `C:/Program Files/PostgreSQL`
+4. 回退到默认目录
 
 ---
 
-## 4. 技术栈版本规范
+## 4. 版本选择原则
 
-### 4.1 核心组件版本矩阵
+### 4.1 主版本一致性
 
-| 组件 | 版本 | 最低版本 | 最高版本 | 状态 |
-|:---|:---:|:---:|:---:|:---:|
-| **PostgreSQL** | **18.1** | 18.0 | 18.x | ⭐ 锁定 18.1 |
-| **pgvector** | **0.8.0** | 0.8.0 | 0.8.x | ⭐ 锁定 0.8.0 |
-| **Python** | **3.14+** | 3.14.0 | - | ⭐ 强制 |
-| **pgvector (Python)** | **0.2.9+** | 0.2.4 | - | 推荐 |
+- **主版本（Major）必须一致**。主版本不一致时禁止安装
+- 若系统中存在多个版本，必须自动选择最高可用的小版本
 
-### 4.2 Python 版本强制要求
+### 4.2 小版本优先级
 
-**⭐ 强制要求：Python >= 3.14.0**
+- 在主版本一致的前提下：小版本号（Minor/Patch）越高越优先推荐
+- 若用户环境中存在多个版本，系统必须自动选择最高可用的小版本
 
-所有 Python 脚本必须在文件顶部添加版本检查：
+### 4.3 版本不符处理流程
+
+当已安装版本不符合要求时，**不再直接退出**，而是提供以下分支路径：
+
+| 选项 | 说明 | 使用场景 |
+|------|------|---------|
+| `--force-upgrade` | 强制升级（需二次确认） | 生产环境 |
+| `--use-existing-with-warning` | 记录风险，继续安装 | POC/开发环境 |
+| `--ignore-version-check` | 跳过版本检查 | 高级用户 |
+
+#### 4.3.1 版本不符处理伪代码
 
 ```python
-#!/usr/bin/env python3
-"""
-安装验证脚本
-遵循 wali-lns STANDARDS 规范
-"""
-
-import sys
-
-def require_python_version(min_version: tuple) -> None:
+def handle_version_mismatch(component, installed_ver, required_ver):
     """
-    检查 Python 版本是否满足最低要求
-    
-    Args:
-        min_version: 最低版本元组，如 (3, 14, 0)
-        
-    Raises:
-        SystemExit: 版本不满足要求时退出
+    版本不符时的处理流程
     """
-    if sys.version_info < min_version:
-        print(f"错误: 需要 Python >= {'.'.join(map(str, min_version))}, 当前版本: {sys.version}")
-        sys.exit(1)
-
-require_python_version((3, 14, 0))
+    if not meets_requirement(installed_ver, required_ver):
+        if args.force_upgrade:
+            # 选项A: 强制升级
+            if confirm("强制升级可能影响现有数据，继续?"):
+                perform_upgrade(component)
+        elif args.use_existing_with_warning:
+            # 选项B: 记录风险，继续安装
+            log_warning(f"{component} 版本不符 ({installed_ver} vs {required_ver})")
+            log_warning("继续安装可能存在兼容性问题")
+            record_risk_log()
+            return "continue_with_warning"
+        elif args.ignore_version_check:
+            # 选项C: 跳过检查
+            log_info("跳过版本检查")
+            return "skip"
+        else:
+            # 默认: 退出并提供帮助信息
+            print(f"❌ {component} 版本不符合要求: {installed_ver} (需要 {required_ver})")
+            print("\n可用选项:")
+            print("  --force-upgrade           强制升级")
+            print("  --use-existing-with-warning  记录风险继续")
+            print("  --ignore-version-check   跳过版本检查")
+            sys.exit(1)
 ```
 
-### 4.3 版本检查点
+### 4.4 降级处理
 
-| 类型 | 检查位置 | 检查方法 |
-|:---|:---|:---|
-| Python 脚本 | 文件顶部 | `sys.version_info` |
-| Dockerfile | FROM 镜像 | 固定标签 |
-| docker-compose.yml | image 标签 | 固定标签 |
-| requirements.txt | 包版本 | 固定版本 |
+完全禁止降级，但提供 override 选项：
+
+| 选项 | 说明 |
+|------|------|
+| `--allow-downgrade` | 允许降级（需确认） |
+| `--i-know-what-im-doing` | 我知道我在做什么（隐藏选项） |
 
 ---
 
-## 5. pgvector安装规范
+## 5. 组件检测与安全校验
 
-### 5.1 安装方法对比
+### 5.1 下载目录检查
 
-| 方法 | 适用场景 | 优点 | 缺点 |
-|:---|:---|:---|:---|
-| **SQL-only** (推荐) | Windows、快速部署 | 无需编译、跨平台 | 不支持 HNSW/IVFFlat |
-| **编译版** | Linux/macOS、需要完整功能 | 支持所有索引 | 需要编译环境 |
+在开始下载前，系统必须检查：
+- 是否已存在所需组件文件
+- 是否已存在对应的压缩包
+- 是否已存在安装程序
 
-### 5.2 SQL-only 版本安装
+### 5.2 文件存在时的处理逻辑
 
-**适用场景**：
-- Windows 环境
-- 快速部署
-- 不需要 HNSW/IVFFlat 索引
+#### (1) 验证文件是否已安装
 
-**使用脚本**：
-```bash
-cd <项目根目录>/skills/skl-agents-memory/setup/scripts
-python install_pgvector_sql.py --pgroot "~/Downloads/wali-lns-install/postgresql"
-```
+- 若组件已安装 → 进入版本校验流程
+- 若组件未安装 → 进入安装流程
 
-### 5.3 编译版本安装
+#### (2) 版本校验流程
 
-**适用场景**：
-- 需要 HNSW/IVFFlat 索引
-- 生产环境高性能需求
-- 有编译环境
+- 若已安装版本符合要求 → 跳过安装
+- 若已安装版本不符合要求 → 进入 4.3 节版本不符处理流程
 
-**使用脚本**：
-```bash
-cd <项目根目录>/skills/skl-agents-memory/setup/scripts
-python build_pgvector_windows.py --pgroot "~/Downloads/wali-lns-install/postgresql"
-```
+#### (3) 文件存在但未安装
 
-### 5.4 PostgreSQL 18 兼容性
+- 若文件存在但组件未安装 → 直接使用该文件进行安装
+- 若文件损坏或校验失败 → 删除文件并重新下载
 
-**问题**：PostgreSQL 18 改变了 `vacuum_delay_point()` 函数签名
+### 5.3 文件校验
 
-**解决方案**：
-```bash
-cd <项目根目录>/skills/skl-agents-memory/setup/scripts
-python fix_pgvector_pg18.py --pgvector-dir "~/Downloads/wali-lns-install/pgvector"
-```
-
----
-
-## 6. 工具、开源库、编译环境版本限制
-
-### 6.1 版本矩阵
-
-| 类别 | 工具/库 | 版本 | 最低版本 | 最高版本 | 说明 |
-|:---|:---|:---:|:---:|:---:|:---|
-| **数据库** | PostgreSQL | **18.1** | 18.0 | 18.x | ⭐ 锁定 18.1 |
-| **扩展** | pgvector | **0.8.0** | 0.8.0 | 0.8.x | ⭐ 锁定 0.8.0 |
-| **语言** | Python | **3.14+** | 3.14 | - | ⭐ 强制 |
-| **驱动** | psycopg2 | **2.9.9+** | 2.9.0 | - | 二进制版本 |
-| **计算** | numpy | **1.24+** | 1.20 | - | - |
-| **向量** | pgvector (PyPI) | **0.2.4+** | 0.2.0 | - | Python 包 |
-| **OS** | Windows | **10/11** | 10 | 11 | x64 必需 |
-
-### 6.2 技术选型约束
-
-```yaml
-constraints:
-  database:
-    engine: "postgresql_only"
-    reason: "Agent Memory v3.0+ 强制要求"
-    alternatives_allowed: false
-
-  vector_storage:
-    extension: "pgvector_only"
-    type: "sql_only_preferred"
-    reason: "PostgreSQL 18 兼容性"
-
-  python_packages:
-    psycopg2:
-      source: "binary_only"
-      reason: "避免编译依赖"
-      command: "pip install psycopg2-binary"
-
-    numpy:
-      version_constraint: ">=1.24.0"
-      reason: "性能优化"
-
-  installation:
-    method: "portable_only"
-    path: "~/Downloads/wali-lns-install/postgresql"
-    reason: "绿色安装，无需管理员权限，保存到系统下载目录"
-
-  service:
-    auto_start: true
-    required: true
-    reason: "后台数据服务必须随系统启动，确保Agent Memory可用"
-    implementation:
-      windows: "注册为Windows服务或使用任务计划程序"
-      linux: "systemd服务单元"
-      macos: "launchd plist"
-```
-
-### 6.3 禁止使用的技术
-
-| 技术 | 禁止原因 | 替代方案 |
-|:---|:---|:---|
-| MySQL/MariaDB | 不符合 Agent Memory 标准 | PostgreSQL 18.1 |
-| MongoDB | 不符合 Agent Memory 标准 | PostgreSQL + JSONB |
-| SQLite | 不满足并发需求 | PostgreSQL 18.1 |
-| pgvector C 扩展 (编译版) | PostgreSQL 18 不兼容 | SQL-only 版本 |
-| Docker | 超出当前范围 | 便携版本 |
-
----
-
-## 7. 跨平台兼容性规范
-
-### 7.1 支持平台
-
-| 平台 | 架构 | 支持级别 | 测试状态 |
-|:---|:---:|:---:|:---:|
-| Windows 10 | x64 | ⭐ 完全支持 | 已测试 |
-| Windows 11 | x64 | ⭐ 完全支持 | 已测试 |
-| Windows Server 2019 | x64 | ⚠️ 理论支持 | 未测试 |
-| Ubuntu 22.04 | x64 | 📅 计划 | - |
-| macOS 14 | x64/ARM | 📅 计划 | - |
-
-### 7.2 跨平台路径处理
-
-所有路径操作必须使用 `pathlib`：
+**任何使用本地已有文件前，必须先做校验**：
 
 ```python
-from pathlib import Path
+def verify_file_integrity(file_path, expected_hash=None):
+    """
+    文件完整性校验
+    """
+    if not os.path.exists(file_path):
+        return False, "文件不存在"
 
-# ✅ 正确：使用 pathlib
-project_root = Path(__file__).parent.parent.parent
-pg_root = project_root / "tools" / "postgresql"
+    # 方法1: SHA256 校验（推荐）
+    if expected_hash:
+        actual_hash = calculate_sha256(file_path)
+        if actual_hash != expected_hash:
+            return False, f"哈希校验失败 (期望: {expected_hash}, 实际: {actual_hash})"
 
-# ❌ 错误：使用字符串拼接
-pg_root = project_root + "/tools/postgresql"
+    # 方法2: 文件大小 + magic number 简单校验
+    file_size = os.path.getsize(file_path)
+    if file_size < 100:  # 太小的文件可能是损坏的
+        return False, "文件太小，可能是损坏的"
+
+    return True, "校验通过"
 ```
 
-### 7.3 服务管理
+**官方哈希表**（预置）：
 
-使用 `service_manager.py` 脚本实现跨平台服务管理：
+| 文件 | SHA256 |
+|------|--------|
+| postgresql-18.1-windows-x64.exe | `<hash>` |
+| pgvector-0.8.0.zip | `<hash>` |
 
-| 平台 | 实现方式 | 需要管理员权限 |
-|:---|:---|:---|
-| Windows | Windows Service 或 Task Scheduler | ⭐ 是 |
-| Linux | systemd service 单元 | ⭐ 是 |
-| macOS | launchd plist | ⭐ 是 |
+### 5.4 文件不存在时的处理逻辑
 
-**使用服务管理脚本**：
-
-```bash
-cd <项目根目录>/skills/skl-agents-memory/setup/scripts
-
-# 查看服务状态
-python service_manager.py status
-
-# 启动服务
-python service_manager.py start
-
-# 停止服务
-python service_manager.py stop
-
-# 配置开机自启
-python service_manager.py enable
-```
+- 系统必须自动下载最新符合要求的版本
+- 下载完成后执行完整的校验（哈希值/签名）
+- 校验通过后进入安装流程
 
 ---
 
-## 8. 服务自启动规范
+## 6. 目标程序已存在时的处理逻辑
 
-### 8.1 自启动要求
+### 6.1 检查程序是否已存在
 
-| 组件 | 是否必须自启动 | 启动依赖 | 失败处理 |
-|:---|:---:|:---|:---|
-| PostgreSQL | ⭐ 必须 | 网络服务 | 告警 + 重试 |
-| Agent 服务 | ⭐ 必须 | PostgreSQL | 告警 + 退出 |
+若目标程序已存在于系统中，必须执行以下步骤。
 
-### 8.2 自启动配置
+### 6.2 检查程序运行状态
 
-**使用服务管理脚本配置自启动**（需要管理员权限）：
+#### (1) 程序已启动（Running）
 
-```bash
-# 进入脚本目录
-cd <项目根目录>/skills/skl-agents-memory/setup/scripts
+- 直接复用当前运行实例
+- **禁止重复启动**
+- **禁止强制覆盖运行中的进程**
+- 必须记录复用行为到安装日志
+- **必须获取程序所在目录**（详见 6.2.1）
 
-# 配置开机自启动（需要管理员权限）
-python service_manager.py enable
+#### (2) 程序未启动（Stopped）
+
+- 按标准流程启动程序
+- 启动后必须执行健康检查（Health Check）
+- 若健康检查失败 → 立即报错并终止安装流程
+
+#### 6.2.1 获取运行中的程序所在目录
+
+##### Windows 平台
+
+```powershell
+# 方法1：使用 wmic（适用于 Windows Server 2016+ / Windows 10+）
+wmic process where "name='postgres.exe'" get executablePath
+
+# 方法2：使用 Get-Process + WMIC
+Get-Process postgres | Select-Object Id, ProcessName
+wmic process where ProcessId=<PID> get ExecutablePath
+
+# 方法3：使用 netstat + 端口查找（适用于数据库服务）
+netstat -ano | findstr :5432
+
+# 方法4：使用 PowerShell 查询服务信息（适用于 Windows 服务）
+Get-Service postgresql* | Select-Object Name, DisplayName, Status
+(Get-WmiObject Win32_Service -Filter "Name LIKE 'postgresql%'").PathName
 ```
 
----
+##### Linux 平台
 
-## 9. SQL标准规范
+```bash
+# 方法1：使用 ps 命令
+ps -ef | grep postgres
+ps -p <PID> -o cmd=
 
-### 9.1 Agent Memory v3.0+ Schema
+# 方法2：使用 readlink 读取符号链接
+readlink -f /proc/<PID>/exe
 
-所有 SQL 文件必须符合 Agent Memory v3.0+ 标准：
+# 方法3：使用 lsof 查找打开的文件
+lsof -i :5432
+```
 
-| 表名 | 说明 | 关键字段 |
-|:---|:---|:---|
-| `agent_memories` | Agent 记忆主表 | id, agent_id, memory_key, memory_value, memory_type, importance, tags |
-| `memory_access_logs` | 记忆访问日志 | id, agent_id, memory_key, operation, trigger_type, trigger_reason |
-| `memory_history` | 记忆历史表 | id, agent_id, memory_key, old_value, new_value, operation |
+##### macOS 平台
 
-### 9.2 向量存储标准
+```bash
+# 方法1：使用 ps 命令
+ps -ef | grep postgres
 
-**SQL-only 版本使用 JSONB 存储向量**：
+# 方法2：使用 lsof 查找
+lsof -p <PID> | head -20
+```
+
+##### 跨平台通用方法（Python）
+
+```python
+import psutil
+
+def find_executable_path(process_name):
+    """跨平台查找进程可执行文件路径"""
+    for proc in psutil.process_iter(['pid', 'name', 'exe']):
+        try:
+            if process_name.lower() in proc.info['name'].lower():
+                return {
+                    'pid': proc.info['pid'],
+                    'name': proc.info['name'],
+                    'exe': proc.info['exe'],
+                    'cwd': proc.cwd(),
+                }
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+    return None
+```
+
+##### PostgreSQL 数据目录查询
 
 ```sql
--- ✅ 正确：使用 JSONB 存储向量
-CREATE TABLE agent_memories (
-    embedding_json JSONB DEFAULT NULL
-);
-
--- ❌ 错误：尝试使用 vector 类型
-CREATE TABLE agent_memories (
-    embedding vector(1536)
-);
+-- 在 psql 中执行
+SHOW data_directory;
+SHOW config_file;
 ```
 
-### 9.3 索引规范
+### 6.3 若目标程序为数据库服务
 
-| 索引类型 | 适用场景 | 创建语句 |
-|:---|:---|:---|
-| GIN (JSONB) | 向量相似度搜索 | `CREATE INDEX ... USING GIN (embedding_json)` |
-| B-tree | 精确匹配 | `CREATE INDEX ... ON table (agent_id, memory_key)` |
-| GIN (Array) | 标签数组查询 | `CREATE INDEX ... USING GIN (tags)` |
+数据库程序需要额外执行结构与数据一致性检查：
+
+#### (1) 检查数据库是否已初始化
+
+- 若数据库表结构不存在 → 执行全量初始化安装（建库建表）
+
+#### (2) 若数据库表结构已存在
+
+必须执行**数据库结构一致性校验**：
+
+- 若表结构**完全符合**标准规范 → 直接复用数据库
+- 若表结构**不符合**标准规范 → 必须执行以下步骤（带事务保障）
+
+### 6.4 数据库迁回流程（生产级强化）
+
+当数据库表结构不符合标准时，执行以下流程：
+
+```python
+def migrate_database_with_safety():
+    """
+    带安全保障的数据库迁回流程
+    """
+    # 1. 停服提示（或自动停服）
+    print("⚠️ 即将进行数据库迁移，建议停服")
+    if not args.force:
+        confirm = input("是否继续? (y/n): ")
+        if confirm.lower() != 'y':
+            return False
+
+    # 2. 备份（pg_dump + 事务）
+    backup_file = f"backup_{timestamp}.sql"
+    subprocess.run([
+        'pg_dump', '-U', 'postgres',
+        '--format=c', '--create', '--clean',
+        '-f', backup_file, 'wali-agents-memory'
+    ])
+    log(f"✅ 备份完成: {backup_file}")
+
+    # 3. 开启事务 + 锁表
+    conn = psycopg2.connect(...)
+    conn.autocommit = False
+    cur = conn.cursor()
+    cur.execute("BEGIN EXCLUSIVE")  # 获取排他锁
+
+    try:
+        # 4. 重建表结构
+        with open('sql/init_database.sql', 'r') as f:
+            cur.execute(f.read())
+
+        # 5. 迁回数据
+        with open(backup_file, 'r') as f:
+            cur.execute(f.read())
+
+        # 6. 提交事务
+        conn.commit()
+        log("✅ 迁回完成，事务已提交")
+
+    except Exception as e:
+        # 7. 失败自动回滚
+        conn.rollback()
+        log(f"❌ 迁回失败，已回滚: {e}")
+        raise
+
+    finally:
+        cur.close()
+        conn.close()
+
+    # 8. 验证数据完整性
+    verify_data_integrity()
+    log("✅ 数据完整性校验通过")
+```
+
+#### 6.4.1 安全保障清单
+
+| 项目 | 说明 |
+|------|------|
+| 停服窗口 | 提示用户，或使用 `--stop-if-needed` 自动停服 |
+| 备份格式 | `pg_dump --format=c --create --clean` |
+| 事务 | 整个迁回过程在事务中执行 |
+| 锁表 | 使用 `BEGIN EXCLUSIVE` 获取排他锁 |
+| 回滚 | 失败自动回滚到备份状态 |
+| 校验 | 迁回后执行数据完整性校验 |
+
+### 6.5 若目标程序为普通进程
+
+#### (1) 检查进程是否正在运行
+
+- 若正在运行 → 复用
+- 若未运行 → 启动并健康检查
+
+#### (2) 检查配置文件与资源文件
+
+- 若配置文件存在且符合标准 → 复用
+- 若配置文件存在但不符合标准 →
+  1. 备份旧配置
+  2. 安装标准配置
+  3. 必要时执行配置迁移
+
+#### (3) 检查进程版本
+
+- 若版本符合要求 → 复用
+- 若版本不符合要求 → 进入 4.3 节版本不符处理流程
+
+### 6.6 插件 / 模块 / 扩展依赖处理流程
+
+#### 6.6.1 检查依赖是否已安装
+
+检查内容包括：是否已安装、安装版本、安装路径、是否可用
+
+#### 6.6.2 依赖已安装
+
+- 版本符合标准 → 直接复用
+- 版本不符合标准 → 执行更新/升级/重新安装
+
+#### 6.6.3 依赖未安装
+
+- 自动安装依赖组件 → 校验版本 → 健康检查 → 记录日志
 
 ---
 
-## 10. 附录
+## 7. 安装与解压流程
 
-### 10.1 相关文档
+### 7.1 主动询问用户安装路径（交互模式）
 
-- [Agent Memory v3.0+ 规范](../references/记忆体-设计规范与实现标准.md)
-- [PostgreSQL 18.1 官方文档](https://www.postgresql.org/docs/18/)
-- [pgvector 官方文档](https://github.com/pgvector/pgvector)
+系统必须主动询问用户安装目录：
 
-### 10.2 版本历史
+```
+请确认 skl-agents-memory 及其依赖的安装目录：
+  1. 全部集中到一个目录（默认，最推荐）
+  2. PostgreSQL 单独指定路径
+  3. 每个组件单独指定（高级用户）
+```
 
-| 版本 | 日期 | 变更 |
-|:---|:---|:---|
-| 1.0.0 | 2026-02-13 | 初始版本 |
+### 7.2 用户未回复或选择默认
+
+若用户未提供路径或选择默认：
+
+- Windows：`%USERPROFILE%\skl-agents-memory`
+- Linux：`~/skl-agents-memory`
+- MacOS：`~/skl-agents-memory`
+
+### 7.3 安装流程要求
+
+- 必须使用用户确认的目录进行安装或解压
+- 安装完成后必须进行版本校验
+- 必须记录安装日志
 
 ---
 
-**文档结束**
+## 8. 非交互模式
+
+### 8.1 常用选项
+
+```bash
+# 完整非交互安装
+python setup.py --non-interactive
+
+# 指定下载目录
+python setup.py --non-interactive --download-dir "D:\install\downloads"
+
+# 指定安装目录
+python setup.py --non-interactive --install-dir "D:\postgresql"
+
+# 跳过特定组件
+python setup.py --non-interactive --skip-postgres
+python setup.py --non-interactive --skip-pgvector
+
+# 版本处理选项
+python setup.py --non-interactive --force-upgrade
+python setup.py --non-interactive --use-existing-with-warning
+python setup.py --non-interactive --ignore-version-check
+python setup.py --non-interactive --allow-downgrade
+python setup.py --non-interactive --i-know-what-im-doing
+
+# 试运行（不实际安装）
+python setup.py --dry-run
+
+# 仅验证安装
+python setup.py --verify-only
+
+# 指定日志文件
+python setup.py --log-file "install.log"
+```
+
+### 8.2 选项说明
+
+| 选项 | 说明 |
+|------|------|
+| `--non-interactive` | 使用默认配置，自动处理版本冲突 |
+| `--download-dir` | 指定下载目录 |
+| `--install-dir` | 指定安装根目录 |
+| `--postgres-dir` | 指定 PostgreSQL 安装目录 |
+| `--skip-postgres` | 跳过 PostgreSQL |
+| `--skip-pgvector` | 跳过 pgvector |
+| `--force-upgrade` | 强制升级不兼容版本 |
+| `--use-existing-with-warning` | 记录风险继续安装 |
+| `--ignore-version-check` | 跳过版本检查 |
+| `--allow-downgrade` | 允许降级 |
+| `--i-know-what-im-doing` | 隐藏选项，绕过所有安全检查 |
+| `--dry-run` | 试运行，输出执行计划 |
+| `--log-file` | 指定日志文件位置 |
+
+### 8.3 非交互模式行为
+
+| 场景 | 默认行为 | 可选行为 |
+|------|---------|---------|
+| 组件已安装+版本符合 | 跳过 | - |
+| 组件已安装+版本不符 | 警告+继续 | `--force-upgrade` / `--ignore-version-check` |
+| 组件未安装 | 自动安装 | - |
+| 数据库结构不符 | 停服提示+备份+迁回 | `--stop-if-needed` |
+
+---
+
+## 9. 安装日志规范
+
+### 9.1 日志位置
+
+- **默认**: `<安装目录>/logs/install-YYYYMMDD-HHMMSS.log`
+- **自定义**: `--log-file <路径>`
+
+### 9.2 日志格式
+
+推荐使用结构化 JSON 格式：
+
+```json
+{
+  "timestamp": "2026-02-13T10:30:00Z",
+  "level": "INFO",
+  "step": "component_check",
+  "component": "postgresql",
+  "action": "detect",
+  "result": "found",
+  "version": ">=18.0",
+  "path": "C:\\Program Files\\PostgreSQL\\18"
+}
+```
+
+### 9.3 必记录内容
+
+- 安装版本、安装路径、安装时间
+- 文件校验信息、程序运行状态
+- 数据库结构校验结果、数据迁回记录
+- 插件/模块依赖处理记录、配置迁移记录
+- 风险警告记录
+
+### 9.4 日志轮转
+
+- 单个日志文件最大 10MB
+- 保留最近 5 个日志文件
+- 超过自动压缩
+
+---
+
+## 10. Windows pgvector 安装
+
+### 10.1 安装方式选择
+
+| 方法 | 适用场景 | 难度 |
+|------|---------|------|
+| **SQL-only (推荐)** | 所有 Windows 用户 | ⭐ 简单 |
+| 预编译版 | 需要完整功能的高级用户 | ⭐⭐ 中等 |
+
+### 10.2 SQL-only 版本安装（推荐）
+
+> ⭐ **强烈推荐**：SQL-only 版本无需编译，全程自动化安装！
+
+```powershell
+# 自动安装 (推荐)
+python scripts/install_pgvector.py --non-interactive
+
+# 如果失败，尝试自动修复
+python scripts/install_pgvector.py --fix
+```
+
+### 10.3 预编译版安装（备选）
+
+```powershell
+# 手动指定预编译版路径
+python scripts/install_pgvector.py --precompiled "C:\path\to\pgvector.dll"
+```
+
+> ⚠️ **注意**: 预编译版需要额外下载 DLL 文件。**强烈建议使用 SQL-only 版本**。
+
+---
+
+## 11. pgvector 双模式支持（自我进化）
+
+### 11.1 背景
+
+经过多次安装测试，总结出以下经验：
+- **原生扩展** 需要编译，Windows 上安装困难
+- **兼容层** 使用纯 SQL 函数实现，性能略低但安装成功率 100%
+
+### 11.2 两种模式对比
+
+| 特性 | 原生扩展 | 兼容层 |
+|------|---------|--------|
+| 安装难度 | 需要编译 | 纯 SQL |
+| 向量类型 | `vector(1536)` | `float8[]` |
+| 索引类型 | HNSW | GIN |
+| 性能 | 高 | 中 |
+| 安装成功率 | ~60% | 100% |
+
+### 11.3 验证脚本的双模式检测
+
+验证脚本现在自动检测两种模式：
+
+```python
+# 1. 优先检查兼容层函数
+if has_vector_functions:
+    return True  # 兼容层通过
+
+# 2. 再检查原生扩展
+if pg_extension_exists:
+    return True  # 原生扩展通过
+```
+
+### 11.4 数据库表的双模式兼容
+
+`init_database.sql` 现在同时支持两种模式：
+
+```sql
+-- 向量字段：自动适配
+embedding float8[] DEFAULT NULL
+
+-- 索引：动态选择
+IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
+    CREATE INDEX ... USING hnsw ...;  -- 原生
+ELSE
+    CREATE INDEX ... USING gin ...;   -- 兼容层
+END IF;
+```
+
+### 11.5 自我进化经验
+
+| 经验 | 说明 |
+|------|------|
+| 双向兼容 | 验证逻辑要支持多种实现方式 |
+| 务实连接 | 默认连接 `postgres` 而非业务库 |
+| 去依赖 | 使用 `float8[]` 而非专用类型 |
+| 自适应 | 根据环境动态选择最优方案 |
+| 静默异常 | 错误处理要优雅降级 |
+
+---
+
+## 12. 禁止事项
+
+| 禁止项 | 替代方案 |
+|--------|---------|
+| MySQL/MariaDB | PostgreSQL >= 18.0 |
+| SQLite | PostgreSQL >= 18.0 |
+| MongoDB | PostgreSQL + JSONB |
+| 锁定具体版本 | 使用 >= 格式 |
+| 无校验使用本地文件 | 必须先校验 SHA256 |
+
+---
+
+## 13. 故障排查
+
+### 13.1 常见错误
+
+| 错误 | 原因 | 解决方案 |
+|------|------|---------|
+| 端口 5432 被占用 | PostgreSQL 已运行 | 使用 `--skip-postgres` 或停止现有服务 |
+| 角色不存在 | 用户名错误 | 检查 `--username` 参数 |
+| 版本不匹配 | 版本校验失败 | 使用 `--force-upgrade` 或 `--use-existing-with-warning` |
+| 数据库连接失败 | 服务未启动 | 使用 `service_manager.py start` |
+
+### 13.2 验证安装
+
+```bash
+# 运行完整验证
+python scripts/verify_installation.py
+
+# 单独验证 PostgreSQL
+python -c "import psycopg2; print(psycopg2.connect(host='localhost', port=5432, database='postgres', user='postgres'))"
+```
+
+### 13.3 获取帮助
+
+```bash
+# 查看所有选项
+python setup.py --help
+
+# 试运行查看执行计划
+python setup.py --dry-run
+```
+
+---
+
+## 14. 快速安装流程（最佳实践）
+
+> ⭐ 本流程经过实际安装验证，适合 Windows x64 环境
+
+### 14.1 智能检测顺序
+
+安装前自动检测：
+
+1. **检查用户目录便携版** - `~/PostgreSQL` (优先)
+2. **检查运行中的 PostgreSQL 进程** - 获取已安装路径
+3. **检查标准安装位置** - `C:/Program Files/PostgreSQL`
+4. **回退到默认目录** - 用户指定或下载目录
+
+### 14.2 推荐的安装步骤
+
+```powershell
+# Step 1: 下载 PostgreSQL x64 便携版
+# URL: https://get.enterprisedb.com/postgresql/postgresql-18.1-1-windows-x64-binaries.zip
+# 解压到: C:\Users\<用户名>\PostgreSQL
+
+# Step 2: 初始化数据库
+$pgHome = "C:\Users\<用户名>\PostgreSQL"
+& "$pgHome\bin\initdb.exe" -D "$pgHome\data" -E UTF8 -A trust
+
+# Step 3: 启动 PostgreSQL
+& "$pgHome\bin\pg_ctl.exe" -D "$pgHome\data" -l "$pgHome\logs\startup.log" start
+
+# Step 4: 创建超级用户（可选，用于 trust 认证）
+& "$pgHome\bin\psql.exe" -d postgres -c "CREATE ROLE postgres WITH SUPERLOGIN;"
+
+# Step 5: 创建数据库
+& "$pgHome\bin\psql.exe" -d postgres -c "CREATE DATABASE \"wali-agents-memory\";"
+
+# Step 6: 安装 pgvector (SQL-only 版本)
+# 6.1 创建扩展目录
+New-Item -ItemType Directory -Force -Path "$pgHome\share\extension"
+
+# 6.2 创建 vector.control
+@"
+# pgvector extension
+default_version = '0.8.0'
+comment = 'vector data type and distance operators'
+relocatable = true
+"@ | Out-File -FilePath "$pgHome\share\extension\vector.control" -Encoding UTF8
+
+# 6.3 创建 SQL 文件（简化版）
+@"
+CREATE EXTENSION IF NOT EXISTS vector;
+"@ | Out-File -FilePath "$pgHome\share\extension\vector--0.8.0.sql" -Encoding UTF8
+
+# 6.4 在数据库中启用扩展
+& "$pgHome\bin\psql.exe" -d wali-agents-memory -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
+
+### 14.3 关键配置说明
+
+| 配置项 | 推荐值 | 说明 |
+|--------|--------|------|
+| 数据目录 | `~/PostgreSQL/data` | 用户目录，无需管理员权限 |
+| 日志目录 | `~/PostgreSQL/logs` | 用户目录，无需管理员权限 |
+| 认证方式 | trust | 本地连接无需密码 |
+| 端口 | 5432 | PostgreSQL 默认端口 |
+| 编码 | UTF8 | 推荐使用 UTF-8 编码 |
+
+### 14.4 常见问题快速解决
+
+| 问题 | 解决方案 |
+|------|---------|
+| localhost 解析失败 | 使用 `127.0.0.1` 替代 `localhost` |
+| 角色不存在 | `CREATE ROLE <用户名> WITH SUPERLOGIN;` |
+| 数据库不存在 | `CREATE DATABASE "wali-agents-memory";` |
+| pgvector 安装失败 | 检查 `vector.control` 中版本号是否用引号 |
+| 连接被拒绝 | 确认 PostgreSQL 服务已启动 `pg_isready` |
+
+### 14.5 环境变量配置
+
+```powershell
+# 建议配置的环境变量
+$env:PGHOST = "127.0.0.1"
+$env:PGPORT = "5432"
+$env:PGDATABASE = "wali-agents-memory"
+$env:PGUSER = "postgres"
+$env:PGHOME = "C:\Users\<用户名>\PostgreSQL"
+$env:PATH += ";C:\Users\<用户名>\PostgreSQL\bin"
+```

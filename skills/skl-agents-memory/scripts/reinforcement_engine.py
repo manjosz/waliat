@@ -24,10 +24,6 @@ from threading import Thread, Event
 import json
 
 
-sys.path.insert(0, str(__file__).rsplit('/', 3)[0])
-from version_check import require_python_version
-
-
 class MemoryStrengthLevel(Enum):
     CRITICAL = "CRITICAL"
     IMPORTANT = "IMPORTANT"
@@ -94,7 +90,6 @@ class TriggerValidator:
         return trigger_type or 'AUTO_INFER', f"{reason}: {key}"
 
 
-@require_python_version
 class MemoryValueEvaluator:
     WEIGHTS = {
         'base_importance': 0.3,
@@ -210,7 +205,6 @@ class MemoryValueEvaluator:
         return reasons
 
 
-@require_python_version
 class MemoryReinforcementEngine:
     """
     记忆强化引擎
@@ -288,7 +282,7 @@ class MemoryReinforcementEngine:
             return
         
         try:
-            from .connection_pool import ConnectionPoolManager
+            from .infrastructure import ConnectionPoolManager
             pool = ConnectionPoolManager()
             conn = pool.get_connection()
             if conn:
@@ -463,7 +457,7 @@ class MemoryReinforcementEngine:
             return
         
         try:
-            from .connection_pool import ConnectionPoolManager
+            from .infrastructure import ConnectionPoolManager
             pool = ConnectionPoolManager()
             conn = pool.get_connection()
             if conn:
@@ -502,7 +496,6 @@ class MemoryReinforcementEngine:
         }
 
 
-@require_python_version
 def get_reinforcement_engine(
     db_connection: Optional[Any] = None,
     auto_scheduling: bool = False

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-PostgreSQL 18.1 自动安装脚本
-CBS-Memory v3.0+ 标准环境
+PostgreSQL 自动安装脚本
+LNS v3.0+ 标准环境
 """
 
 import os
 import sys
+import argparse
 import subprocess
 import zipfile
 import urllib.request
@@ -19,21 +20,118 @@ from datetime import datetime
 if hasattr(sys.stdout, 'buffer'):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-# 自动检测路径
-SCRIPT_DIR = Path(__file__).parent
-SETUP_DIR = SCRIPT_DIR.parent
-PROJECT_ROOT = SETUP_DIR.parent.parent.parent  # setup/scripts/ -> setup/ -> skl-agents-memory/ -> skills/ -> wali-lns/
+# 自动检测系统下载目录
+def get_system_download_dir():
+    """获取系统默认下载目录"""
+    if sys.platform == "win32":
+        import ctypes.wintypes
+        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
+        return Path(buf.value)
+    else:
+        return Path.home() / "Downloads"
 
-# 配置
+def get_system_install_dir():
+    """获取系统推荐的安装目录 - 优先使用用户目录便携版，避免权限问题"""
+    if sys.platform == "win32":
+        # 优先使用用户目录（无需管理员权限）
+        user_dir = Path.home() / "PostgreSQL"
+        return user_dir
+    else:
+        return Path("/usr/local")
+
+SYSTEM_DOWNLOAD_DIR = get_system_download_dir()
+SYSTEM_INSTALL_DIR = get_system_install_dir()
+
+def find_postgres_install_dir() -> Path:
+    """查找 PostgreSQL 安装目录 - 优先使用用户目录便携版"""
+    import subprocess
+    
+    print("\n正在搜索 PostgreSQL 安装...")
+    
+    # 优先检查用户目录便携版（推荐）
+    print("  [1/3] 检查用户目录便携版 PostgreSQL...")
+    portable_path = Path.home() / "PostgreSQL"
+    if portable_path.exists():
+        psql_exe = portable_path / "bin" / "psql.exe"
+        if psql_exe.exists():
+            print(f"  [找到] 便携版 PostgreSQL: {portable_path}")
+            return portable_path
+    
+    print("  [2/3] 检查运行中的 PostgreSQL 进程...")
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", 
+             "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        path = result.stdout.strip()
+        if path and path.endswith("postgres.exe"):
+            pg_dir = Path(path).parent.parent
+            print(f"  [找到] 运行中的 PostgreSQL: {pg_dir}")
+            return pg_dir
+    except Exception as e:
+        print(f"  [跳过] 进程检查失败: {e}")
+    
+    # 兜底：返回用户目录便携版（默认安装位置）
+    print(f"  [未找到] 将使用用户目录便携版")
+    return portable_path
+
+POSTGRES_INSTALL_DIR = find_postgres_install_dir()
+
+def get_system_arch() -> tuple[str, str]:
+    """获取系统架构信息
+    
+    Returns:
+        (arch_string, install_dir_prefix)
+        - arch_string: 'x64' 或 'x86'
+        - install_dir_prefix: 'Program Files' 或 'Program Files (x86)'
+    """
+    import ctypes
+    import platform
+    
+    machine = platform.machine()
+    
+    if machine in ['AMD64', 'x86_64']:
+        return ('x64', 'Program Files')
+    elif machine in ['x86', 'i386', 'i686']:
+        return ('x86', 'Program Files (x86)')
+    else:
+        try:
+            is_64bit = ctypes.windll.kernel32.IsWow64Process(ctypes.windll.kernel32.GetCurrentProcess())
+            if is_64bit:
+                return ('x64', 'Program Files')
+        except Exception:
+            pass
+        return ('x86', 'Program Files (x86)')
+
+def get_postgresql_url(version: str = "18.1-1") -> str:
+    """获取 PostgreSQL 便携版下载链接 (仅 x64)
+    
+    Args:
+        version: PostgreSQL 版本号 (默认 18.1-1)
+    
+    Returns:
+        x64 便携版的下载 URL
+    """
+    return f"https://get.enterprisedb.com/postgresql/postgresql-{version}-windows-x64-binaries.zip"
+
+SYSTEM_ARCH, SYSTEM_PROGRAM_FILES = get_system_arch()
+
 CONFIG = {
-    "postgresql_version": "18.1",
-    "postgresql_url": "https://get.enterprisedb.com/postgresql/postgresql-18.1-1-windows-x64-binaries.zip",
-    "install_dir": str(PROJECT_ROOT / "tools" / "postgresql"),
-    "data_dir": str(PROJECT_ROOT / "tools" / "postgresql" / "data"),
+    "postgresql_version": ">=18.0",
+    "postgresql_url": get_postgresql_url(),
+    "download_dir": str(SYSTEM_DOWNLOAD_DIR),
+    "install_dir": str(POSTGRES_INSTALL_DIR),
+    "data_dir": str(POSTGRES_INSTALL_DIR / "data"),
     "port": 5432,
     "username": "postgres",
-    "database": "agent_memory",
-    "log_dir": str(SETUP_DIR / "logs")
+    "database": "wali-agents-memory",
+    "log_dir": str(POSTGRES_INSTALL_DIR / "logs"),
+    "system_arch": SYSTEM_ARCH,
+    "program_files": SYSTEM_PROGRAM_FILES
 }
 
 class Logger:
@@ -72,6 +170,84 @@ class PostgresInstaller:
         self.data_path = Path(config["data_dir"])
         self.temp_dir = Path(os.environ.get('TEMP', 'C:\\temp')) / "postgres_install"
         
+    def check_existing_installation(self):
+        """检查已安装的 PostgreSQL"""
+        self.logger.info("检查已安装的 PostgreSQL...")
+        
+        install_path = Path(self.config["install_dir"])
+        
+        if not install_path.exists():
+            self.logger.info("未找到已安装的 PostgreSQL，需要全新安装")
+            return False
+        
+        psql_exe = install_path / "bin" / ("psql.exe" if sys.platform == "win32" else "psql")
+        if not psql_exe.exists():
+            self.logger.warning("PostgreSQL 目录存在但缺少 psql，可执行文件")
+            return False
+        
+        try:
+            result = subprocess.run(
+                [str(psql_exe), "--version"],
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            version_output = result.stdout.strip()
+            self.logger.info(f"已安装版本: {version_output}")
+            
+            if "18." in version_output:
+                self.logger.success(f"✓ PostgreSQL 18.x 已安装: {version_output}")
+                
+                if self.check_database_connection():
+                    self.logger.success("✓ 数据库连接正常")
+                    return True
+                else:
+                    self.logger.warning("数据库连接失败，将重新初始化")
+                    return False
+            else:
+                self.logger.warning(f"版本过低: 需要 PostgreSQL >= 18.0，当前 {version_output}")
+                return False
+                
+        except Exception as e:
+            self.logger.warning(f"检查已安装版本失败: {e}")
+            return False
+    
+    def check_database_connection(self):
+        """检查数据库连接"""
+        self.logger.info("检查数据库连接...")
+        
+        install_path = Path(self.config["install_dir"])
+        psql_exe = install_path / "bin" / ("psql.exe" if sys.platform == "win32" else "psql")
+        
+        if not psql_exe.exists():
+            return False
+        
+        cmd = [
+            str(psql_exe),
+            "-U", self.config["username"],
+            "-h", "localhost",
+            "-p", str(self.config["port"]),
+            "-d", "postgres",
+            "-c", "SELECT 1;"
+        ]
+        
+        try:
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            if result.returncode == 0:
+                self.logger.success("数据库连接成功")
+                return True
+            else:
+                self.logger.warning(f"数据库连接失败: {result.stderr}")
+                return False
+        except Exception as e:
+            self.logger.warning(f"连接检查异常: {e}")
+            return False
+    
     def check_system(self):
         """检查系统环境"""
         self.logger.info("检查系统环境...")
@@ -85,7 +261,10 @@ class PostgresInstaller:
         
         # 检查磁盘空间
         import shutil
-        total, used, free = shutil.disk_usage("e:\\")
+        # 获取当前工作目录所在盘符
+        cwd = os.getcwd()
+        drive = os.path.splitdrive(cwd)[0] if os.name == 'nt' else cwd
+        total, used, free = shutil.disk_usage(drive)
         free_gb = free // (2**30)
         if free_gb < 1:
             self.logger.error(f"磁盘空间不足: {free_gb}GB < 1GB")
@@ -312,8 +491,15 @@ host    all             all             ::1/128                 trust
     def install(self):
         """执行完整安装流程"""
         self.logger.info("="*60)
-        self.logger.info("开始安装 PostgreSQL 18.1")
+        self.logger.info("开始安装 PostgreSQL >= 18.0")
         self.logger.info("="*60)
+        
+        if self.check_existing_installation():
+            self.logger.success("检测到已安装的 PostgreSQL，跳过安装步骤")
+            self.logger.success(f"安装路径: {self.config['install_dir']}")
+            self.logger.success(f"数据路径: {self.config['data_dir']}")
+            self.logger.success("="*60)
+            return True
         
         steps = [
             ("系统检查", self.check_system),
@@ -333,7 +519,7 @@ host    all             all             ::1/128                 trust
                 return False
         
         self.logger.success("\n" + "="*60)
-        self.logger.success("PostgreSQL 18.1 安装完成!")
+        self.logger.success("PostgreSQL >= 18.0 安装完成!")
         self.logger.success(f"安装路径: {self.install_path}")
         self.logger.success(f"数据路径: {self.data_path}")
         self.logger.success(f"数据库: {self.config['database']}")
@@ -342,8 +528,209 @@ host    all             all             ::1/128                 trust
         
         return True
 
+def prompt_install_directory():
+    """交互式询问用户安装目录"""
+    print("\n" + "=" * 60)
+    print("PostgreSQL 安装目录配置")
+    print("=" * 60)
+    
+    default_dir = POSTGRES_INSTALL_DIR
+    install_dir = default_dir
+    print(f"\n建议安装目录: {default_dir}")
+    print(f"\n选项:")
+    print("  1. 使用建议目录")
+    print("  2. 输入自定义目录")
+    print("  3. 退出")
+    print("\n安装目录: {install_dir}", flush=True)
+    
+    choice = input("\n请选择 [1-3]: ").strip()
+    
+    if choice == "1":
+        return str(default_dir)
+    elif choice == "2":
+        custom_dir = input("\n请输入自定义安装目录路径: ").strip()
+        if custom_dir:
+            return str(Path(custom_dir).expanduser().resolve())
+        else:
+            print("未输入有效路径，使用建议目录")
+            return str(default_dir)
+    elif choice == "3":
+        print("退出安装")
+        sys.exit(0)
+    else:
+        print("无效选择，使用建议目录")
+        return str(default_dir)
+
+
+def check_existing_installation(install_dir: str):
+    """检查指定目录的 PostgreSQL"""
+    install_path = Path(install_dir)
+    
+    if not install_path.exists():
+        return None
+    
+    psql_exe = install_path / "bin" / ("psql.exe" if sys.platform == "win32" else "psql")
+    if not psql_exe.exists():
+        return None
+    
+    try:
+        result = subprocess.run(
+            [str(psql_exe), "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        version_output = result.stdout.strip()
+        
+        if "18." in version_output:
+            return version_output
+        return None
+    except:
+        return None
+
+
+def verify_existing_postgres(install_dir: str) -> bool:
+    """验证现有 PostgreSQL 是否符合标准"""
+    print("\n正在验证现有 PostgreSQL...")
+    
+    install_path = Path(install_dir)
+    psql_exe = install_path / "bin" / ("psql.exe" if sys.platform == "win32" else "psql")
+    
+    if not psql_exe.exists():
+        print("  [失败] psql 可执行文件不存在")
+        return False
+    
+    try:
+        result = subprocess.run(
+            [str(psql_exe), "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        version = result.stdout.strip()
+        print(f"  版本: {version}")
+        
+        if "18." not in version:
+            print("  [失败] PostgreSQL 版本需要 >= 18.0")
+            return False
+    except Exception as e:
+        print(f"  [失败] 无法获取版本: {e}")
+        return False
+    
+    try:
+        result = subprocess.run(
+            [str(psql_exe), "-h", "localhost", "-p", "5432", "-U", "postgres", "-c", "SELECT 1"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env={**os.environ, "PGPASSWORD": "postgres"}
+        )
+        if result.returncode == 0:
+            print("  [通过] 数据库连接正常")
+        else:
+            print(f"  [警告] 数据库连接测试: {result.stderr}")
+    except Exception as e:
+        print(f"  [警告] 无法测试数据库连接: {e}")
+    
+    print("  [通过] PostgreSQL 验证通过")
+    return True
+
+
 def main():
     """主函数"""
+    print("\n" + "=" * 60)
+    print("PostgreSQL 安装向导")
+    print("CBS-Memory v3.0+ 标准环境")
+    print("=" * 60)
+    
+    parser = argparse.ArgumentParser(description="PostgreSQL 18.x 安装脚本")
+    parser.add_argument("--pgroot", help="PostgreSQL 安装目录")
+    parser.add_argument("--non-interactive", action="store_true", help="非交互模式")
+    args = parser.parse_args()
+    
+    if args.pgroot:
+        install_dir = args.pgroot
+    elif args.non_interactive:
+        install_dir = str(POSTGRES_INSTALL_DIR)
+    else:
+        install_dir = prompt_install_directory()
+    
+    if args.non_interactive and args.pgroot:
+        test_dir = Path(args.pgroot)
+        try:
+            test_file = test_dir / ".write_test"
+            test_file.touch()
+            test_file.unlink()
+        except Exception:
+            print(f"\n[警告] 无写入权限到 {args.pgroot}")
+            print("将使用用户目录进行安装...")
+            install_dir = str(Path.home() / "PostgreSQL")
+            print(f"新安装目录: {install_dir}")
+    
+    CONFIG["install_dir"] = install_dir
+    CONFIG["data_dir"] = str(Path(install_dir) / "data")
+    CONFIG["log_dir"] = str(Path(install_dir) / "logs")
+    
+    print(f"\n安装目录: {install_dir}")
+    print(f"数据目录: {CONFIG['data_dir']}")
+    
+    existing_version = check_existing_installation(install_dir)
+    
+    if existing_version:
+        print(f"\n检测到已安装的 PostgreSQL: {existing_version}")
+        print("\n请选择安装方式:")
+        print("  1. 使用现有 PostgreSQL")
+        print("  2. 全新安装 PostgreSQL")
+        print("  3. 退出")
+        
+        if args.non_interactive:
+            choice = "1"
+            print(f"\n[非交互模式] 默认选择: 使用现有 PostgreSQL")
+        else:
+            choice = input("\n请选择 [1-3]: ").strip()
+        
+        if choice == "1":
+            if not args.non_interactive:
+                if not verify_existing_postgres(install_dir):
+                    print("\n[错误] 现有 PostgreSQL 不符合标准要求")
+                    print("请重新选择...")
+                    sys.exit(1)
+            print("使用现有安装，跳过下载安装步骤")
+            CONFIG["download_dir"] = str(Path(install_dir).parent)
+            Path(CONFIG["log_dir"]).mkdir(parents=True, exist_ok=True)
+            logger = Logger(CONFIG["log_dir"])
+            logger.success(f"PostgreSQL 已配置完成")
+            logger.success(f"安装路径: {install_dir}")
+            
+            # 自动创建数据库
+            import psycopg2
+            try:
+                conn = psycopg2.connect(host='localhost', database='postgres', user='postgres')
+                conn.autocommit = True
+                cur = conn.cursor()
+                cur.execute("SELECT 1 FROM pg_database WHERE datname = %s", (CONFIG["database"],))
+                if not cur.fetchone():
+                    cur.execute(f'CREATE DATABASE "{CONFIG["database"]}"')
+                    logger.success(f"数据库 {CONFIG['database']} 创建成功")
+                else:
+                    logger.info(f"数据库 {CONFIG['database']} 已存在")
+                conn.close()
+            except Exception as e:
+                logger.warning(f"数据库创建跳过: {e}")
+            
+            logger.success("PostgreSQL 环境配置完成!")
+            sys.exit(0)
+        elif choice == "2":
+            print("将进行全新安装...")
+        elif choice == "3":
+            print("退出安装")
+            sys.exit(0)
+        else:
+            print("无效选择，退出安装")
+            sys.exit(1)
+    else:
+        print(f"\n未检测到现有 PostgreSQL，将开始全新安装...")
+    
     logger = Logger(CONFIG["log_dir"])
     installer = PostgresInstaller(CONFIG, logger)
     

@@ -16,11 +16,46 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 
+def get_system_install_dir():
+    """获取系统推荐的安装目录 - 智能区分32/64位系统"""
+    if sys.platform == "win32":
+        import ctypes
+        
+        try:
+            is_64bit = ctypes.windll.kernel32.IsWow64Process(ctypes.windll.kernel32.GetCurrentProcess())
+        except Exception:
+            is_64bit = True
+        
+        if is_64bit:
+            pf = Path("C:/Program Files")
+            if pf.exists():
+                return pf
+            return Path("C:/Program Files (x86)")
+        else:
+            pf = Path("C:/Program Files")
+            if pf.exists():
+                return pf
+            return Path("C:/Program Files (x86)")
+    else:
+        return Path("/usr/local")
+
+
 def check_python_version() -> None:
     """检查 Python 版本是否 >= 3.14.0"""
     if sys.version_info < (3, 14):
         print(f"错误: 需要 Python >= 3.14.0, 当前版本: {sys.version}")
         sys.exit(1)
+
+
+def get_system_download_dir():
+    """获取系统默认下载目录"""
+    if sys.platform == "win32":
+        import ctypes.wintypes
+        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
+        return Path(buf.value)
+    else:
+        return Path.home() / "Downloads"
 
 
 check_python_version()
@@ -38,24 +73,70 @@ class ServiceManager:
     - 启动/停止/重启服务
     - 配置开机自启动
     - 检查服务状态
+    - 自动检测已运行的 PostgreSQL
     """
+    
+    @staticmethod
+    def find_running_postgres() -> Optional[Path]:
+        """
+        查找正在运行的 PostgreSQL 安装目录
+        
+        Returns:
+            PostgreSQL 安装目录路径，如果未找到返回 None
+        """
+        import subprocess
+        
+        try:
+            result = subprocess.run(
+                ["powershell.exe", "-NoProfile", "-Command", 
+                 "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+            
+            path = result.stdout.strip()
+            if path and path.endswith("postgres.exe"):
+                return Path(path).parent.parent
+        except Exception:
+            pass
+        
+        common_paths = [
+            Path("C:/Program Files/PostgreSQL"),
+            Path("C:/Program Files (x86)/PostgreSQL"),
+            Path("C:/PostgreSQL"),
+        ]
+        
+        for base in common_paths:
+            if base.exists():
+                for item in sorted(base.iterdir(), key=lambda x: x.name, reverse=True):
+                    if item.is_dir() and item.name[0].isdigit():
+                        bin_path = item / "bin" / "pg_ctl.exe"
+                        if bin_path.exists():
+                            return item
+        
+        return None
     
     def __init__(self, pg_root: Optional[Path] = None):
         """
         初始化服务管理器
         
         Args:
-            pg_root: PostgreSQL 安装目录，默认从配置获取
+            pg_root: PostgreSQL 安装目录，默认自动检测
         """
         self.platform = platform.system().lower()
         self.service_name = "postgresql-agentmemory"
         
         # 获取 PostgreSQL 路径
         if pg_root is None:
-            # 自动计算项目根目录
-            script_dir = Path(__file__).parent.parent
-            project_root = script_dir.parent.parent.parent  # setup/ -> skl-agents-memory/ -> skills/ -> wali-lns/
-            pg_root = project_root / "tools" / "postgresql"
+            # 优先查找已运行的 PostgreSQL
+            found = self.find_running_postgres()
+            if found and found.exists():
+                pg_root = found
+                print(f"✓ 检测到正在运行的 PostgreSQL: {pg_root}")
+            else:
+                # 回退到默认安装目录
+                pg_root = get_system_download_dir() / "postgresql"
         
         self.pg_root = Path(pg_root)
         self.pg_ctl = self.pg_root / "bin" / "pg_ctl"

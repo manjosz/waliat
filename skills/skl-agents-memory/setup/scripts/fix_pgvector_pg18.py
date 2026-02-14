@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""
+r"""
 pgvector PostgreSQL 18 兼容性修复脚本
 
 使用方式:
     方式1: 设置环境变量后运行
-        export PGVECTOR_DIR="<项目根目录>/tools/pgvector"  # Linux/macOS
-        set PGVECTOR_DIR=<项目根目录>\tools\pgvector       # Windows
+        export PGVECTOR_DIR="/path/to/pgvector"  # Linux/macOS
+        set PGVECTOR_DIR=C:\path\to\pgvector     # Windows
         python fix_pgvector_pg18.py
 
     方式2: 通过参数指定
-        python fix_pgvector_pg18.py --pgvector-dir "<项目根目录>/tools/pgvector"
+        python fix_pgvector_pg18.py --pgvector-dir "C:/path/to/pgvector"
 
 触发条件:
     - 编译 pgvector 0.8.0 时遇到 vacuum_delay_point() 函数签名错误
@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import sys
 import argparse
+import os
 from pathlib import Path
 
 
@@ -32,32 +33,66 @@ def check_python_version() -> None:
         sys.exit(1)
 
 
+def get_system_download_dir():
+    """获取系统默认下载目录"""
+    if sys.platform == "win32":
+        import ctypes.wintypes
+        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
+        return Path(buf.value)
+    else:
+        return Path.home() / "Downloads"
+
+
 def get_pgvector_dir(pgvector_dir: str | None = None) -> Path:
     """获取 pgvector 源码目录"""
     if pgvector_dir:
-        return Path(pgvector_dir)
+        return Path(pgvector_dir).expanduser()
 
-    # 尝试从环境变量获取
-    import os
+    # 1. 从环境变量获取
     pgvector_env = os.environ.get("PGVECTOR_DIR")
     if pgvector_env:
-        return Path(pgvector_env)
+        return Path(pgvector_env).expanduser()
 
-    # 尝试自动检测（相对于脚本位置）
-    script_dir = Path(__file__).parent.parent
-    # setup/scripts/ -> setup/ -> skl-agents-memory/ -> skills/ -> wali-lns/
-    project_root = script_dir.parent.parent.parent.parent
-    pgvector_path = project_root / "tools" / "pgvector"
-
-    if pgvector_path.exists():
-        return pgvector_path
-
+    # 2. 查找正在运行的 PostgreSQL 并推断 pgvector 目录
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", 
+             "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        path = result.stdout.strip()
+        if path and path.endswith("postgres.exe"):
+            pg_root = Path(path).parent.parent
+            pgvector_path = pg_root / "pgvector"
+            if pgvector_path.exists():
+                return pgvector_path
+    except Exception:
+        pass
+    
+    # 3. 检查标准安装位置
+    standard_paths = [
+        Path("C:/Program Files/PostgreSQL"),
+        Path("C:/Program Files (x86)/PostgreSQL"),
+    ]
+    
+    for base in standard_paths:
+        if base.exists():
+            versions = [d for d in base.iterdir() if d.is_dir() and d.name[0].isdigit()]
+            if versions:
+                pg_root = max(versions, key=lambda x: x.name)
+                pgvector_path = pg_root / "pgvector"
+                if pgvector_path.exists():
+                    return pgvector_path
+    
     raise RuntimeError(
         "无法自动检测 pgvector 目录。\n"
         "请使用以下方式之一指定:\n"
         "  1. 设置 PGVECTOR_DIR 环境变量\n"
         "  2. 使用 --pgvector-dir 参数\n"
-        "  3. 确保 pgvector 源码在 <项目根目录>/tools/pgvector"
+        "  3. 确保 pgvector 已安装"
     )
 
 
@@ -148,6 +183,38 @@ def fix_pgvector_pg18(pgvector_dir: str | None = None) -> bool:
     return True
 
 
+def prompt_pgvector_directory():
+    """交互式询问用户 pgvector 源码目录"""
+    print("\n" + "=" * 50)
+    print("pgvector 源码目录配置")
+    print("=" * 50)
+    
+    default_dir = get_pgvector_dir()
+    print(f"\n自动检测到的 pgvector 目录: {default_dir}")
+    print("\n选项:")
+    print("  1. 使用自动检测的目录")
+    print("  2. 输入自定义目录")
+    print("  3. 退出")
+    
+    choice = input("\n请选择 [1-3]: ").strip()
+    
+    if choice == "1":
+        return str(default_dir)
+    elif choice == "2":
+        custom_dir = input("\n请输入 pgvector 源码目录路径: ").strip()
+        if custom_dir:
+            return str(Path(custom_dir).expanduser().resolve())
+        else:
+            print("未输入有效路径，使用自动检测的目录")
+            return str(default_dir)
+    elif choice == "3":
+        print("退出")
+        sys.exit(0)
+    else:
+        print("无效选择，使用自动检测的目录")
+        return str(default_dir)
+
+
 def main() -> int:
     """主函数"""
     check_python_version()
@@ -158,17 +225,26 @@ def main() -> int:
         epilog="""
 示例:
   python fix_pgvector_pg18.py
-  python fix_pgvector_pg18.py --pgvector-dir "C:/projects/wali-lns/tools/pgvector"
+  python fix_pgvector_pg18.py --pgvector-dir "C:/path/to/pgvector"
         """
     )
     parser.add_argument(
         "--pgvector-dir",
         help="pgvector 源码目录 (默认从 PGVECTOR_DIR 环境变量或自动检测)"
     )
+    parser.add_argument(
+        "--non-interactive",
+        action="store_true",
+        help="非交互模式，不询问目录"
+    )
 
     args = parser.parse_args()
 
-    success = fix_pgvector_pg18(args.pgvector_dir)
+    pgvector_dir = args.pgvector_dir
+    if not pgvector_dir and not args.non_interactive:
+        pgvector_dir = prompt_pgvector_directory()
+
+    success = fix_pgvector_pg18(pgvector_dir)
     return 0 if success else 1
 
 

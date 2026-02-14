@@ -14,6 +14,7 @@ Python 版本要求: >= 3.14.0
 
 import os
 import sys
+import argparse
 from pathlib import Path
 
 
@@ -27,15 +28,15 @@ def check_python_version() -> None:
 check_python_version()
 
 
-def setup_environment():
+def setup_environment(pg_password: str = "postgres", pg_port: int = 5432, pg_host: str = "localhost", pg_database: str = "wali-agents-memory"):
     """设置环境变量"""
     env_vars = {
         "AGENT_MEMORY_BACKEND": "postgresql",
-        "PG_HOST": "localhost",
-        "PG_PORT": "5433",
-        "PG_DATABASE": "agent_memory",
+        "PG_HOST": pg_host,
+        "PG_PORT": str(pg_port),
+        "PG_DATABASE": pg_database,
         "PG_USER": "postgres",
-        "PG_PASSWORD": "postgres",
+        "PG_PASSWORD": pg_password,
     }
     
     print("设置环境变量...")
@@ -48,4 +49,10 @@ def setup_environment():
 
 
 if __name__ == "__main__":
-    setup_environment()
+    parser = argparse.ArgumentParser(description="设置 Agent Memory 环境变量")
+    parser.add_argument("--password", default="postgres", help="PostgreSQL 密码")
+    parser.add_argument("--port", type=int, default=5432, help="PostgreSQL 端口")
+    parser.add_argument("--host", default="localhost", help="PostgreSQL 主机")
+    parser.add_argument("--database", default="wali-agents-memory", help="数据库名称")
+    args = parser.parse_args()
+    setup_environment(args.password, args.port, args.host, args.database)

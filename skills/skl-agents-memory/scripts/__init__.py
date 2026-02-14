@@ -12,6 +12,11 @@ skl-agents-memory SDK
 """
 
 from .memory_manager import MemoryManager
+from .rag_manager import RAGManager
+from .token_optimizer import TokenOptimizer
+from .evolution_engine import EvolutionEngine
+from .reinforcement_engine import MemoryReinforcementEngine, get_reinforcement_engine
+from .infrastructure import ConnectionPoolManager, ThreeTierCache, get_pool_manager, get_cache
 from .exceptions import (
     MemoryError,
     MemoryNotFoundError,
@@ -24,6 +29,15 @@ from .exceptions import (
 __version__ = "1.0.0"
 __all__ = [
     "MemoryManager",
+    "RAGManager",
+    "TokenOptimizer",
+    "EvolutionEngine",
+    "MemoryReinforcementEngine",
+    "get_reinforcement_engine",
+    "ConnectionPoolManager",
+    "ThreeTierCache",
+    "get_pool_manager",
+    "get_cache",
     "MemoryError",
     "MemoryNotFoundError",
     "MemorySizeExceeded",

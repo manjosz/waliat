@@ -3,17 +3,21 @@
     "schema_version": "1.1",
     "owner": "agt-wai-lns-gaga",
     "created_at": "2026-02-12T04:34:11Z",
-    "last_modified": "2026-02-12T10:56:47.603456Z",
-    "last_accessed": "2026-02-12T10:56:47.602819Z",
-    "access_count": 2,
-    "entry_count": 1
+    "last_modified": "2026-02-14T15:16:53.807997Z",
+    "last_accessed": "2026-02-14T15:16:53.807944Z",
+    "access_count": 4,
+    "entry_count": 4
   },
   "_index": {
     "by_type": {
       "work_log": [
         "2026-02-12-work-summary"
       ],
-      "semantic": []
+      "semantic": [
+        "test_key",
+        "user_preference",
+        "identity"
+      ]
     },
     "by_tag": {
       "工作记录": [
@@ -22,11 +26,26 @@
       "Skill优化": [
         "2026-02-12-work-summary"
       ],
-      "测试": []
+      "测试": [],
+      "test": [
+        "test_key"
+      ],
+      "gaga": [
+        "test_key"
+      ],
+      "preference": [
+        "user_preference"
+      ],
+      "identity": [
+        "identity"
+      ]
     },
     "by_lifetime": {
       "long_term": [
-        "2026-02-12-work-summary"
+        "2026-02-12-work-summary",
+        "test_key",
+        "user_preference",
+        "identity"
       ]
     }
   },
@@ -56,6 +75,75 @@
       "created_at": "2026-02-12T04:34:11Z",
       "last_accessed": "2026-02-12T04:34:11Z",
       "access_count": 1
+    },
+    "test_key": {
+      "value": {
+        "message": "Hello from Gaga!"
+      },
+      "type": "semantic",
+      "lifetime": "long_term",
+      "tags": [
+        "test",
+        "gaga"
+      ],
+      "created_at": "2026-02-13T08:55:13.253869Z",
+      "last_modified": "2026-02-13T08:55:13.253869Z",
+      "last_accessed": "2026-02-13T08:55:13.254844Z",
+      "access_count": 1,
+      "importance": 0.5,
+      "trigger_type": "AUTO_INFER",
+      "trigger_reason": "Agent Memory System 自动推断: test_key",
+      "quality": {
+        "confidence": 1.0,
+        "source": "user_explicit",
+        "verified": true
+      }
+    },
+    "user_preference": {
+      "value": {
+        "theme": "dark",
+        "language": "zh-CN"
+      },
+      "type": "semantic",
+      "lifetime": "long_term",
+      "tags": [
+        "preference"
+      ],
+      "created_at": "2026-02-14T15:16:53.806062Z",
+      "last_modified": "2026-02-14T15:16:53.806062Z",
+      "last_accessed": "2026-02-14T15:16:53.807944Z",
+      "access_count": 1,
+      "importance": 0.8,
+      "trigger_type": "AUTO_INFER",
+      "trigger_reason": "Agent Memory System 自动推断: user_preference",
+      "quality": {
+        "confidence": 1.0,
+        "source": "user_explicit",
+        "verified": true
+      }
+    },
+    "identity": {
+      "value": {
+        "name": "Gaga",
+        "role": "总管家"
+      },
+      "type": "semantic",
+      "lifetime": "long_term",
+      "tags": [
+        "identity"
+      ],
+      "created_at": "2026-02-14T15:16:53.807005Z",
+      "last_modified": "2026-02-14T15:16:53.807005Z",
+      "last_accessed": "2026-02-14T15:16:53.807005Z",
+      "access_count": 0,
+      "importance": 1.0,
+      "trigger_type": "AUTO_INFER",
+      "trigger_reason": "Agent Memory System 自动推断: identity",
+      "quality": {
+        "confidence": 1.0,
+        "source": "user_explicit",
+        "verified": true
+      }
     }
   }
 }

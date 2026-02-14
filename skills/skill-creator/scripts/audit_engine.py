@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-SKILL 审计引擎 (Compatible)
-用于自动化审计 SKILL 文件，确保其符合 LNS 标准 (Context Hygiene & Anti-Hallucination)
+SKILL 审计引擎 v3.0
+用于自动化审计 SKILL 文件，确保其符合 CBS-Agent-Skill.md 标准
 """
 
 import os
@@ -20,7 +20,7 @@ class SkillAuditor:
         self.audit_results = {
             "skill_name": self.skill_name,
             "audit_date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "score": 100,  # Start with 100, deduct for errors
+            "score": 100,
             "passed_checks": [],
             "failed_checks": [],
             "warnings": [],
@@ -31,16 +31,15 @@ class SkillAuditor:
         """执行完整的SKILL审计"""
         print(f"🔍 开始审计 SKILL: {self.skill_name}")
         
-        # 确保报告目录存在
         self.reports_dir.mkdir(parents=True, exist_ok=True)
 
-        # 1. 检查目录结构 (Directory Structure)
+        # 1. 检查目录结构
         self._check_directory_structure()
         
-        # 2. 检查SKILL.md文件 (Content & Hygiene)
+        # 2. 检查SKILL.md文件
         self._check_skill_md()
         
-        # 3. 检查子目录合规性 (Auxiliary Files)
+        # 3. 检查子目录合规性
         self._check_subdirectories()
         
         # 4. 生成审计报告
@@ -49,35 +48,28 @@ class SkillAuditor:
         return self.audit_results
 
     def _check_directory_structure(self):
-        """检查目录结构是否完整且无冗余"""
+        """检查目录结构是否符合 CBS-Agent-Skill.md 标准"""
         allowed_dirs = {'scripts', 'references', 'assets'}
-        required_files = {'SKILL.md'}
         
         # 检查根目录文件
         root_files = [f.name for f in self.skill_path.iterdir() if f.is_file()]
         if 'SKILL.md' not in root_files:
             self._fail("缺少 SKILL.md 文件", 20)
+        else:
+            self._pass("SKILL.md 文件存在")
         
-        if 'README.md' in root_files:
-            self._fail("根目录存在 README.md (应合并至 SKILL.md)", 10)
-
         # 检查子目录
         subdirs = [d.name for d in self.skill_path.iterdir() if d.is_dir()]
         for d in subdirs:
+            if d.startswith('.'):
+                continue
             if d in allowed_dirs:
-                # Standard directory: must be English (which they are in set)
                 self._pass(f"标准目录存在: {d}")
             else:
-                # Non-standard directory
-                if not d.startswith('.'):
-                    # Check if Chinese or kebab-case
-                    if self._has_chinese(d):
-                        self._pass(f"自定义目录包含中文: {d} (推荐)")
-                    else:
-                        self._warn(f"自定义目录 '{d}' 建议使用中文命名")
+                self._warn(f"非标准目录 '{d}'，建议使用 scripts/, references/, assets/")
 
     def _check_skill_md(self):
-        """检查SKILL.md文件内容"""
+        """检查SKILL.md文件内容是否符合 CBS-Agent-Skill.md 标准"""
         skill_md_path = self.skill_path / "SKILL.md"
         if not skill_md_path.exists():
             return
@@ -90,139 +82,155 @@ class SkillAuditor:
         if yaml_match:
             try:
                 fm = yaml.safe_load(yaml_match.group(1))
-                # Check Name (Kebab-case OR Chinese)
-                name = fm.get('name', '')
-                if self._has_chinese(name):
-                    self._pass("Front Matter: name 包含中文 (符合本地化规范)")
-                elif re.match(r'^[a-z0-9-]+$', name):
-                    self._pass("Front Matter: name 符合 kebab-case")
-                else:
-                    self._fail("Front Matter: name 必须是中文或 kebab-case (英文)", 10)
                 
-                # Check Description (WHEN...THEN + Chinese)
+                # Check Name (kebab-case English)
+                name = fm.get('name', '')
+                if re.match(r'^[a-z0-9-]+$', name):
+                    self._pass("Front Matter: name 符合 kebab-case 英文")
+                else:
+                    self._fail("Front Matter: name 必须是 kebab-case 英文", 10)
+                
+                # Check Description (WHEN...THEN format + Chinese)
                 desc = fm.get('description', '')
                 if "WHEN" in desc and "THEN" in desc:
-                    self._pass("Front Matter: description 使用 WHEN...THEN 格式")
+                    if self._has_chinese(desc):
+                        self._pass("Front Matter: description 使用 WHEN...THEN 格式且包含中文")
+                    else:
+                        self._fail("Front Matter: description 必须使用中文 (WHEN 场景 THEN 动作)", 15)
                 else:
                     self._fail("Front Matter: description 必须使用 'WHEN...THEN' 格式", 10)
-                
-                if self._has_chinese(desc):
-                    self._pass("Front Matter: description 包含中文")
-                else:
-                    self._warn("Front Matter: description 建议包含中文")
-
+                    
             except yaml.YAMLError:
                 self._fail("Front Matter: YAML 格式错误", 20)
         else:
             self._fail("缺少 YAML Front Matter", 20)
 
-        # 2. H1 Title Check (Chinese)
+        # 2. H1 Title Check (Must be Chinese)
         h1_match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
         if h1_match:
             title = h1_match.group(1).strip()
             if self._has_chinese(title):
-                self._pass("H1 标题包含中文")
+                self._pass(f"H1 标题使用中文: '{title}'")
             else:
-                self._fail(f"H1 标题 '{title}' 必须是中文", 10)
+                self._fail(f"H1 标题 '{title}' 必须使用中文", 15)
         else:
             self._fail("缺少 H1 标题", 10)
 
-        # 3. Structural Header Check (Standard English Headers)
-        # Standard requires strict English headers for structure
-        required_headers = ['Overview', 'Verification']
-        for header in required_headers:
-            if re.search(rf'^##\s+{header}', content, re.MULTILINE):
-                 self._pass(f"Structure: 包含标准标题 '## {header}'")
+        # 3. Required Sections Check (CBS-Agent-Skill.md standard)
+        required_sections = {
+            'Overview': r'^##\s+Overview',
+            'Capabilities|Workflow|Index|Topics': r'^##\s+(Capabilities|Workflow|Index|Topics)',
+            'Constraints': r'^##\s+Constraints',
+            'Resources': r'^##\s+Resources',
+            'Verification': r'^##\s+Verification'
+        }
+        
+        for section_name, pattern in required_sections.items():
+            if re.search(pattern, content, re.MULTILINE):
+                self._pass(f"Structure: 包含标准章节 '## {section_name}'")
             else:
-                 self._fail(f"Structure: 缺少标准标题 '## {header}'", 10)
+                self._fail(f"Structure: 缺少标准章节 '## {section_name}'", 10)
 
-        # 4. Context Hygiene Check (No Fluff)
-        forbidden_sections = ['Motivation', 'Purpose', 'Goal', 'Problem Solved', 'Background', '动机', '目的', '背景', '痛点', '概览', '验证']
+        # 4. Overview Content Check (Must be Chinese)
+        overview_match = re.search(r'^##\s+Overview\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if overview_match:
+            overview_content = overview_match.group(1).strip()
+            if overview_content and self._has_chinese(overview_content):
+                self._pass("Overview 内容使用中文")
+            else:
+                self._fail("Overview 内容必须使用中文描述功能", 10)
+
+        # 5. Forbidden Sections Check
+        forbidden_sections = ['Motivation', 'Purpose', 'Goal', 'Background', '动机', '目的', '背景', '概览']
         for section in forbidden_sections:
             if re.search(rf'^##\s+.*{section}', content, re.IGNORECASE | re.MULTILINE):
-                self._fail(f"Context Hygiene: 发现禁止的叙述性章节或非标中文标题 '{section}' (请使用 English Headers: Overview, Verification)", 10)
-            else:
-                self._pass(f"Context Hygiene: 无 '{section}' 章节")
+                self._fail(f"Context Hygiene: 发现禁止的章节 '{section}' (请使用标准英文标题)", 10)
 
-        # 5. Pattern Check
-        patterns = ['Workflow', 'Capabilities', 'Index', 'Topics', 'Constraints']
-        has_pattern = any(re.search(rf'^##\s+{p}', content, re.MULTILINE) for p in patterns)
-        if has_pattern:
-            self._pass("Structure: 包含标准 Pattern 章节 (English Header)")
+        # 6. Path Reference Check (relative paths only)
+        abs_path_pattern = r'\b[A-Za-z]:\\|\/home\/|\/Users\/'
+        if re.search(abs_path_pattern, content):
+            self._warn("发现绝对路径引用，建议使用相对路径")
         else:
-            self._fail("Structure: 未识别到标准 Pattern 标题 (Workflow/Capabilities/Index/Topics/Constraints)", 10)
-
-        # 6. Numbered Header Check
-        if re.search(r'##\s*\d+\.', content):
-            self._fail("Structure: 发现带序号的 H2 标题 (如 ## 1. Overview)", 5)
-        else:
-            self._pass("Structure: H2 标题无序号")
-            
-        # 7. Verification Content Check
-        if "common_scorecard.md" not in content and "CBS-" not in content:
-             self._fail("Verification: 未引用 'common_scorecard.md' 或 'CBS-规范'", 10)
-        else:
-             self._pass("Verification: 引用了标准评分卡/规范")
-
+            self._pass("使用相对路径引用")
 
     def _check_subdirectories(self):
-        """检查子目录内容规范"""
-        # scripts/ 必须有 README.md (User Guide)
-        if (self.skill_path / 'scripts').exists():
-            if not (self.skill_path / 'scripts' / 'README.md').exists():
-                self._fail("scripts/ 目录缺少 README.md", 5)
+        """检查子目录内容"""
+        # Check scripts/
+        scripts_dir = self.skill_path / "scripts"
+        if scripts_dir.exists():
+            py_files = list(scripts_dir.glob("*.py"))
+            if py_files:
+                self._pass(f"scripts/ 包含 {len(py_files)} 个 Python 脚本")
             else:
+                self._warn("scripts/ 目录为空，建议添加脚本或 README.md")
+            
+            readme = scripts_dir / "README.md"
+            if readme.exists():
                 self._pass("scripts/README.md 存在")
+            else:
+                self._warn("scripts/ 缺少 README.md")
+
+        # Check references/
+        refs_dir = self.skill_path / "references"
+        if refs_dir.exists():
+            md_files = list(refs_dir.glob("*.md"))
+            if md_files:
+                self._pass(f"references/ 包含 {len(md_files)} 个文档")
+
+        # Check assets/
+        assets_dir = self.skill_path / "assets"
+        if assets_dir.exists():
+            self._pass("assets/ 目录存在")
+
+    def _generate_audit_report(self):
+        """生成审计报告"""
+        report_path = self.reports_dir / f"audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        
+        with open(report_path, 'w', encoding='utf-8') as f:
+            f.write(f"# SKILL 审计报告: {self.skill_name}\n\n")
+            f.write(f"**审计时间**: {self.audit_results['audit_date']}\n")
+            f.write(f"**总分**: {self.audit_results['score']}/100\n\n")
+            
+            f.write("## ✅ 通过项\n\n")
+            for item in self.audit_results['passed_checks']:
+                f.write(f"- {item}\n")
+            
+            f.write("\n## ❌ 失败项\n\n")
+            for item in self.audit_results['failed_checks']:
+                f.write(f"- {item}\n")
+            
+            f.write("\n## ⚠️ 警告\n\n")
+            for item in self.audit_results['warnings']:
+                f.write(f"- {item}\n")
+        
+        print(f"\n📊 审计报告已保存: {report_path}")
+        print(f"最终得分: {self.audit_results['score']}/100")
+
+    def _pass(self, message):
+        self.audit_results['passed_checks'].append(message)
+
+    def _fail(self, message, deduction):
+        self.audit_results['failed_checks'].append(message)
+        self.audit_results['score'] -= deduction
+
+    def _warn(self, message):
+        self.audit_results['warnings'].append(message)
 
     def _has_chinese(self, text):
         return bool(re.search(r'[\u4e00-\u9fff]', text))
 
-    def _pass(self, msg):
-        self.audit_results["passed_checks"].append(f"✅ {msg}")
 
-    def _fail(self, msg, deduction):
-        self.audit_results["failed_checks"].append(f"❌ {msg} (-{deduction})")
-        self.audit_results["score"] = max(0, self.audit_results["score"] - deduction)
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="审计 SKILL 合规性")
+    parser.add_argument("--target", required=True, help="SKILL 路径")
+    args = parser.parse_args()
+    
+    auditor = SkillAuditor(args.target)
+    results = auditor.audit_skill()
+    
+    sys.exit(0 if results['score'] >= 80 else 1)
 
-    def _warn(self, msg):
-        self.audit_results["warnings"].append(f"⚠️ {msg}")
-
-    def _generate_audit_report(self):
-        """生成 Markdown 报告"""
-        report_content = [
-            f"# SKILL 审计报告: {self.skill_name}",
-            f"",
-            f"**审计日期**: {self.audit_results['audit_date']}",
-            f"**总体得分**: {self.audit_results['score']}/100",
-            f"**状态**: {'✅ 通过' if self.audit_results['score'] >= 80 else '❌ 未通过'}",
-            f"",
-            f"## 审计详情",
-            f"",
-            f"### 通过的检查项 ({len(self.audit_results['passed_checks'])})",
-            "\n".join(self.audit_results['passed_checks']),
-            f"",
-            f"### 失败的检查项 ({len(self.audit_results['failed_checks'])})",
-            "\n".join(self.audit_results['failed_checks']) if self.audit_results['failed_checks'] else "- 无",
-            f"",
-            f"### 警告 ({len(self.audit_results['warnings'])})",
-            "\n".join(self.audit_results['warnings']) if self.audit_results['warnings'] else "- 无",
-            f"",
-            f"## 总结",
-            f"基于 LNS 标准 (Context Hygiene & Anti-Hallucination)。",
-            f"请重点修复 '失败的检查项' 中的问题。"
-        ]
-        
-        report_path = self.reports_dir / f"audit_report_{self.skill_name}_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.md"
-        with open(report_path, 'w', encoding='utf-8') as f:
-            f.write("\n".join(report_content))
-        
-        print(f"📄 审计报告已生成: {report_path}")
-        print(f"\n📊 最终得分: {self.audit_results['score']}")
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Usage: python audit_engine.py <skill_path>")
-        sys.exit(1)
-    
-    auditor = SkillAuditor(sys.argv[1])
-    auditor.audit_skill()
+    main()
