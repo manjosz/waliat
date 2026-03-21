@@ -27,7 +27,9 @@ metadata:
 ├── SKILL.md          # [Required] Skill 定义入口
 ├── scripts/          # [Tools] Python 可执行脚本
 ├── references/       # [Knowledge] 参考文档、标准
-└── assets/           # [Materials] 模板、示例、静态数据
+├── assets/           # [Materials] 模板、示例、静态数据
+├── setup/            # [Optional] 安装/部署脚本（允许放代码）
+└── tests/            # [Optional] 测试用例和测试脚本
 ```
 
 ### 1.2 目录边界（强制）
@@ -38,6 +40,8 @@ metadata:
 | **scripts/** | 可执行脚本 | **仅 Python (.py)** | Shell/Batch/PowerShell |
 | **references/** | 参考知识 | Markdown 文档 | 可执行代码 |
 | **assets/** | 静态资源 | 模板、示例、配置 | 可执行代码、敏感数据 |
+| **setup/** | 安装/部署 | 配置文件、安装脚本、Python 代码 | 敏感数据 |
+| **tests/** | 测试用例 | Python 测试脚本、测试数据 | 敏感数据 |
 
 ### 1.3 脚本规范（强制）
 

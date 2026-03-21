@@ -39,17 +39,6 @@ def check_python_version() -> None:
 check_python_version()
 
 
-def get_system_download_dir():
-    """获取系统默认下载目录"""
-    if sys.platform == "win32":
-        import ctypes.wintypes
-        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
-        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
-        return Path(buf.value)
-    else:
-        return Path.home() / "Downloads"
-
-
 # pgvector 0.8.0 SQL-only 完整定义
 SQL_CONTENT = '''-- complain if script is executed in psql, rather than via CREATE EXTENSION
 \\echo Use "CREATE EXTENSION vector" to load this file. \\quit

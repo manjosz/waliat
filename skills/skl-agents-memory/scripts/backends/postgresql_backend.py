@@ -111,11 +111,95 @@ class PostgreSQLBackend(MemoryBackend):
         import logging
         self.logger = logging.getLogger(self.__class__.__name__)
     
+    def _check_postgres_running(self) -> bool:
+        """
+        检查 PostgreSQL 服务是否运行（快速检测）
+        
+        检测策略：
+        1. 端口检测（最快，0.1秒超时）
+        
+        Returns:
+            bool: 服务是否运行
+        """
+        import socket
+        
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.1)
+            result = sock.connect_ex((self.host, self.port))
+            sock.close()
+            return result == 0
+        except Exception:
+            return False
+    
+    def _wait_for_ready(self, max_wait: float = 3.0, interval: float = 0.1) -> bool:
+        """
+        等待 PostgreSQL 服务就绪
+        
+        Args:
+            max_wait: 最大等待时间（秒）
+            interval: 检测间隔（秒）
+            
+        Returns:
+            bool: 服务是否就绪
+        """
+        import time
+        
+        elapsed = 0.0
+        while elapsed < max_wait:
+            if self._check_postgres_running():
+                return True
+            time.sleep(interval)
+            elapsed += interval
+        
+        return False
+    
+    def _try_start_postgres(self) -> bool:
+        """
+        尝试启动 PostgreSQL 服务并等待就绪
+        
+        Returns:
+            bool: 是否成功启动
+        """
+        import subprocess
+        import sys
+        from pathlib import Path
+        
+        try:
+            backend_file = Path(__file__)
+            skill_root = backend_file.parent.parent.parent
+            service_manager_path = skill_root / "setup" / "scripts" / "service_manager.py"
+            
+            if not service_manager_path.exists():
+                print("⚠️ service_manager.py 不存在")
+                return False
+            
+            result = subprocess.run(
+                [sys.executable, str(service_manager_path), 'start'],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                encoding='utf-8',
+                errors='ignore'
+            )
+            
+            if result.returncode == 0 or "server is running" in result.stderr or "already running" in result.stderr:
+                return self._wait_for_ready(max_wait=3.0, interval=0.1)
+            
+            print(f"⚠️ 启动结果: {result.stdout} {result.stderr}")
+        except subprocess.TimeoutExpired:
+            print("⚠️ 启动命令超时")
+        except Exception as e:
+            print(f"⚠️ 自动启动 PostgreSQL 失败: {e}")
+        
+        return False
+    
     def connect(self) -> bool:
         """
         连接 PostgreSQL 数据库
         
         初始化连接池并测试连接。
+        如果服务未运行，尝试自动启动。
         
         Returns:
             bool: 连接是否成功
@@ -126,6 +210,14 @@ class PostgreSQLBackend(MemoryBackend):
         try:
             if not POSTGRES_AVAILABLE or ThreadedConnectionPool is None:
                 raise ImportError("psycopg2 is not available")
+            
+            if not self._check_postgres_running():
+                print("⚠️ PostgreSQL 服务未运行，尝试自动启动...")
+                if not self._try_start_postgres():
+                    raise ConnectionError(
+                        "PostgreSQL 服务未运行且自动启动失败。"
+                        "请手动启动服务: python setup/scripts/service_manager.py start"
+                    )
                 
             self.pool = ThreadedConnectionPool(
                 minconn=self.min_conn,
@@ -135,12 +227,10 @@ class PostgreSQLBackend(MemoryBackend):
                 database=self.database,
                 user=self.user,
                 password=self.password,
-                # 连接参数
                 connect_timeout=10,
-                options='-c statement_timeout=30000'  # 30秒超时
+                options='-c statement_timeout=30000'
             )
             
-            # 测试连接
             pool = self.pool
             if pool is None:
                 raise ConnectionError("连接池初始化失败")
@@ -148,24 +238,23 @@ class PostgreSQLBackend(MemoryBackend):
             with conn.cursor() as cur:
                 cur.execute("SELECT version()")
                 version = cur.fetchone()[0]
-                print(f"✅ PostgreSQL 连接成功: {version}")
+                print(f"[OK] PostgreSQL 连接成功: {version}")
                 
-                # 检查 pgvector 扩展或兼容层
                 cur.execute("SELECT proname FROM pg_proc WHERE proname IN ('l2_distance', 'inner_product', 'cosine_distance')")
                 vector_functions = set(f[0] for f in cur.fetchall())
                 
-                if vector_functions:
-                    print("✅ pgvector 兼容层已安装")
+                cur.execute("SELECT * FROM pg_extension WHERE extname = 'vector'")
+                native_extension = cur.fetchone() is not None
+                
+                if native_extension:
+                    print("[OK] pgvector 原生扩展已安装")
+                    self.pgvector_available = True
+                elif vector_functions:
+                    print("[OK] pgvector 兼容层已安装")
                     self.pgvector_available = True
                 else:
-                    # 检查原生扩展
-                    cur.execute("SELECT * FROM pg_extension WHERE extname = 'vector'")
-                    if cur.fetchone():
-                        print("✅ pgvector 扩展已安装")
-                        self.pgvector_available = True
-                    else:
-                        print("⚠️ pgvector 扩展未安装，向量搜索功能不可用")
-                        self.pgvector_available = False
+                    print("[WARN] pgvector 扩展未安装，向量搜索功能不可用")
+                    self.pgvector_available = False
             
             if self.pool and conn:
                 self.pool.putconn(conn)
@@ -173,7 +262,7 @@ class PostgreSQLBackend(MemoryBackend):
             return True
             
         except Exception as e:
-            print(f"❌ PostgreSQL 连接失败: {e}")
+            print(f"[FAIL] PostgreSQL 连接失败: {e}")
             raise ConnectionError(f"无法连接到 PostgreSQL: {e}")
     
     def disconnect(self) -> bool:
@@ -188,9 +277,9 @@ class PostgreSQLBackend(MemoryBackend):
         if self.pool:
             try:
                 self.pool.closeall()
-                print("✅ PostgreSQL 连接已关闭")
+                print("[OK] PostgreSQL 连接已关闭")
             except Exception as e:
-                print(f"⚠️ 关闭连接时出错: {e}")
+                print(f"[WARN] 关闭连接时出错: {e}")
         
         self.connected = False
         return True
@@ -227,7 +316,7 @@ class PostgreSQLBackend(MemoryBackend):
         """
         加载 Agent 的所有记忆
         
-        返回兼容现有 memory.json 格式的数据结构。
+        返回数据库格式的记忆数据。
         
         Args:
             agent_id: Agent 唯一标识
@@ -245,10 +334,10 @@ class PostgreSQLBackend(MemoryBackend):
                 cur.execute("""
                     SELECT memory_key, memory_value, memory_type, version,
                            importance, tags, created_at, last_modified,
-                           last_accessed, access_count
+                           last_accessed_at, access_count
                     FROM agent_memories 
                     WHERE agent_id = %s
-                    ORDER BY importance DESC, last_accessed DESC
+                    ORDER BY importance DESC, last_accessed_at DESC
                 """, (agent_id,))
                 
                 rows = cur.fetchall()
@@ -279,7 +368,7 @@ class PostgreSQLBackend(MemoryBackend):
                     "owner": agent_id,
                     "created_at": rows[0]["created_at"].isoformat() if rows[0]["created_at"] else None,
                     "last_modified": max(r["last_modified"] for r in rows).isoformat() if rows else None,
-                    "last_accessed": max(r["last_accessed"] for r in rows).isoformat() if rows else None,
+                    "last_accessed": max(r["last_accessed_at"] for r in rows).isoformat() if rows else None,
                     "access_count": sum(r["access_count"] for r in rows),
                     "entry_count": len(rows)
                 }
@@ -299,7 +388,7 @@ class PostgreSQLBackend(MemoryBackend):
                         "tags": row["tags"] or [],
                         "created_at": row["created_at"].isoformat() if row["created_at"] else None,
                         "last_modified": row["last_modified"].isoformat() if row["last_modified"] else None,
-                        "last_accessed": row["last_accessed"].isoformat() if row["last_accessed"] else None,
+                        "last_accessed": row["last_accessed_at"].isoformat() if row["last_accessed_at"] else None,
                         "access_count": row["access_count"],
                         "importance": row["importance"]
                     }
@@ -346,7 +435,10 @@ class PostgreSQLBackend(MemoryBackend):
         tags: Optional[List[str]] = None,
         embedding: Optional[List[float]] = None,
         trigger_type: Optional[str] = None,
-        trigger_reason: Optional[str] = None
+        trigger_reason: Optional[str] = None,
+        expires_at: Optional[Any] = None,
+        session_id: Optional[str] = None,
+        source: Optional[str] = None
     ) -> bool:
         """
         保存单条记忆
@@ -379,40 +471,92 @@ class PostgreSQLBackend(MemoryBackend):
         
         try:
             with conn.cursor() as cur:
+                use_vector_type = False
                 if self.pgvector_available and embedding:
-                    cur.execute("""
-                        INSERT INTO agent_memories 
-                            (agent_id, memory_key, memory_value, memory_type, 
-                             importance, tags, embedding, trigger_type, trigger_reason, last_modified)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s, %s, CURRENT_TIMESTAMP)
-                        ON CONFLICT (agent_id, memory_key) 
-                        DO UPDATE SET
-                            memory_value = EXCLUDED.memory_value,
-                            memory_type = EXCLUDED.memory_type,
-                            importance = EXCLUDED.importance,
-                            tags = EXCLUDED.tags,
-                            embedding = EXCLUDED.embedding,
-                            trigger_type = EXCLUDED.trigger_type,
-                            trigger_reason = EXCLUDED.trigger_reason,
-                            last_modified = CURRENT_TIMESTAMP,
-                            access_count = agent_memories.access_count + 1
-                    """, (
-                        agent_id, 
-                        key, 
-                        json.dumps(value, ensure_ascii=False), 
-                        memory_type,
-                        importance,
-                        tags or [],
-                        embedding,
-                        trigger_type,
-                        trigger_reason
-                    ))
+                    try:
+                        cur.execute("SELECT 1::vector")
+                        use_vector_type = True
+                    except Exception:
+                        conn.rollback()
+                        use_vector_type = False
+                    
+                    if use_vector_type:
+                        cur.execute("""
+                            INSERT INTO agent_memories 
+                                (agent_id, memory_key, memory_value, memory_type, 
+                                 importance, tags, embedding, trigger_type, trigger_reason, 
+                                 expires_at, session_id, source, last_modified)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                            ON CONFLICT (agent_id, memory_key) 
+                            DO UPDATE SET
+                                memory_value = EXCLUDED.memory_value,
+                                memory_type = EXCLUDED.memory_type,
+                                importance = EXCLUDED.importance,
+                                tags = EXCLUDED.tags,
+                                embedding = EXCLUDED.embedding,
+                                trigger_type = EXCLUDED.trigger_type,
+                                trigger_reason = EXCLUDED.trigger_reason,
+                                expires_at = EXCLUDED.expires_at,
+                                session_id = EXCLUDED.session_id,
+                                source = EXCLUDED.source,
+                                last_modified = CURRENT_TIMESTAMP,
+                                access_count = agent_memories.access_count + 1
+                        """, (
+                            agent_id, 
+                            key, 
+                            json.dumps(value, ensure_ascii=False), 
+                            memory_type,
+                            importance,
+                            tags or [],
+                            embedding,
+                            trigger_type,
+                            trigger_reason,
+                            expires_at,
+                            session_id,
+                            source
+                        ))
+                    else:
+                        cur.execute("""
+                            INSERT INTO agent_memories 
+                                (agent_id, memory_key, memory_value, memory_type, 
+                                 importance, tags, embedding, trigger_type, trigger_reason,
+                                 expires_at, session_id, source, last_modified)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                            ON CONFLICT (agent_id, memory_key) 
+                            DO UPDATE SET
+                                memory_value = EXCLUDED.memory_value,
+                                memory_type = EXCLUDED.memory_type,
+                                importance = EXCLUDED.importance,
+                                tags = EXCLUDED.tags,
+                                embedding = EXCLUDED.embedding,
+                                trigger_type = EXCLUDED.trigger_type,
+                                trigger_reason = EXCLUDED.trigger_reason,
+                                expires_at = EXCLUDED.expires_at,
+                                session_id = EXCLUDED.session_id,
+                                source = EXCLUDED.source,
+                                last_modified = CURRENT_TIMESTAMP,
+                                access_count = agent_memories.access_count + 1
+                        """, (
+                            agent_id, 
+                            key, 
+                            json.dumps(value, ensure_ascii=False), 
+                            memory_type,
+                            importance,
+                            tags or [],
+                            embedding,
+                            trigger_type,
+                            trigger_reason,
+                            expires_at,
+                            session_id,
+                            source
+                        ))
                 else:
                     cur.execute("""
                         INSERT INTO agent_memories 
                             (agent_id, memory_key, memory_value, memory_type, 
-                             importance, tags, trigger_type, trigger_reason, last_modified)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                             importance, tags, trigger_type, trigger_reason,
+                             expires_at, session_id, source, last_modified)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
                         ON CONFLICT (agent_id, memory_key) 
                         DO UPDATE SET
                             memory_value = EXCLUDED.memory_value,
@@ -421,6 +565,9 @@ class PostgreSQLBackend(MemoryBackend):
                             tags = EXCLUDED.tags,
                             trigger_type = EXCLUDED.trigger_type,
                             trigger_reason = EXCLUDED.trigger_reason,
+                            expires_at = EXCLUDED.expires_at,
+                            session_id = EXCLUDED.session_id,
+                            source = EXCLUDED.source,
                             last_modified = CURRENT_TIMESTAMP,
                             access_count = agent_memories.access_count + 1
                     """, (
@@ -431,7 +578,10 @@ class PostgreSQLBackend(MemoryBackend):
                         importance,
                         tags or [],
                         trigger_type,
-                        trigger_reason
+                        trigger_reason,
+                        expires_at,
+                        session_id,
+                        source
                     ))
                 
                 if conn:
@@ -469,12 +619,11 @@ class PostgreSQLBackend(MemoryBackend):
         
         try:
             with conn.cursor() as cur:
-                # 查询并更新访问统计
                 cur.execute("""
                     UPDATE agent_memories 
-                    SET last_accessed = CURRENT_TIMESTAMP,
+                    SET last_accessed_at = CURRENT_TIMESTAMP,
                         access_count = access_count + 1
-                    WHERE agent_id = %s AND memory_key = %s
+                    WHERE agent_id = %s AND memory_key = %s AND (is_deleted = FALSE OR is_deleted IS NULL)
                     RETURNING memory_value
                 """, (agent_id, key))
                 
@@ -547,10 +696,10 @@ class PostgreSQLBackend(MemoryBackend):
                 
                 sql = f"""
                     SELECT memory_key, memory_value, memory_type, 
-                           importance, tags, created_at, last_accessed
+                           importance, tags, created_at, last_accessed_at
                     FROM agent_memories 
                     WHERE {' AND '.join(conditions)}
-                    ORDER BY importance DESC, last_accessed DESC
+                    ORDER BY importance DESC, last_accessed_at DESC
                     LIMIT %s
                 """
                 params.append(limit)
@@ -595,8 +744,7 @@ class PostgreSQLBackend(MemoryBackend):
             return []
         try:
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
-                # 动态构建 SQL 过滤条件
-                filters: List[str] = ["agent_id = %s", "embedding IS NOT NULL"]
+                filters: List[str] = ["agent_id = %s", "embedding IS NOT NULL", "array_length(embedding, 1) > 0"]
                 params: List[Any] = [agent_id]
                 
                 if tags:
@@ -609,22 +757,41 @@ class PostgreSQLBackend(MemoryBackend):
                     filters.append("importance >= %s")
                     params.append(min_importance)
                 
-                # 向量相似度过滤
-                filters.append("1 - (embedding <=> %s::vector) >= %s")
-                params.extend([query_embedding, min_similarity])
-                
-                sql = f"""
-                    SELECT 
-                        memory_key, memory_value, memory_type, importance, tags,
-                        1 - (embedding <=> %s::vector) as similarity
-                    FROM agent_memories 
-                    WHERE {" AND ".join(filters)}
-                    ORDER BY embedding <=> %s::vector
-                    LIMIT %s
-                """
-                
-                # 合并所有参数: [embedding, ...filters_params, embedding, limit]
-                final_params = [query_embedding] + params + [query_embedding, top_k]
+                if self.pgvector_available:
+                    try:
+                        cur.execute("SELECT 1::vector")
+                        use_native = True
+                    except Exception:
+                        conn.rollback()
+                        use_native = False
+                    
+                    if use_native:
+                        sql = f"""
+                            SELECT 
+                                memory_key, memory_value, memory_type, importance, tags,
+                                1 - (embedding <=> %s::vector) as similarity
+                            FROM agent_memories 
+                            WHERE {" AND ".join(filters)}
+                            AND 1 - (embedding <=> %s::vector) >= %s
+                            ORDER BY embedding <=> %s::vector
+                            LIMIT %s
+                        """
+                        final_params = [query_embedding] + params + [query_embedding, min_similarity, query_embedding, top_k]
+                    else:
+                        sql = f"""
+                            SELECT 
+                                memory_key, memory_value, memory_type, importance, tags,
+                                1 - (l2_distance(embedding, %s) / 200.0) as similarity
+                            FROM agent_memories 
+                            WHERE {" AND ".join(filters)}
+                            AND 1 - (l2_distance(embedding, %s) / 200.0) >= %s
+                            ORDER BY l2_distance(embedding, %s)
+                            LIMIT %s
+                        """
+                        final_params = [query_embedding] + params + [query_embedding, min_similarity, query_embedding, top_k]
+                else:
+                    self.logger.warning("pgvector 不可用，无法执行向量搜索")
+                    return []
                 
                 cur.execute(sql, final_params)
                 rows = cur.fetchall()
@@ -759,21 +926,21 @@ class PostgreSQLBackend(MemoryBackend):
         if not self.pool:
             return False
         
+        conn = None
         try:
             conn = self._get_connection()
             with conn.cursor() as cur:
                 cur.execute("SELECT 1")
                 result = cur.fetchone()
-            self._put_connection(conn)
             return result[0] == 1
         except Exception:
             return False
-            
         finally:
             if conn:
-                self._put_connection(conn)
-            
-        return False
+                try:
+                    self._put_connection(conn)
+                except:
+                    pass
 
     def associate(
         self, 

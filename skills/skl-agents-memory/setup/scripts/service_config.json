@@ -1,0 +1,9 @@
+{
+    "postgresql": {
+        "port": 5432,
+        "service_name": "postgresql-agentmemory",
+        "install_dir": null,
+        "data_dir": null,
+        "auto_start": true
+    }
+}

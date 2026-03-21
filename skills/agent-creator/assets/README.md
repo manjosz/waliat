@@ -1,32 +1,9 @@
 # Assets
 
-## 文件列表
+本目录用于存放 Agent 模板和静态资源。
 
-| 文件 | 说明 |
-| :--- | :--- |
-| `agent-template.md` | Agent README.md 模板 |
-| `memory-templates/` | 记忆体 JSON 模板 |
+**当前状态**: 暂无资源文件，Agent 模板已内置于 `scripts/create_agent.py` 中。
 
-## 模板使用
-
-### Agent 模板
-
-复制模板创建新 Agent：
-
-```bash
-cp assets/agent-template.md agents/NewAgent/README.md
-```
-
-### 记忆体模板
-
-创建记忆体时引用：
-
-```bash
-cp assets/memory-templates/short-term.json agents/NewAgent/memory/short-term/session.json
-```
-
-## 变量说明
-
-- `{AgentName}` - Agent 名称
-- `{version}` - 版本号
-- `{timestamp}` - 时间戳
+**使用说明**:
+- 如需自定义 Agent 模板，可在此目录创建 `agent-template.md`
+- 模板变量格式: `{{variable_name}}`

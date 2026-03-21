@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""
+r"""
 PostgreSQL 服务管理器
 支持 Windows/Linux/macOS 跨平台服务管理
 
 CBS-Memory v3.0+ 标准环境
+
+安装目录策略:
+- 默认: C:\wali-lns-install\postgresql 或最大剩余空间盘符下的 \wali-lns-install\postgresql
+- 支持用户自定义目录
 
 Python 版本要求: >= 3.14.0
 """
@@ -16,30 +20,6 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 
-def get_system_install_dir():
-    """获取系统推荐的安装目录 - 智能区分32/64位系统"""
-    if sys.platform == "win32":
-        import ctypes
-        
-        try:
-            is_64bit = ctypes.windll.kernel32.IsWow64Process(ctypes.windll.kernel32.GetCurrentProcess())
-        except Exception:
-            is_64bit = True
-        
-        if is_64bit:
-            pf = Path("C:/Program Files")
-            if pf.exists():
-                return pf
-            return Path("C:/Program Files (x86)")
-        else:
-            pf = Path("C:/Program Files")
-            if pf.exists():
-                return pf
-            return Path("C:/Program Files (x86)")
-    else:
-        return Path("/usr/local")
-
-
 def check_python_version() -> None:
     """检查 Python 版本是否 >= 3.14.0"""
     if sys.version_info < (3, 14):
@@ -47,21 +27,19 @@ def check_python_version() -> None:
         sys.exit(1)
 
 
-def get_system_download_dir():
-    """获取系统默认下载目录"""
-    if sys.platform == "win32":
-        import ctypes.wintypes
-        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
-        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0000, None, 0, buf)
-        return Path(buf.value)
-    else:
-        return Path.home() / "Downloads"
-
-
 check_python_version()
 
-# 添加父目录到路径
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# 导入安装路径配置
+SCRIPTS_DIR = Path(__file__).parent
+sys.path.insert(0, str(SCRIPTS_DIR))
+from install_paths import (
+    get_default_install_dir,
+    get_postgres_dir,
+    get_data_dir,
+    get_logs_dir,
+    find_existing_installation,
+    INSTALL_DIR_NAME
+)
 
 
 class ServiceManager:
@@ -79,12 +57,22 @@ class ServiceManager:
     @staticmethod
     def find_running_postgres() -> Optional[Path]:
         """
-        查找正在运行的 PostgreSQL 安装目录
+        查找正在运行的 PostgreSQL 安装目录（快速检测）
         
         Returns:
             PostgreSQL 安装目录路径，如果未找到返回 None
         """
-        import subprocess
+        import socket
+        
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.5)
+            result = sock.connect_ex(('localhost', 5432))
+            sock.close()
+            if result != 0:
+                return None
+        except Exception:
+            return None
         
         try:
             result = subprocess.run(
@@ -92,7 +80,7 @@ class ServiceManager:
                  "Get-Process postgres* | Select-Object -First 1 -ExpandProperty Path"],
                 capture_output=True,
                 text=True,
-                timeout=10
+                timeout=3
             )
             
             path = result.stdout.strip()
@@ -101,50 +89,88 @@ class ServiceManager:
         except Exception:
             pass
         
-        common_paths = [
-            Path("C:/Program Files/PostgreSQL"),
-            Path("C:/Program Files (x86)/PostgreSQL"),
-            Path("C:/PostgreSQL"),
-        ]
-        
-        for base in common_paths:
-            if base.exists():
-                for item in sorted(base.iterdir(), key=lambda x: x.name, reverse=True):
-                    if item.is_dir() and item.name[0].isdigit():
-                        bin_path = item / "bin" / "pg_ctl.exe"
-                        if bin_path.exists():
-                            return item
-        
         return None
     
-    def __init__(self, pg_root: Optional[Path] = None):
+    def __init__(self, install_dir: Optional[Path] = None):
         """
         初始化服务管理器
         
         Args:
-            pg_root: PostgreSQL 安装目录，默认自动检测
+            install_dir: 安装根目录，默认自动检测
         """
         self.platform = platform.system().lower()
-        self.service_name = "postgresql-agentmemory"
         
-        # 获取 PostgreSQL 路径
-        if pg_root is None:
-            # 优先查找已运行的 PostgreSQL
-            found = self.find_running_postgres()
-            if found and found.exists():
-                pg_root = found
-                print(f"✓ 检测到正在运行的 PostgreSQL: {pg_root}")
+        self._config = self._load_config()
+        
+        self.service_name = self._config.get("service_name", "postgresql-agentmemory")
+        
+        if install_dir is None:
+            install_dir = self._config.get("install_dir")
+            if install_dir:
+                install_dir = Path(install_dir)
             else:
-                # 回退到默认安装目录
-                pg_root = get_system_download_dir() / "postgresql"
+                existing = find_existing_installation()
+                if existing:
+                    install_dir = existing
+                else:
+                    install_dir = get_default_install_dir()
         
-        self.pg_root = Path(pg_root)
+        self.install_dir = Path(install_dir)
+        self.pg_root = get_postgres_dir(self.install_dir)
+        self.data_dir = get_data_dir(self.install_dir)
+        
+        data_dir_config = self._config.get("data_dir")
+        if data_dir_config:
+            self.data_dir = Path(data_dir_config)
+        
+        self.logs_dir = get_logs_dir(self.install_dir)
+        
         self.pg_ctl = self.pg_root / "bin" / "pg_ctl"
-        self.data_dir = self.pg_root / "data"
         
-        # Windows 下添加 .exe 后缀
         if self.platform == 'windows':
             self.pg_ctl = self.pg_ctl.with_suffix('.exe')
+        
+        port_config = self._config.get("port")
+        if port_config:
+            self._port = int(port_config)
+        else:
+            self._port = self._read_pg_port()
+    
+    def _load_config(self) -> dict:
+        """加载 service_config.json 配置文件"""
+        config_path = Path(__file__).parent / "service_config.json"
+        if config_path.exists():
+            try:
+                import json
+                full_config = json.loads(config_path.read_text(encoding='utf-8'))
+                return full_config.get("postgresql", {})
+            except Exception:
+                pass
+        return {}
+    
+    def _read_pg_port(self) -> int:
+        """从 postgresql.conf 读取实际端口"""
+        conf_path = self.data_dir / "postgresql.conf"
+        if conf_path.exists():
+            try:
+                content = conf_path.read_text(encoding='utf-8', errors='ignore')
+                for line in content.splitlines():
+                    line = line.strip()
+                    if line.startswith('#'):
+                        continue
+                    if '=' in line and 'port' in line.lower():
+                        parts = line.split('=', 1)
+                        if len(parts) == 2:
+                            port_str = parts[1].strip()
+                            return int(port_str)
+            except Exception:
+                pass
+        return 5432
+    
+    @property
+    def port(self) -> int:
+        """获取 PostgreSQL 端口"""
+        return self._port
     
     def is_admin(self) -> bool:
         """检查是否以管理员权限运行"""
@@ -194,64 +220,146 @@ class ServiceManager:
             return False, f"不支持的平台: {self.platform}"
     
     def start(self) -> Tuple[bool, str]:
-        """启动服务"""
+        """启动服务 - 优先使用 pg_ctl 直接启动（便携模式）"""
         try:
+            if self.pg_ctl.exists() and self.data_dir.exists():
+                self.logs_dir.mkdir(parents=True, exist_ok=True)
+                log_file = self.logs_dir / "startup.log"
+                
+                status_result = subprocess.run(
+                    [str(self.pg_ctl), 'status', '-D', str(self.data_dir)],
+                    capture_output=True,
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=5
+                )
+                if status_result.returncode == 0:
+                    return True, "PostgreSQL 已在运行"
+                
+                result = subprocess.run(
+                    [str(self.pg_ctl), 'start', '-D', str(self.data_dir), 
+                     '-l', str(log_file), '-w', '-t', '30'],
+                    capture_output=True,
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=60
+                )
+                if result.returncode == 0:
+                    return True, "PostgreSQL 启动成功（便携模式）"
+                elif result.returncode == 1:
+                    import socket
+                    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    sock.settimeout(0.2)
+                    r = sock.connect_ex(('127.0.0.1', self.port))
+                    sock.close()
+                    if r == 0:
+                        return True, "PostgreSQL 已在运行"
+            
             if self.platform == 'windows':
                 result = subprocess.run(
                     ['sc', 'start', self.service_name],
                     capture_output=True,
-                    text=True
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=10
                 )
-            else:
+                if result.returncode == 0:
+                    import socket
+                    for _ in range(15):
+                        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                        sock.settimeout(0.2)
+                        r = sock.connect_ex(('127.0.0.1', self.port))
+                        sock.close()
+                        if r == 0:
+                            return True, "服务启动成功（系统服务，端口确认）"
+                        import time
+                        time.sleep(0.2)
+                    return False, "服务启动命令成功，但端口未就绪"
+            
+            if self.platform == 'linux':
                 result = subprocess.run(
                     ['sudo', 'systemctl', 'start', self.service_name],
                     capture_output=True,
-                    text=True
-                )
-            
-            if result.returncode == 0:
-                return True, "服务启动成功"
-            else:
-                # 尝试使用 pg_ctl 直接启动
-                result = subprocess.run(
-                    [str(self.pg_ctl), 'start', '-D', str(self.data_dir)],
-                    capture_output=True,
-                    text=True
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=10
                 )
                 if result.returncode == 0:
-                    return True, "服务启动成功（使用 pg_ctl）"
-                return False, f"启动失败: {result.stderr}"
+                    import socket
+                    for _ in range(15):
+                        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                        sock.settimeout(0.2)
+                        r = sock.connect_ex(('127.0.0.1', self.port))
+                        sock.close()
+                        if r == 0:
+                            return True, "服务启动成功（系统服务，端口确认）"
+                        import time
+                        time.sleep(0.2)
+                    return False, "服务启动命令成功，但端口未就绪"
+            
+            return False, f"启动失败: pg_ctl 或服务均不可用"
+        except subprocess.TimeoutExpired:
+            return False, "启动超时"
         except Exception as e:
             return False, f"启动异常: {e}"
     
     def stop(self) -> Tuple[bool, str]:
-        """停止服务"""
+        """停止服务 - 优先使用 pg_ctl 直接停止（便携模式）"""
         try:
+            if self.pg_ctl.exists() and self.data_dir.exists():
+                status_result = subprocess.run(
+                    [str(self.pg_ctl), 'status', '-D', str(self.data_dir)],
+                    capture_output=True,
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=5
+                )
+                if status_result.returncode != 0:
+                    return True, "PostgreSQL 未运行"
+                
+                result = subprocess.run(
+                    [str(self.pg_ctl), 'stop', '-D', str(self.data_dir), '-m', 'fast'],
+                    capture_output=True,
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=10
+                )
+                if result.returncode == 0:
+                    import socket
+                    import time
+                    for _ in range(10):
+                        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                        sock.settimeout(0.2)
+                        r = sock.connect_ex(('127.0.0.1', self.port))
+                        sock.close()
+                        if r != 0:
+                            return True, "PostgreSQL 停止成功（便携模式）"
+                        time.sleep(0.1)
+                    return False, "PostgreSQL 停止命令成功，但端口仍被占用"
+            
             if self.platform == 'windows':
                 result = subprocess.run(
                     ['sc', 'stop', self.service_name],
                     capture_output=True,
-                    text=True
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=10
                 )
-            else:
+                if result.returncode == 0:
+                    return True, "服务停止成功"
+            
+            if self.platform == 'linux':
                 result = subprocess.run(
                     ['sudo', 'systemctl', 'stop', self.service_name],
                     capture_output=True,
-                    text=True
-                )
-            
-            if result.returncode == 0:
-                return True, "服务停止成功"
-            else:
-                # 尝试使用 pg_ctl 直接停止
-                result = subprocess.run(
-                    [str(self.pg_ctl), 'stop', '-D', str(self.data_dir)],
-                    capture_output=True,
-                    text=True
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=10
                 )
                 if result.returncode == 0:
-                    return True, "服务停止成功（使用 pg_ctl）"
-                return False, f"停止失败: {result.stderr}"
+                    return True, "服务停止成功"
+            
+            return False, f"停止失败: pg_ctl 或服务均不可用"
         except Exception as e:
             return False, f"停止异常: {e}"
     
@@ -262,7 +370,7 @@ class ServiceManager:
             return False, f"停止失败: {msg}"
         
         import time
-        time.sleep(2)  # 等待服务完全停止
+        time.sleep(0.5)
         
         return self.start()
     
@@ -270,32 +378,167 @@ class ServiceManager:
         """
         检查服务状态
         
+        检测策略（按准确性优先）：
+        1. pg_ctl status（最准确，明确知道是哪个数据目录的实例）
+        2. 端口检测（快速，但不特异）
+        3. 进程检测（作为兜底）
+        
         Returns:
             (是否运行, 状态信息)
         """
         try:
-            # 使用 pg_ctl 检查状态
-            result = subprocess.run(
-                [str(self.pg_ctl), 'status', '-D', str(self.data_dir)],
-                capture_output=True,
-                text=True
-            )
-            
-            if result.returncode == 0:
-                return True, "PostgreSQL 正在运行"
-            else:
-                return False, "PostgreSQL 未运行"
-        except Exception as e:
-            return False, f"检查状态异常: {e}"
-    
-    def enable_auto_start(self) -> Tuple[bool, str]:
-        """配置开机自启动"""
-        if not self.is_admin():
-            return False, "需要管理员权限"
+            if self.pg_ctl.exists() and self.data_dir.exists():
+                result = subprocess.run(
+                    [str(self.pg_ctl), 'status', '-D', str(self.data_dir)],
+                    capture_output=True,
+                    encoding='utf-8',
+                    errors='ignore',
+                    timeout=5
+                )
+                
+                if result.returncode == 0:
+                    return True, "PostgreSQL 正在运行（pg_ctl 确认）"
+                if result.returncode == 3:
+                    return False, "PostgreSQL 未运行（pg_ctl 确认）"
+        except Exception:
+            pass
+        
+        import socket
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(0.2)
+            result = sock.connect_ex(('127.0.0.1', self.port))
+            sock.close()
+            if result == 0:
+                return True, "PostgreSQL 端口可连接（可能正在运行）"
+        except Exception:
+            pass
         
         try:
             if self.platform == 'windows':
-                # Windows 服务默认就是自动启动
+                result = subprocess.run(
+                    ['powershell.exe', '-NoProfile', '-Command', 
+                     'Get-Process postgres* -ErrorAction SilentlyContinue | Select-Object -First 1'],
+                    capture_output=True,
+                    text=True,
+                    timeout=5
+                )
+                if result.stdout.strip():
+                    return True, "PostgreSQL 进程存在（进程检测）"
+            elif self.platform == 'darwin':
+                for proc_name in ['postgres', 'postgresql']:
+                    result = subprocess.run(
+                        ['pgrep', '-x', proc_name],
+                        capture_output=True,
+                        text=True,
+                        timeout=5
+                    )
+                    if result.stdout.strip():
+                        return True, f"PostgreSQL 进程存在（进程检测: {proc_name}）"
+            else:
+                result = subprocess.run(
+                    ['pgrep', '-x', 'postgres'],
+                    capture_output=True,
+                    text=True,
+                    timeout=5
+                )
+                if result.stdout.strip():
+                    return True, "PostgreSQL 进程存在（进程检测）"
+        except Exception:
+            pass
+        
+        return False, "PostgreSQL 未运行"
+    
+    def create_startup_script(self) -> Tuple[bool, str]:
+        """创建启动脚本到用户启动目录（便携模式开机自启）"""
+        try:
+            if self.platform == 'windows':
+                startup_dir = Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+                startup_dir.mkdir(parents=True, exist_ok=True)
+                
+                script_path = startup_dir / "start_postgresql.bat"
+                log_path = self.pg_root / "logs"
+                log_path.mkdir(parents=True, exist_ok=True)
+                
+                script_content = f'''@echo off
+REM PostgreSQL Auto-Start Script for Agent Memory
+REM Generated by skl-agents-memory setup
+
+cd /d "{self.pg_root}"
+"{self.pg_ctl}" start -D "{self.data_dir}" -l "{log_path / 'startup.log'}" -w
+'''
+                script_path.write_text(script_content, encoding='utf-8')
+                return True, f"启动脚本已创建: {script_path}"
+            
+            elif self.platform == 'linux':
+                # 创建 systemd 用户服务
+                service_content = f"""[Unit]
+Description=PostgreSQL for Agent Memory (Portable)
+After=network.target
+
+[Service]
+Type=forking
+ExecStart={self.pg_ctl} start -D {self.data_dir} -l {self.pg_root}/logs/startup.log -w
+ExecStop={self.pg_ctl} stop -D {self.data_dir} -m fast
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+"""
+                service_path = Path.home() / ".config" / "systemd" / "user" / "postgresql-agentmemory.service"
+                service_path.parent.mkdir(parents=True, exist_ok=True)
+                service_path.write_text(service_content)
+                
+                subprocess.run(['systemctl', '--user', 'daemon-reload'], capture_output=True)
+                subprocess.run(['systemctl', '--user', 'enable', 'postgresql-agentmemory'], capture_output=True)
+                
+                return True, f"用户服务已创建: {service_path}"
+            
+            elif self.platform == 'darwin':
+                return self._install_macos()
+            
+            return False, f"不支持的平台: {self.platform}"
+        except Exception as e:
+            return False, f"创建启动脚本失败: {e}"
+    
+    def remove_startup_script(self) -> Tuple[bool, str]:
+        """移除启动脚本"""
+        try:
+            if self.platform == 'windows':
+                startup_dir = Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+                script_path = startup_dir / "start_postgresql.bat"
+                if script_path.exists():
+                    script_path.unlink()
+                return True, "启动脚本已移除"
+            
+            elif self.platform == 'linux':
+                service_path = Path.home() / ".config" / "systemd" / "user" / "postgresql-agentmemory.service"
+                if service_path.exists():
+                    subprocess.run(['systemctl', '--user', 'disable', 'postgresql-agentmemory'], capture_output=True)
+                    service_path.unlink()
+                    subprocess.run(['systemctl', '--user', 'daemon-reload'], capture_output=True)
+                return True, "用户服务已移除"
+            
+            elif self.platform == 'darwin':
+                return self._uninstall_macos()
+            
+            return False, f"不支持的平台: {self.platform}"
+        except Exception as e:
+            return False, f"移除启动脚本失败: {e}"
+    
+    def enable_auto_start(self) -> Tuple[bool, str]:
+        """配置开机自启动 - 优先使用便携模式（无需管理员权限）"""
+        # 优先尝试便携模式（无需管理员权限）
+        success, msg = self.create_startup_script()
+        if success:
+            return True, f"已配置开机自启动（便携模式）: {msg}"
+        
+        # 回退：尝试系统服务方式（需要管理员权限）
+        if not self.is_admin():
+            return False, "需要管理员权限来配置系统服务自启动"
+        
+        try:
+            if self.platform == 'windows':
                 result = subprocess.run(
                     ['sc', 'config', self.service_name, 'start=', 'auto'],
                     capture_output=True,
@@ -308,7 +551,6 @@ class ServiceManager:
                     text=True
                 )
             elif self.platform == 'darwin':
-                # macOS launchd 在 plist 中配置
                 return True, "macOS 服务已在 plist 中配置为自动启动"
             else:
                 return False, f"不支持的平台: {self.platform}"
@@ -321,9 +563,15 @@ class ServiceManager:
             return False, f"配置异常: {e}"
     
     def disable_auto_start(self) -> Tuple[bool, str]:
-        """禁用开机自启动"""
+        """禁用开机自启动 - 优先移除便携模式启动脚本"""
+        # 优先移除便携模式启动脚本（无需管理员权限）
+        success, msg = self.remove_startup_script()
+        if success:
+            return True, f"已禁用开机自启动（便携模式）: {msg}"
+        
+        # 回退：尝试系统服务方式（需要管理员权限）
         if not self.is_admin():
-            return False, "需要管理员权限"
+            return False, "需要管理员权限来禁用系统服务自启动"
         
         try:
             if self.platform == 'windows':
@@ -339,10 +587,8 @@ class ServiceManager:
                     text=True
                 )
             elif self.platform == 'darwin':
-                # 需要修改 plist 文件
                 plist_path = Path.home() / "Library/LaunchAgents/com.agentmemory.postgresql.plist"
                 if plist_path.exists():
-                    # 读取并修改
                     content = plist_path.read_text()
                     content = content.replace('<true/>', '<false/>')
                     plist_path.write_text(content)
@@ -361,6 +607,19 @@ class ServiceManager:
     def is_auto_start(self) -> Tuple[bool, str]:
         """检查是否配置为开机自启动"""
         try:
+            # 优先检查便携模式启动脚本
+            if self.platform == 'windows':
+                startup_dir = Path.home() / "AppData" / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+                script_path = startup_dir / "start_postgresql.bat"
+                if script_path.exists():
+                    return True, "已配置为自动启动（便携模式）"
+            
+            elif self.platform == 'linux':
+                service_path = Path.home() / ".config" / "systemd" / "user" / "postgresql-agentmemory.service"
+                if service_path.exists():
+                    return True, "已配置为自动启动（便携模式）"
+            
+            # 检查系统服务
             if self.platform == 'windows':
                 result = subprocess.run(
                     ['sc', 'qc', self.service_name],
@@ -368,7 +627,7 @@ class ServiceManager:
                     text=True
                 )
                 if 'AUTO_START' in result.stdout:
-                    return True, "已配置为自动启动"
+                    return True, "已配置为自动启动（系统服务）"
                 else:
                     return False, "未配置为自动启动"
             elif self.platform == 'linux':
@@ -378,7 +637,7 @@ class ServiceManager:
                     text=True
                 )
                 if 'enabled' in result.stdout:
-                    return True, "已配置为自动启动"
+                    return True, "已配置为自动启动（系统服务）"
                 else:
                     return False, "未配置为自动启动"
             elif self.platform == 'darwin':
@@ -560,20 +819,24 @@ def main():
     """命令行入口"""
     import argparse
     
+    if sys.platform == "win32":
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+    
     parser = argparse.ArgumentParser(description='PostgreSQL 服务管理器')
     parser.add_argument('action', choices=[
         'install', 'uninstall', 'start', 'stop', 'restart', 
-        'status', 'enable', 'disable', 'is-auto'
+        'status', 'enable', 'disable', 'is-auto',
+        'create-startup', 'remove-startup'
     ], help='操作')
-    parser.add_argument('--pg-root', help='PostgreSQL 安装目录')
+    parser.add_argument('--install-dir', help='安装根目录 (默认: C:\\wali-lns-install)')
     
     args = parser.parse_args()
     
-    # 创建管理器
-    pg_root = Path(args.pg_root) if args.pg_root else None
-    manager = ServiceManager(pg_root)
+    install_dir = Path(args.install_dir) if args.install_dir else None
+    manager = ServiceManager(install_dir)
     
-    # 执行操作
     actions = {
         'install': manager.install,
         'uninstall': manager.uninstall,
@@ -583,7 +846,9 @@ def main():
         'status': manager.status,
         'enable': manager.enable_auto_start,
         'disable': manager.disable_auto_start,
-        'is-auto': manager.is_auto_start
+        'is-auto': manager.is_auto_start,
+        'create-startup': manager.create_startup_script,
+        'remove-startup': manager.remove_startup_script
     }
     
     success, message = actions[args.action]()

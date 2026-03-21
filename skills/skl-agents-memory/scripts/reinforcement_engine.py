@@ -291,7 +291,7 @@ class MemoryReinforcementEngine:
                         cur.execute("""
                             UPDATE agent_memories 
                             SET importance = GREATEST(importance - 0.001, 0.0)
-                            WHERE last_accessed < CURRENT_TIMESTAMP - INTERVAL '30 days'
+                            WHERE last_accessed_at < CURRENT_TIMESTAMP - INTERVAL '30 days'
                               AND importance > 0.3
                         """)
                         decayed = cur.rowcount

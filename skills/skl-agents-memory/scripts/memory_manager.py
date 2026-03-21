@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 """
 记忆管理主模块
-支持多后端存储（文件/PostgreSQL/Redis）
+支持 PostgreSQL + pgvector 存储
+
+禁止使用 JSON 文件存储！
 
 使用示例:
     >>> from skills.skl_agents_memory.scripts.memory_manager import MemoryManager
     >>>
-    >>> # 使用环境变量自动选择后端
     >>> memory = MemoryManager(agent_id="agt-wai-lns-gaga")
-    >>>
-    >>> # 显式指定后端
-    >>> memory = MemoryManager(
-    ...     agent_id="agt-wai-lns-gaga",
-    ...     backend_type="postgresql"
-    ... )
     >>>
     >>> # 基本操作
     >>> memory.remember("key", {"data": "value"}, tags=["test"])
@@ -37,7 +32,6 @@ import json
 from typing import Any, Dict, List, Optional
 
 from .backends.base import MemoryBackend
-from .backends.file_backend import FileBackend
 
 try:
     from .backends.postgresql_backend import PostgreSQLBackend
@@ -146,32 +140,21 @@ class MemoryManager:
         self._cache.delete(cache_key)
 
     def _handle_backend_failure(self):
-        """后端连接失败的处理逻辑（熔断与降级）"""
-        print(f"⚠️ 后端 {self.backend_type} 连接失败，准备降级...")
-        if self.backend_type == "postgresql":
-            self.backend_type = "file"
-            # 降级时确保 FileBackend 能够正确找到默认路径
-            self.backend = FileBackend()
-            self.backend.connect()
-            self._is_degraded = True
-            print(f"📉 已降级到文件存储后端: {getattr(self.backend, 'base_path', 'default')}")
-        else:
-            raise ConnectionError(f"所有后端均不可用")
+        """后端连接失败的处理逻辑"""
+        print(f"[WARN] PostgreSQL 后端连接失败")
+        raise ConnectionError(f"PostgreSQL 后端不可用，请确保数据库服务已启动")
     
     def _create_backend(self) -> MemoryBackend:
         """
-        创建存储后端实例
+        创建存储后端实例（仅支持 PostgreSQL）
         
         Returns:
             MemoryBackend: 后端实例
             
         Raises:
-            ValueError: 后端类型无效或未安装依赖
+            ValueError: PostgreSQL 后端不可用
         """
-        if self.backend_type == "file":
-            return FileBackend()
-        
-        elif self.backend_type == "postgresql":
+        if self.backend_type == "postgresql":
             if PostgreSQLBackend is None:
                 raise ValueError(
                     "PostgreSQL 后端不可用。"
@@ -179,11 +162,8 @@ class MemoryManager:
                 )
             return PostgreSQLBackend()
         
-        elif self.backend_type == "redis":
-            raise NotImplementedError("Redis 后端尚未实现")
-        
         else:
-            raise ValueError(f"未知的后端类型: {self.backend_type}")
+            raise ValueError(f"只支持 PostgreSQL 后端，不支持: {self.backend_type}")
     
     def remember(
         self,
@@ -298,6 +278,27 @@ class MemoryManager:
             memory_type=memory_type,
             min_importance=min_importance,
             limit=limit
+        )
+    
+    def load(self, session_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        加载记忆（用于 Agent 启动或会话恢复）
+        
+        Args:
+            session_id: 会话 ID，如果提供则加载该会话的记忆
+            
+        Returns:
+            记忆列表
+        """
+        if session_id:
+            return self.backend.query(
+                agent_id=self.agent_id,
+                memory_type="episodic",
+                limit=100
+            )
+        return self.backend.query(
+            agent_id=self.agent_id,
+            limit=100
         )
     
     def search(

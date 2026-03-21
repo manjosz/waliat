@@ -67,20 +67,6 @@ def get_system_install_dir():
 SYSTEM_INSTALL_DIR = get_system_install_dir()
 
 
-def get_system_download_dir():
-    """获取系统默认下载目录"""
-    if sys.platform == "win32":
-        import ctypes.wintypes
-        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
-        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0005, None, 0, buf)
-        download_dir = Path(buf.value)
-        if download_dir.exists():
-            return download_dir
-        return Path.home() / "Downloads"
-    else:
-        return Path.home() / "Downloads"
-
-
 def get_postgres_dir() -> Path:
     """获取 PostgreSQL 目录 - 优先检测运行中进程"""
     
@@ -124,22 +110,15 @@ def get_postgres_dir() -> Path:
     if pgroot_env:
         return Path(pgroot_env).expanduser()
     
-    # 4. 检查标准安装位置
-    standard_paths = [
-        Path("C:/Program Files/PostgreSQL"),
-        Path("C:/Program Files (x86)/PostgreSQL"),
-    ]
-    
-    for base in standard_paths:
-        if base.exists():
-            versions = [d for d in base.iterdir() if d.is_dir() and d.name[0].isdigit()]
-            if versions:
-                pg_dir = max(versions, key=lambda x: x.name)
-                print(f"  📍 从标准路径检测到: {pg_dir}")
-                return pg_dir
+    # 4. 搜索 wali-lns-install 目录
+    for letter in 'CDEFGHIJKLMNOPQRSTUVWXYZ':
+        install_dir = Path(f"{letter}:/wali-lns-install/postgresql")
+        if (install_dir / "bin" / "psql.exe").exists():
+            print(f"  📍 从 wali-lns-install 检测到: {install_dir}")
+            return install_dir
     
     # 5. 回退到默认目录
-    default_dir = get_system_download_dir() / "postgresql"
+    default_dir = Path("D:/wali-lns-install/postgresql")
     print(f"  📍 使用默认目录: {default_dir}")
     return default_dir
 

@@ -9,8 +9,8 @@ PGUSER=postgres
 PGPASSWORD=
 
 # Paths
-PGROOT=C:\Users\Manjos_z\PostgreSQL
-PGDATA=C:\Users\Manjos_z\PostgreSQL\data
+PGROOT=D:\wali-lns-install
+PGDATA=D:\wali-lns-install\data
 
 # Python
-PYTHONPATH=%PYTHONPATH%;e:\solo-park\third-party-lns\wali-lns\skills\skl-agents-memory
+PYTHONPATH=%PYTHONPATH%;E:\solo-park\third-party-lns\wali-lns\skills\skl-agents-memory

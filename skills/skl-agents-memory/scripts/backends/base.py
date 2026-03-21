@@ -56,7 +56,7 @@ class MemoryBackend(ABC):
         """
         加载 Agent 的所有记忆
         
-        返回兼容现有 memory.json 格式的数据结构。
+        返回数据库格式的记忆数据。
         
         Args:
             agent_id: Agent 唯一标识

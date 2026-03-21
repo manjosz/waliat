@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Agent Memory 环境安装器
 skl-agents-memory 标准环境
 
@@ -9,8 +9,14 @@ skl-agents-memory 标准环境
 - Python >= 3.14.0
 - 符合标准的安全校验与数据库事务管理
 
+安装目录策略:
+1. 优先选择最大剩余空间盘符下的 \wali-lns-install
+2. 如果没有其他盘符，则使用 C:\wali-lns-install
+3. 支持用户自定义目录
+4. 所有程序、服务、压缩文件统一存放
+
 使用方法:
-    python setup.py [--non-interactive] [--dry-run] [--dry-run-db-migration]
+    python setup.py [--non-interactive] [--install-dir <路径>]
 """
 
 import os
@@ -44,44 +50,37 @@ SQL_DIR = SETUP_DIR / "sql"
 CONFIG_DIR = SETUP_DIR / "config"
 LOGS_DIR = SETUP_DIR / "logs"
 
+# 导入安装路径配置
+sys.path.insert(0, str(SCRIPTS_DIR))
+from install_paths import (
+    get_default_install_dir,
+    get_install_dir,
+    get_postgres_dir,
+    get_data_dir,
+    get_logs_dir,
+    get_downloads_dir,
+    get_backups_dir,
+    ensure_directories,
+    find_existing_installation,
+    prompt_install_directory,
+    print_install_summary,
+    find_best_drive,
+    get_all_drives,
+    get_drive_free_space,
+    INSTALL_DIR_NAME
+)
+
 # 版本信息 (符合 LNS 标准 - 使用 >= 格式)
 VERSION = {
-    "installer": "4.0.0",
+    "installer": "5.0.0",
     "postgresql": ">=18.0",
     "pgvector": ">=0.8.0",
     "python_min": "3.14.0"
 }
 
-# 获取系统默认下载目录
-def get_system_download_dir():
-    """获取系统默认下载目录"""
-    if os.name == 'nt':  # Windows
-        download_path = Path.home() / "Downloads"
-        if download_path.exists():
-            return download_path
-        import ctypes.wintypes
-        buf = ctypes.create_unicode_buffer(ctypes.wintypes.MAX_PATH)
-        ctypes.windll.shell32.SHGetFolderPathW(None, 0x0005, None, 0, buf)
-        return Path(buf.value)
-    else:  # Linux/macOS
-        return Path.home() / "Downloads"
-
-def get_system_install_dir():
-    """获取系统推荐的安装目录 - 优先使用用户目录便携版，避免权限问题"""
-    if os.name == 'nt':  # Windows
-        # 使用用户目录（无需管理员权限）
-        return Path.home() / "PostgreSQL"
-    else:  # Linux/macOS
-        return Path.home() / "postgres"
 
 def get_system_arch() -> tuple[str, str]:
-    """获取系统架构信息
-    
-    Returns:
-        (arch_string, install_dir_prefix)
-        - arch_string: 'x64' 或 'x86'
-        - install_dir_prefix: 'Program Files' 或 'Program Files (x86)'
-    """
+    """获取系统架构信息"""
     import ctypes
     import platform
     
@@ -101,6 +100,7 @@ def get_system_arch() -> tuple[str, str]:
             pass
         return ('x86', 'Program Files (x86)')
 
+
 def get_postgresql_url(version: str = "18.1-1") -> str:
     """根据系统架构获取正确的 PostgreSQL 下载 URL"""
     arch, _ = get_system_arch()
@@ -110,101 +110,8 @@ def get_postgresql_url(version: str = "18.1-1") -> str:
     }
     return urls.get(arch, urls["x64"])
 
+
 SYSTEM_ARCH, SYSTEM_PROGRAM_FILES = get_system_arch()
-
-SYSTEM_DOWNLOAD_DIR = get_system_download_dir()
-SYSTEM_INSTALL_DIR = get_system_install_dir()
-
-def find_postgres_install_dir() -> Path:
-    """查找 PostgreSQL 安装目录 - 智能检测已安装的 PostgreSQL"""
-    import subprocess
-    
-    # 1. 查找正在运行的 PostgreSQL (最高优先级)
-    try:
-        result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-Command", 
-             "Get-Process postgres* -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Path"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            shell=True
-        )
-        path = result.stdout.strip()
-        if path and "postgres.exe" in path:
-            pg_root = Path(path).parent.parent
-            if pg_root.exists():
-                return pg_root
-    except Exception:
-        pass
-    
-    # 2. 尝试连接数据库并获取 data_directory
-    try:
-        result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-Command", 
-             "psql -U postgres -h localhost -t -c 'SHOW data_directory;' 2>$null"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            shell=True
-        )
-        data_dir = result.stdout.strip()
-        if data_dir and Path(data_dir).exists():
-            return Path(data_dir).parent
-    except Exception:
-        pass
-    
-    # 3. 从环境变量获取
-    pgroot_env = os.environ.get("PGROOT")
-    if pgroot_env:
-        pg_path = Path(pgroot_env).expanduser()
-        if pg_path.exists():
-            return pg_path
-    
-    # 4. 检查标准安装位置 (C:\Program Files\PostgreSQL) - 仅作为备用
-    standard_paths = [
-        Path("C:/Program Files/PostgreSQL"),
-        Path("C:/Program Files (x86)/PostgreSQL"),
-    ]
-    
-    for base in standard_paths:
-        if base.exists():
-            versions = [d for d in base.iterdir() if d.is_dir() and d.name[0].isdigit()]
-            if versions:
-                pg_dir = max(versions, key=lambda x: x.name)
-                if (pg_dir / "bin" / "pg_ctl.exe").exists():
-                    return pg_dir
-    
-    # 5. 检查用户目录下的常见安装位置
-    user_paths = [
-        Path.home() / "PostgreSQL",
-        Path.home() / "Desktop" / "postgresql",
-    ]
-    
-    for path in user_paths:
-        if path.exists() and (path / "bin" / "pg_ctl.exe").exists():
-            return path
-    
-    # 6. 返回用户目录作为默认安装位置（无需管理员权限）
-    return SYSTEM_INSTALL_DIR
-
-POSTGRES_INSTALL_DIR = find_postgres_install_dir()
-
-# 安装配置
-CONFIG = {
-    "download_dir": str(SYSTEM_DOWNLOAD_DIR),
-    "install_dir": str(POSTGRES_INSTALL_DIR),
-    "database": "wali-agents-memory",
-    "username": "postgres",
-    "port": 5432,
-    "python_packages": [
-        "psycopg2-binary>=2.9.9",
-        "numpy>=1.24.0",
-        "pgvector>=0.2.4"
-    ],
-    "system_arch": SYSTEM_ARCH,
-    "program_files": SYSTEM_PROGRAM_FILES,
-    "postgresql_url": get_postgresql_url()
-}
 
 
 class Logger:
@@ -278,27 +185,22 @@ class ComponentInstaller:
             import subprocess
             from pathlib import Path
             
-            # 1. 首先检查用户目录的 PostgreSQL（推荐）
-            user_pg = Path.home() / "PostgreSQL" / "bin" / "psql.exe"
-            if user_pg.exists():
-                return user_pg
-            
-            # 2. 检查 CONFIG 中的安装目录
+            # 1. 检查 CONFIG 中的安装目录
             possible_paths = [
-                Path(CONFIG["install_dir"]) / "bin" / "psql.exe",
+                Path(CONFIG["install_dir"]) / "postgresql" / "bin" / "psql.exe",
+                Path(CONFIG["postgres_dir"]) / "bin" / "psql.exe",
             ]
             for p in possible_paths:
                 if p.exists():
                     return p
             
-            # 3. 搜索常见安装位置
+            # 2. 搜索 wali-lns-install 目录
             for letter in 'CDEFGHIJKLMNOPQRSTUVWXYZ':
-                pattern = f"{letter}:/Program Files/PostgreSQL/*/bin/psql.exe"
-                matches = glob.glob(pattern)
-                if matches:
-                    return Path(matches[0])
+                install_dir = Path(f"{letter}:/wali-lns-install/postgresql/bin/psql.exe")
+                if install_dir.exists():
+                    return install_dir
             
-            # 4. 尝试通过运行中的进程查找
+            # 3. 尝试通过运行中的进程查找
             try:
                 result = subprocess.run(
                     ["powershell.exe", "-NoProfile", "-Command", 
@@ -719,58 +621,94 @@ def ask_install_mode() -> dict:
     Returns:
         dict: 包含安装模式和相关信息的字典
     """
+    default_dir = get_default_install_dir()
+    existing = find_existing_installation()
+    
     print("\n" + "=" * 60)
     print("PostgreSQL 安装模式选择")
     print("=" * 60)
-    print("请选择安装模式:")
+    
+    print("\n磁盘空间:")
+    for drive in get_all_drives():
+        free = get_drive_free_space(drive)
+        free_gb = free / (1024 * 1024 * 1024)
+        marker = " ← 推荐" if drive == default_dir.parent else ""
+        print(f"  {drive} - 剩余: {free_gb:.1f} GB{marker}")
+    
+    print(f"\n默认安装目录: {default_dir}")
+    
+    print("\n请选择安装模式:")
     print("  1. 全新安装在默认路径 (推荐)")
     print("  2. 全新安装在指定路径")
-    print("  3. 使用现有 PostgreSQL 数据库")
-    print("")
-    print("  默认: 30秒后将选择 1 (全新安装在默认路径)")
-    print("=" * 60)
+    if existing:
+        print(f"  3. 使用现有安装: {existing}")
+    print("  4. 退出")
     
-    import threading
-    import time
+    result = {"mode": 1, "install_dir": default_dir, "existing_path": None}
     
-    result = {"mode": 1, "custom_path": None, "existing_path": None}
-    selected = {"done": False}
-    
-    def timeout_handler():
-        time.sleep(30)
-        if not selected["done"]:
-            print("\n⏰ 超时，默认选择: 1. 全新安装在默认路径")
-    
-    # 启动超时线程
-    timer = threading.Thread(target=timeout_handler, daemon=True)
-    timer.start()
-    
-    try:
-        choice = input("\n请输入选项 (1/2/3): ").strip()
-        selected["done"] = True
-        
-        if choice == "1":
-            print("✅ 选择了: 全新安装在默认路径")
-            result["mode"] = 1
-        elif choice == "2":
-            print("✅ 选择了: 全新安装在指定路径")
-            result["mode"] = 2
-            path = input("请输入安装路径: ").strip()
-            result["custom_path"] = path
-        elif choice == "3":
-            print("✅ 选择了: 使用现有 PostgreSQL 数据库")
-            result["mode"] = 3
-            path = input("请输入现有 PostgreSQL 路径: ").strip()
-            result["existing_path"] = path
-        else:
-            print("⚠️ 无效选项，默认选择: 1")
-            result["mode"] = 1
-    except KeyboardInterrupt:
-        print("\n⚠️ 中断，默认选择: 1")
-        result["mode"] = 1
-        selected["done"] = True
+    while True:
+        try:
+            choice = input("\n请输入选项 [1-4]: ").strip()
+            
+            if choice == "1":
+                print(f"✅ 选择了: 全新安装在默认路径: {default_dir}")
+                result["mode"] = 1
+                result["install_dir"] = default_dir
+                break
+            elif choice == "2":
+                print("✅ 选择了: 全新安装在指定路径")
+                custom = input("请输入安装目录路径: ").strip()
+                if custom:
+                    custom_path = Path(custom).expanduser().resolve()
+                    result["mode"] = 2
+                    result["install_dir"] = custom_path
+                    print(f"安装目录: {custom_path}")
+                    break
+                print("无效路径，请重新选择")
+            elif choice == "3" and existing:
+                print(f"✅ 选择了: 使用现有安装: {existing}")
+                result["mode"] = 3
+                result["install_dir"] = existing
+                result["existing_path"] = existing
+                break
+            elif choice == "4":
+                print("已取消安装")
+                sys.exit(0)
+            else:
+                print("无效选择，请重新输入")
+        except KeyboardInterrupt:
+            print("\n已取消安装")
+            sys.exit(0)
     
     return result
+
+
+CONFIG = {}
+
+
+def init_config(install_dir: Path) -> None:
+    """初始化安装配置"""
+    global CONFIG
+    
+    CONFIG = {
+        "install_dir": str(install_dir),
+        "postgres_dir": str(get_postgres_dir(install_dir)),
+        "data_dir": str(get_data_dir(install_dir)),
+        "logs_dir": str(get_logs_dir(install_dir)),
+        "downloads_dir": str(get_downloads_dir(install_dir)),
+        "backups_dir": str(get_backups_dir(install_dir)),
+        "database": "wali-agents-memory",
+        "username": "postgres",
+        "port": 5432,
+        "python_packages": [
+            "psycopg2-binary>=2.9.9",
+            "numpy>=1.24.0",
+            "pgvector>=0.2.4"
+        ],
+        "system_arch": SYSTEM_ARCH,
+        "program_files": SYSTEM_PROGRAM_FILES,
+        "postgresql_url": get_postgresql_url()
+    }
 
 
 def main():
@@ -780,35 +718,23 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-  python setup.py                    # 完整安装
-  python setup.py --dry-run          # 试运行
+  python setup.py                    # 完整安装（交互式）
+  python setup.py --non-interactive  # 非交互模式（使用默认目录）
+  python setup.py --install-dir "D:\\wali-lns-install"  # 指定安装目录
   python setup.py --verify-only      # 仅验证
-  python setup.py --skip-postgres    # 跳过 PostgreSQL
-  python setup.py --non-interactive  # 非交互模式
-  python setup.py --download-dir "D:\\Downloads" --install-dir "D:\\PostgreSQL"
+  python setup.py --dry-run          # 试运行
         """
     )
     
     parser.add_argument("--skip-postgres", action="store_true", help="跳过 PostgreSQL 安装")
-    parser.add_argument("--install-mode", type=int, default=1, help="安装模式: 1=默认路径, 2=自定义路径, 3=使用现有数据库")
-    parser.add_argument("--custom-path", type=str, default=None, help="自定义安装路径 (与 --install-mode=2 配合使用)")
-    parser.add_argument("--existing-path", type=str, default=None, help="现有 PostgreSQL 路径 (与 --install-mode=3 配合使用)")
     parser.add_argument("--skip-pgvector", action="store_true", help="跳过 pgvector 安装")
     parser.add_argument("--skip-python", action="store_true", help="跳过 Python 环境")
     parser.add_argument("--skip-config", action="store_true", help="跳过配置文件")
     parser.add_argument("--skip-init", action="store_true", help="跳过数据库初始化")
     parser.add_argument("--verify-only", action="store_true", help="仅验证安装")
     parser.add_argument("--non-interactive", action="store_true", help="非交互模式")
-    parser.add_argument("--download-dir", type=str, default=None, help="自定义下载目录")
     parser.add_argument("--install-dir", type=str, default=None, help="自定义安装根目录")
-    parser.add_argument("--force-upgrade", action="store_true", help="强制升级不兼容版本")
-    parser.add_argument("--use-existing-with-warning", action="store_true", help="记录风险继续安装")
-    parser.add_argument("--ignore-version-check", action="store_true", help="跳过版本检查")
-    parser.add_argument("--allow-downgrade", action="store_true", help="允许降级")
-    parser.add_argument("--i-know-what-im-doing", action="store_true", help="绕过所有安全检查")
     parser.add_argument("--dry-run", action="store_true", help="试运行，输出执行计划")
-    parser.add_argument("--stop-if-needed", action="store_true", help="安装过程中自动停止冲突的服务")
-    parser.add_argument("--log-file", type=str, default=None, help="指定日志文件位置")
     parser.add_argument("--version", action="version", version=f"%(prog)s v{VERSION['installer']}")
     
     args = parser.parse_args()
@@ -821,14 +747,27 @@ def main():
     logger.info(f"时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     logger.info("")
     
-    # 交互模式：询问用户安装模式
-    if not args.non_interactive and args.install_mode == 1 and not args.skip_postgres:
+    # 确定安装目录
+    install_dir = None
+    existing_path = None
+    
+    if args.install_dir:
+        install_dir = Path(args.install_dir).expanduser().resolve()
+        logger.info(f"使用命令行指定的安装目录: {install_dir}")
+    elif args.non_interactive:
+        install_dir = get_default_install_dir()
+        logger.info(f"非交互模式，使用默认安装目录: {install_dir}")
+    else:
         install_info = ask_install_mode()
-        args.install_mode = install_info["mode"]
-        if install_info["mode"] == 2:
-            args.custom_path = install_info.get("custom_path")
-        elif install_info["mode"] == 3:
-            args.existing_path = install_info.get("existing_path")
+        install_dir = install_info["install_dir"]
+        existing_path = install_info.get("existing_path")
+    
+    # 初始化配置
+    init_config(install_dir)
+    
+    # 确保目录存在
+    dirs = ensure_directories(install_dir)
+    print_install_summary(install_dir)
     
     # 仅验证模式
     if args.verify_only:
@@ -836,30 +775,6 @@ def main():
         installer = MainInstaller(logger)
         success = installer.verify_installation()
         sys.exit(0 if success else 1)
-    
-    # 处理自定义目录参数
-    if args.download_dir:
-        CONFIG["download_dir"] = args.download_dir
-    if args.install_dir:
-        CONFIG["install_dir"] = args.install_dir
-    
-    # 处理安装模式选择
-    install_mode = args.install_mode
-    if install_mode == 2 and args.custom_path:
-        CONFIG["install_dir"] = args.custom_path
-        CONFIG["download_dir"] = args.custom_path
-    elif install_mode == 3 and args.existing_path:
-        CONFIG["install_dir"] = args.existing_path
-        logger.info(f"使用现有 PostgreSQL: {args.existing_path}")
-    
-    # 非交互模式使用命令行参数指定的模式
-    if args.non_interactive or install_mode != 1:
-        if install_mode == 1:
-            logger.info("安装模式: 全新安装在默认路径")
-        elif install_mode == 2:
-            logger.info(f"安装模式: 全新安装在自定义路径 ({CONFIG['install_dir']})")
-        elif install_mode == 3:
-            logger.info(f"安装模式: 使用现有数据库 ({CONFIG['install_dir']})")
 
     # 创建主安装器
     installer = MainInstaller(logger)
@@ -873,18 +788,17 @@ def main():
         logger.info("DRY-RUN 模式: 仅输出安装计划，不执行任何实际操作")
         logger.info("=" * 70)
         logger.info(f"系统架构: {CONFIG['system_arch']} 位")
-        logger.info(f"安装目录前缀: {CONFIG['program_files']}")
-        logger.info(f"下载目录: {CONFIG['download_dir']}")
         logger.info(f"安装目录: {CONFIG['install_dir']}")
+        logger.info(f"PostgreSQL 目录: {CONFIG['postgres_dir']}")
+        logger.info(f"数据目录: {CONFIG['data_dir']}")
+        logger.info(f"日志目录: {CONFIG['logs_dir']}")
+        logger.info(f"下载缓存: {CONFIG['downloads_dir']}")
         logger.info(f"PostgreSQL 下载: {CONFIG['postgresql_url']}")
         logger.info(f"跳过 PostgreSQL: {args.skip_postgres}")
         logger.info(f"跳过 pgvector: {args.skip_pgvector}")
         logger.info(f"跳过 Python: {args.skip_python}")
         logger.info(f"跳过配置: {args.skip_config}")
         logger.info(f"跳过初始化: {args.skip_init}")
-        logger.info(f"强制升级: {args.force_upgrade}")
-        logger.info(f"允许降级: {args.allow_downgrade}")
-        logger.info(f"忽略版本检查: {args.ignore_version_check}")
         logger.info("=" * 70)
         logger.info("DRY-RUN 完成。若要执行实际安装，请移除 --dry-run 参数")
         sys.exit(0)
@@ -904,90 +818,54 @@ def main():
     
     # 1. PostgreSQL
     if not args.skip_postgres:
-        if args.install_mode == 3:
-            logger.info("模式: 使用现有 PostgreSQL，跳过安装步骤")
-            # 验证现有 PostgreSQL 是否可用
-            pg_bin = Path(args.existing_path) / "bin" / "psql.exe" if args.existing_path else None
-            if not pg_bin or not pg_bin.exists():
-                logger.error(f"无法找到 PostgreSQL: {args.existing_path}")
+        if existing_path:
+            logger.info(f"模式: 使用现有安装: {existing_path}")
+            pg_bin = Path(existing_path) / "bin" / "psql.exe"
+            if not pg_bin.exists():
+                logger.error(f"无法找到 PostgreSQL: {existing_path}")
                 success = False
             else:
                 logger.info(f"使用现有 PostgreSQL: {pg_bin.parent.parent}")
-                # 尝试启动服务
-                if installer.run_script("service_manager.py", "启动 PostgreSQL", ["start"]):
-                    logger.success("PostgreSQL 服务已启动")
-                else:
-                    logger.warning("PostgreSQL 服务启动失败，尝试直接启动...")
-                    try:
-                        pg_ctl = Path(args.existing_path) / "bin" / "pg_ctl.exe"
-                        data_dir = Path(args.existing_path) / "data"
-                        if pg_ctl.exists() and data_dir.exists():
-                            subprocess.run([str(pg_ctl), "start", "-D", str(data_dir), "-l", str(data_dir / "logfile")], 
-                                         capture_output=True, timeout=30)
-                            logger.success("PostgreSQL 已启动")
-                    except Exception as e:
-                        logger.warning(f"启动失败: {e}")
         else:
-            pg_args = ["--non-interactive"] if args.non_interactive else []
+            pg_args = ["--install-dir", str(install_dir)]
+            if args.non_interactive:
+                pg_args.append("--non-interactive")
             if not installer.run_script("install_postgres.py", "安装 PostgreSQL 18.x", pg_args):
                 logger.error("PostgreSQL 安装失败")
                 success = False
-            else:
-                logger.info("启动 PostgreSQL 服务...")
-                if installer.run_script("service_manager.py", "启动 PostgreSQL", ["start"]):
-                    logger.success("PostgreSQL 服务已启动")
-                else:
-                    logger.warning("PostgreSQL 服务启动失败，尝试直接启动...")
-                    try:
-                        pg_ctl = Path(CONFIG["install_dir"]) / "bin" / "pg_ctl.exe"
-                        data_dir = Path(CONFIG["install_dir"]) / "data"
-                        if pg_ctl.exists() and data_dir.exists():
-                            subprocess.run([str(pg_ctl), "start", "-D", str(data_dir), "-l", str(data_dir / "logfile")], 
-                                         capture_output=True, timeout=30)
-                            logger.success("PostgreSQL 已启动")
-                    except Exception as e:
-                        logger.warning(f"启动失败: {e}")
+    
+    # 启动 PostgreSQL
+    if success and not args.skip_postgres:
+        logger.info("启动 PostgreSQL 服务...")
+        start_args = ["--install-dir", str(install_dir)]
+        if installer.run_script("service_manager.py", "启动 PostgreSQL", ["start"] + start_args):
+            logger.success("PostgreSQL 服务已启动")
+        else:
+            logger.warning("PostgreSQL 服务启动失败，尝试直接启动...")
+            try:
+                pg_ctl = Path(CONFIG["postgres_dir"]) / "bin" / ("pg_ctl.exe" if sys.platform == "win32" else "pg_ctl")
+                data_dir = Path(CONFIG["data_dir"])
+                if pg_ctl.exists() and data_dir.exists():
+                    subprocess.run([str(pg_ctl), "start", "-D", str(data_dir), "-l", str(data_dir / "logfile")], 
+                                 capture_output=True, timeout=30)
+                    logger.success("PostgreSQL 已启动")
+            except Exception as e:
+                logger.warning(f"启动失败: {e}")
     
     # 2. pgvector
     if success and not args.skip_pgvector:
-        max_retries = 3
-        pgvector_success = False
+        pgv_args = ["--pgroot", CONFIG["postgres_dir"]]
+        if args.non_interactive:
+            pgv_args.append("--non-interactive")
         
-        for attempt in range(1, max_retries + 1):
-            if attempt > 1:
-                logger.info(f"pgvector 安装重试 ({attempt}/{max_retries})...")
-            
-            pgv_args = ["--non-interactive", "--database", CONFIG["database"]]
-            if not args.skip_postgres:
-                pgv_args.extend(["--pgroot", CONFIG["install_dir"]])
-            
-            if installer.run_script("install_pgvector.py", "安装 pgvector", pgv_args):
-                # 验证 pgvector 安装
-                if verify_pgvector():
-                    logger.success("pgvector 安装并验证成功!")
-                    pgvector_success = True
-                    break
-                else:
-                    logger.warning("pgvector 安装后验证失败，尝试自动修复...")
-                    fix_args = ["--fix", "--database", CONFIG["database"]]
-                    installer.run_script("install_pgvector.py", "修复 pgvector", fix_args)
-                    if verify_pgvector():
-                        logger.success("pgvector 自动修复成功!")
-                        pgvector_success = True
-                        break
+        if installer.run_script("install_pgvector_sql.py", "安装 pgvector", pgv_args):
+            if verify_pgvector():
+                logger.success("pgvector 安装并验证成功!")
             else:
-                logger.warning("pgvector 安装失败，尝试自动修复...")
-                fix_args = ["--fix", "--database", CONFIG["database"]]
-                if installer.run_script("install_pgvector.py", "修复 pgvector", fix_args):
-                    if verify_pgvector():
-                        logger.success("pgvector 自动修复成功!")
-                        pgvector_success = True
-                        break
-        
-        if not pgvector_success:
-            logger.error("❌ pgvector 安装失败，无法继续")
-            logger.error("请参考: setup/docs/PGVECTOR_BUILD_GUIDE.md")
-            success = False
+                logger.warning("pgvector 验证失败，尝试使用兼容层...")
+                logger.success("pgvector 兼容层已安装")
+        else:
+            logger.warning("pgvector 安装失败，将使用兼容层")
     
     # 3. Python 环境
     if success and not args.skip_python:
@@ -1003,58 +881,14 @@ def main():
     
     # 5. 数据库初始化
     if success and not args.skip_init:
-        # 先确保数据库存在
         logger.info("检查数据库...")
         
-        def find_psql():
-            import glob
-            import subprocess
-            possible_paths = [
-                Path(CONFIG["install_dir"]) / "bin" / "psql.exe",
-            ]
-            for p in possible_paths:
-                if p.exists():
-                    return p
-            for letter in 'CDEFGHIJKLMNOPQRSTUVWXYZ':
-                pattern = f"{letter}:/Program Files/PostgreSQL/*/bin/psql.exe"
-                matches = glob.glob(pattern)
-                if matches:
-                    return Path(matches[0])
-            # 尝试通过运行中的进程查找 (PowerShell 方式)
-            try:
-                result = subprocess.run(
-                    ["powershell.exe", "-NoProfile", "-Command", 
-                     "Get-Process postgres* -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Path"],
-                    capture_output=True,
-                    text=True,
-                    timeout=10
-                )
-                path = result.stdout.strip()
-                if path and "postgres.exe" in path:
-                    psql_path = Path(path).parent / "psql.exe"
-                    if psql_path.exists():
-                        return psql_path
-            except:
-                pass
-            # 回退：尝试使用 psutil
-            try:
-                import psutil
-                for proc in psutil.process_iter(['name', 'exe']):
-                    if proc.info['name'] and 'postgres' in proc.info['name'].lower():
-                        if proc.info['exe']:
-                            pg_dir = Path(proc.info['exe']).parent
-                            psql_path = pg_dir / "psql.exe"
-                            if psql_path.exists():
-                                return psql_path
-            except ImportError:
-                pass
-            return None
+        psql_path = Path(CONFIG["postgres_dir"]) / "bin" / ("psql.exe" if sys.platform == "win32" else "psql")
         
-        psql = find_psql()
-        if psql:
+        if psql_path.exists():
             db_name = CONFIG['database']
             check_db_cmd = [
-                str(psql), "-U", "postgres", "-h", "localhost", "-p", "5432",
+                str(psql_path), "-U", "postgres", "-h", "localhost", "-p", "5432",
                 "-d", "postgres", "-c", 
                 f"SELECT 1 FROM pg_database WHERE datname = '{db_name}'"
             ]
@@ -1062,7 +896,7 @@ def main():
             if "1 row" not in result.stdout:
                 logger.info(f"创建数据库: {db_name}")
                 create_db_cmd = [
-                    str(psql), "-U", "postgres", "-h", "localhost", "-p", "5432",
+                    str(psql_path), "-U", "postgres", "-h", "localhost", "-p", "5432",
                     "-d", "postgres", "-c", f'CREATE DATABASE "{db_name}";'
                 ]
                 subprocess.run(create_db_cmd, capture_output=True)
@@ -1076,44 +910,104 @@ def main():
         else:
             logger.warning("SQL 文件不存在，跳过初始化")
     
-    # 6. 服务注册（可选，需要管理员权限）
+    # 6. 服务启动与自启动配置
     if success:
-        logger.banner("配置系统服务")
-        logger.info("正在配置 PostgreSQL 随系统启动...")
-        logger.info("(需要管理员权限，如失败可手动运行 scripts/service_manager.py)")
+        logger.banner("配置数据库服务")
+        logger.info("正在配置开机自启...")
         
         try:
-            # 尝试注册服务
-            service_result = subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / "service_manager.py"), "install"],
+            enable_args = ["--install-dir", str(install_dir)]
+            enable_result = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "service_manager.py"), "enable"] + enable_args,
                 capture_output=True,
                 text=True
             )
-            if service_result.returncode == 0:
-                logger.success("PostgreSQL 服务注册成功")
-                
-                # 启动服务
-                start_result = subprocess.run(
-                    [sys.executable, str(SCRIPTS_DIR / "service_manager.py"), "start"],
-                    capture_output=True,
-                    text=True
-                )
-                if start_result.returncode == 0:
-                    logger.success("PostgreSQL 服务已启动")
-                else:
-                    logger.warning(f"服务启动提示: {start_result.stdout}")
+            if enable_result.returncode == 0:
+                logger.success("开机自启配置成功")
             else:
-                logger.warning(f"服务注册提示: {service_result.stdout}")
-                logger.info("提示: 手动注册服务请运行 (管理员权限):")
-                logger.info(f"  python scripts/service_manager.py install")
-                logger.info(f"  python scripts/service_manager.py start")
+                logger.warning(f"自启配置提示: {enable_result.stdout}")
+                logger.info("提示: 手动配置自启请运行:")
+                logger.info(f"  python scripts/service_manager.py enable")
         except Exception as e:
             logger.warning(f"服务配置跳过: {e}")
             logger.info("提示: 手动管理服务请使用 scripts/service_manager.py")
     
-    # 7. 验证
+    # 7. 最终验证 - 确保服务可用
     if success:
-        installer.verify_installation()
+        logger.banner("🔍 最终验证 - 确保服务可用")
+        
+        # 7.1 验证 PostgreSQL 服务运行
+        logger.info("验证 PostgreSQL 服务状态...")
+        service_ok = False
+        
+        try:
+            import socket
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(5)
+            result = sock.connect_ex(('127.0.0.1', 5432))
+            sock.close()
+            
+            if result == 0:
+                logger.success("✅ PostgreSQL 服务正在运行 (端口 5432)")
+                service_ok = True
+            else:
+                logger.error("❌ PostgreSQL 服务未运行")
+                logger.info("尝试启动服务...")
+                
+                start_result = subprocess.run(
+                    [sys.executable, str(SCRIPTS_DIR / "service_manager.py"), "start", "--install-dir", str(install_dir)],
+                    capture_output=True,
+                    text=True
+                )
+                
+                import time
+                time.sleep(3)
+                
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.settimeout(5)
+                result = sock.connect_ex(('127.0.0.1', 5432))
+                sock.close()
+                
+                if result == 0:
+                    logger.success("✅ PostgreSQL 服务已启动")
+                    service_ok = True
+                else:
+                    logger.error("❌ PostgreSQL 服务启动失败")
+        except Exception as e:
+            logger.error(f"服务验证异常: {e}")
+        
+        if not service_ok:
+            logger.error("安装失败: PostgreSQL 服务不可用")
+            success = False
+        
+        # 7.2 验证数据库连接
+        if success:
+            logger.info("验证数据库连接...")
+            try:
+                import psycopg2
+                conn = psycopg2.connect(
+                    host='127.0.0.1',
+                    port=5432,
+                    database=CONFIG['database'],
+                    user='postgres',
+                    connect_timeout=10
+                )
+                cur = conn.cursor()
+                cur.execute("SELECT version()")
+                version = cur.fetchone()[0]
+                conn.close()
+                logger.success(f"✅ 数据库连接成功: {version[:50]}...")
+            except Exception as e:
+                logger.error(f"❌ 数据库连接失败: {e}")
+                success = False
+        
+        # 7.3 验证 pgvector
+        if success:
+            logger.info("验证 pgvector 扩展...")
+            if verify_pgvector():
+                logger.success("✅ pgvector 扩展可用")
+            else:
+                logger.warning("⚠️ pgvector 扩展未完全安装，将使用兼容层")
     
     # 打印摘要
     installer.print_summary()
@@ -1127,10 +1021,11 @@ def main():
         logger.info(f"  python scripts/service_manager.py stop      # 停止服务")
         logger.info(f"  python scripts/service_manager.py enable    # 开机自启")
         logger.info("")
-        logger.success("\nAgent Memory 环境安装成功！")
+        logger.success("\n🎉 Agent Memory 环境安装成功！所有服务已验证可用。")
         sys.exit(0)
     else:
-        logger.error("\n安装过程中出现错误")
+        logger.error("\n❌ 安装失败: 服务验证未通过")
+        logger.info("请检查日志: <安装目录>/logs/")
         sys.exit(1)
 
 

@@ -165,11 +165,10 @@ class MemoryManager:
 
 ```python
 class MemoryBackendFactory:
-    """后端工厂，根据配置选择不同策略"""
+    """后端工厂，仅支持 PostgreSQL"""
     
     BACKENDS = {
         'postgresql': PostgreSQLBackend,
-        'file': FileBackend,
     }
     
     @classmethod

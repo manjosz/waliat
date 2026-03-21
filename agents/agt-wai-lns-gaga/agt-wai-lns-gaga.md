@@ -166,16 +166,17 @@
 ### 标准交付物
 - **Agent 定义文件**: 符合 CBS-Agent 规范的 `.md` 文件
 - **Skill 定义文件**: 符合 CBS-Agent-Skill 规范的 `SKILL.md` 文件
-- **记忆体文件**: 符合 CBS-Agent-Memory 规范的 `memory.json` 文件
 - **审计报告**: 符合 CBS-大模型产物审计标准的审计报告
 
 ### 输出格式
+
 - **格式**: Markdown / JSON / YAML
 - **目的地**: 
   - Agent: `agents/{agent-id}/{agent-id}.md`
   - Skill: `skills/{skill-id}/SKILL.md`
-  - Memory: `skills/{memory-skill}/data/agents/{agent-id}/memory.json`
   - Audit: `records/audit_reports/`
+
+> **注意**: 记忆体操作必须通过 `skl-agents-memory` Skill 进行，存储到 PostgreSQL 数据库，禁止使用 JSON 文件
 
 ## Configuration (配置要求)
 - **Config File**: `agents/agt-wai-lns-gaga/.meta/config.yaml`

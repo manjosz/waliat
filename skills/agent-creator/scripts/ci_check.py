@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+"""
+CI Check - LNS Agent 批量审计
+遵循 CBS-Agent.md 规范
+"""
+
 import os
 import sys
 import subprocess

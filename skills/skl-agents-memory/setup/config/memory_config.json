@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "5.0.0",
   "postgresql": {
     "host": "localhost",
     "port": 5432,
@@ -21,8 +21,8 @@
     "session_timeout_hours": 24
   },
   "paths": {
-    "postgres_dir": "C:\\Users\\Manjos_z\\PostgreSQL",
-    "data_dir": "C:\\Users\\Manjos_z\\AppData\\Local\\PostgreSQL\\data",
-    "log_dir": "C:\\Users\\Manjos_z\\AppData\\Local\\PostgreSQL\\logs"
+    "postgres_dir": "D:\\wali-lns-install",
+    "data_dir": "D:\\wali-lns-install\\data",
+    "log_dir": "D:\\wali-lns-install\\logs"
   }
 }

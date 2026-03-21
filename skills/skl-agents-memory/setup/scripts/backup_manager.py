@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 backup_manager.py - 企业级备份管理器
 
 遵循 wali-lns STANDARDS 规范
@@ -13,6 +13,8 @@ backup_manager.py - 企业级备份管理器
     - 自动清理过期备份
     - 恢复功能
     - 定时调度任务
+
+Python 版本要求: >= 3.14.0
 """
 
 import sys
@@ -28,8 +30,21 @@ from threading import Thread, Event
 from typing import Dict, Optional, List, Any
 
 
-sys.path.insert(0, str(__file__).rsplit('/', 3)[0])
-from version_check import require_python_version
+def check_python_version() -> None:
+    """检查 Python 版本是否 >= 3.14.0"""
+    if sys.version_info < (3, 14):
+        print(f"错误: 需要 Python >= 3.14.0, 当前版本: {sys.version}")
+        sys.exit(1)
+
+
+check_python_version()
+
+
+def require_python_version(func):
+    """Python 版本检查装饰器"""
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
 
 
 BACKUP_CONFIG = {
@@ -661,9 +676,6 @@ def verify_backup_file(backup_file: str, sample_size: int = 100) -> Dict:
 
 
 if __name__ == '__main__':
-    from version_check import check_python_version
-    check_python_version()
-    
     manager = get_backup_manager()
     
     print("=" * 60)

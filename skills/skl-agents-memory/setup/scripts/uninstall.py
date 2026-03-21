@@ -43,21 +43,20 @@ def remove_postgres_directory():
     """删除 PostgreSQL 安装目录"""
     print("\n🗑️  删除 PostgreSQL 安装目录...")
     
-    # 可能的安装位置
-    possible_paths = [
-        Path.home() / "PostgreSQL",
-        Path("C:/PostgreSQL"),
-    ]
+    possible_paths = []
+    for letter in 'CDEFGHIJKLMNOPQRSTUVWXYZ':
+        install_dir = Path(f"{letter}:/wali-lns-install/postgresql")
+        if install_dir.exists():
+            possible_paths.append(install_dir)
     
     for path in possible_paths:
-        if path.exists():
-            if confirm(f"  删除 {path}?"):
-                try:
-                    shutil.rmtree(path)
-                    print(f"  ✅ 已删除 {path}")
-                except Exception as e:
-                    print(f"  ❌ 删除失败: {e}")
-            return
+        if confirm(f"  删除 {path}?"):
+            try:
+                shutil.rmtree(path)
+                print(f"  ✅ 已删除 {path}")
+            except Exception as e:
+                print(f"  ❌ 删除失败: {e}")
+        return
     
     print("  ℹ️  未找到 PostgreSQL 安装目录")
 
@@ -65,19 +64,19 @@ def remove_data_directory():
     """删除数据目录"""
     print("\n🗑️  删除数据目录...")
     
-    possible_paths = [
-        Path.home() / "PostgreSQL" / "data",
-        Path("C:/PostgreSQL/data"),
-    ]
+    possible_paths = []
+    for letter in 'CDEFGHIJKLMNOPQRSTUVWXYZ':
+        data_dir = Path(f"{letter}:/wali-lns-install/postgresql/data")
+        if data_dir.exists():
+            possible_paths.append(data_dir)
     
     for path in possible_paths:
-        if path.exists():
-            if confirm(f"  删除 {path}?"):
-                try:
-                    shutil.rmtree(path)
-                    print(f"  ✅ 已删除 {path}")
-                except Exception as e:
-                    print(f"  ❌ 删除失败: {e}")
+        if confirm(f"  删除 {path}?"):
+            try:
+                shutil.rmtree(path)
+                print(f"  ✅ 已删除 {path}")
+            except Exception as e:
+                print(f"  ❌ 删除失败: {e}")
     
     print("  ℹ️  未找到数据目录")
 

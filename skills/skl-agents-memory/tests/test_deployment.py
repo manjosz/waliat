@@ -88,10 +88,6 @@ class TestBackends(unittest.TestCase):
         from backends.base import MemoryBackend
         self.assertIsNotNone(MemoryBackend)
 
-    def test_file_backend_import(self):
-        from backends.file_backend import FileBackend
-        self.assertIsNotNone(FileBackend)
-
     def test_postgresql_backend_import(self):
         from backends.postgresql_backend import PostgreSQLBackend
         self.assertIsNotNone(PostgreSQLBackend)
