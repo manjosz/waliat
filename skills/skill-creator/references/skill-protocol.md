@@ -3,7 +3,7 @@ name: agent-skill-construction-protocol
 description: 定义 Agent Skill 全生命周期工程规范，确保零幻觉与可执行性。
 license: Apache-2.0
 compatibility: LNS v3.0+
-version: 3.39
+version: 3.41
 ---
 
 # Agent Skill 构建元协议
@@ -183,6 +183,65 @@ metadata:
 ### 示例 2：复杂场景
 **输入**：...
 **预期输出**：...
+
+## ⚠️ Critical Notes（关键注意事项）
+用醒目标记强调必须遵守的关键规则，避免常见错误。
+
+```markdown
+## ⚠️ CRITICAL: 关键注意事项
+- **禁止 [行为]**：违反后果说明
+- **必须 [行为]**：否则会导致...
+- **Never [行为]**：绝对禁止，否则...
+```
+
+## Follow-Up Mechanism（跟进机制）
+对于需要确保完整性的 Skill，定义跟进机制。
+
+```markdown
+## Follow-Up Mechanism（关键）
+任务完成后，强制执行以下跟进检查：
+1. **验证完整性**：检查是否遗漏关键步骤
+2. **确认用户意图**：是否满足用户原始需求
+3. **必要时追问**：若存在遗漏，立即追问或补充
+```
+
+## Script Reference（脚本参考）
+如果有 scripts/ 目录，必须包含此章节。
+
+```markdown
+## Script Reference
+
+### 核心脚本
+| 脚本 | 功能 | 命令 |
+|:---|:---|:---|
+| `main.py` | 主入口 | `python scripts/run.py main.py` |
+
+**注意**：禁止直接调用脚本，必须通过 `run.py` Wrapper。
+```
+
+## Resources (Skill Structure)
+定义 Skill 的目录结构，帮助使用者快速定位文件。
+
+```markdown
+## Resources (Skill Structure)
+
+**Important directories and files:**
+
+- `scripts/` - All automation scripts (ask_question.py, notebook_manager.py, etc.)
+- `data/` - Local storage for authentication and notebook library
+- `references/` - Extended documentation:
+  - `api_reference.md` - Detailed API documentation for all scripts
+  - `troubleshooting.md` - Common issues and solutions
+  - `usage_patterns.md` - Best practices and workflow examples
+- `.venv/` - Isolated Python environment (auto-created on first run)
+- `.gitignore` - Protects sensitive data from being committed
+```
+
+**格式规范**：
+- 每个顶层目录占一行
+- 子目录/文件使用缩进 + `-` 前缀
+- 紧随其后用简短英文描述功能
+- 无 scripts/ 时可省略，但必须有 `references/`
 
 ## Verification
 如何判断 Skill 执行成功？（输出检查标准、质量要求）

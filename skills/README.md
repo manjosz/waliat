@@ -12,16 +12,15 @@ Agent 需要与外部世界交互，直接生成代码执行存在安全风险�
 -   **复用性**: 一个 Skill 可被多个 Agent 共享。
 
 ## 4. 怎么使用
-1.  **开发**: 遵循 `rules/baselines/大模型规范/CBS-Agent-Skill.md` 开发新 Skill。
-2.  **注册**: 在 Agent 的配置文件中声明允许使用的 Skill。
-3.  **调用**: Agent 在执行过程中根据意图自动调用 Skill。
 
-## 5. 使用相关示例
-**目录**: `skills/git-commit-skill/`
--   **Function**: 执行符合 Conventional Commits 规范的 Git 提交。
--   **Input**: `message`, `files`
--   **Output**: `commit_hash`
+1. **开发**: 使用 [skill-creator](../skill-creator/SKILL.md) 初始化符合标准的新 Skill。
+2. **审计**: 使用 [llm-output-quality-auditor](../llm-output-quality-auditor/SKILL.md) 快速审计或 [llm-output-quality-auditor-full](../llm-output-quality-auditor-full/SKILL.md) 正式审计。
+3. **调用**: Agent 在执行过程中根据意图自动调用 Skill。
 
-## 6. 参考标准 (Reference)
-详细的 Skill 构建规范，请参阅：
-- [CBS-Agent-Skill.md](../rules/baselines/大模型规范/CBS-Agent-Skill.md)
+## 5. 核心 Skills
+
+| Skill | 功能 | 标准 |
+|:---|:---|:---|
+| [skill-creator](./skill-creator/) | 创建、审计、升级 Skill | [skill-protocol.md](./skill-creator/references/skill-protocol.md) |
+| [llm-output-quality-auditor](./llm-output-quality-auditor/) | 快速审计（60分及格） | [llm-artifact-audit-standard.md](./llm-output-quality-auditor/references/llm-artifact-audit-standard.md) |
+| [llm-output-quality-auditor-full](./llm-output-quality-auditor-full/) | 正式审计（85分及格） | [llm-artifact-audit-full.md](./llm-output-quality-auditor-full/references/llm-artifact-audit-full.md) |
