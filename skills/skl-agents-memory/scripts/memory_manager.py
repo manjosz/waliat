@@ -20,9 +20,9 @@
 import sys
 
 def check_python_version() -> None:
-    """检查 Python 版本是否 >= 3.14.0"""
-    if sys.version_info < (3, 14):
-        print(f"错误: 需要 Python >= 3.14.0, 当前版本: {sys.version}")
+    """检查 Python 版本是否 >= 3.12.0"""
+    if sys.version_info < (3, 12):
+        print(f"错误: 需要 Python >= 3.12.0, 当前版本: {sys.version}")
         sys.exit(1)
 
 check_python_version()

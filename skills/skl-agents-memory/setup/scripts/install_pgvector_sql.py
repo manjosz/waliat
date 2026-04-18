@@ -4,7 +4,7 @@ pgvector SQL-only 版本自动安装脚本
 
 CBS-Memory v3.0+ 标准环境
 
-Python 版本要求: >= 3.14.0
+Python 版本要求: >= 3.12.0
 
 使用方式:
     方式1: 自动检测 PostgreSQL 目录

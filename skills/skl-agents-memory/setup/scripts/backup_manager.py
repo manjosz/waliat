@@ -14,7 +14,7 @@ backup_manager.py - 企业级备份管理器
     - 恢复功能
     - 定时调度任务
 
-Python 版本要求: >= 3.14.0
+Python 版本要求: >= 3.12.0
 """
 
 import sys

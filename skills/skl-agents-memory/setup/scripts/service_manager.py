@@ -9,7 +9,7 @@ CBS-Memory v3.0+ 标准环境
 - 默认: C:\wali-lns-install\postgresql 或最大剩余空间盘符下的 \wali-lns-install\postgresql
 - 支持用户自定义目录
 
-Python 版本要求: >= 3.14.0
+Python 版本要求: >= 3.12.0
 """
 
 import os

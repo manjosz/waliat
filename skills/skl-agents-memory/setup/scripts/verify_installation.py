@@ -7,14 +7,14 @@ CBS-Memory v3.0+ 标准环境验证
     python scripts/verify_installation.py
 
 检查项:
-    1. Python 版本 (>= 3.14.0)
+    1. Python 版本 (>= 3.12.0)
     2. PostgreSQL 服务状态
     3. 数据库连接
     4. pgvector 扩展
     5. 表结构
     6. Python 依赖
 
-Python 版本要求: >= 3.14.0
+Python 版本要求: >= 3.12.0
 """
 
 from __future__ import annotations
@@ -27,16 +27,16 @@ from pathlib import Path
 
 
 def check_python_version() -> bool:
-    """检查 Python 版本是否 >= 3.14.0"""
+    """检查 Python 版本是否 >= 3.12.0"""
     print("\n" + "=" * 60)
     print("🔍 检查 Python 版本")
     print("=" * 60)
 
-    if sys.version_info >= (3, 14):
-        print(f"  ✅ Python {sys.version.split()[0]} (>= 3.14.0)")
+    if sys.version_info >= (3, 12):
+        print(f"  ✅ Python {sys.version.split()[0]} (>= 3.12.0)")
         return True
     else:
-        print(f"  ❌ Python {sys.version.split()[0]} (需要 >= 3.14.0)")
+        print(f"  ❌ Python {sys.version.split()[0]} (需要 >= 3.12.0)")
         return False
 
 

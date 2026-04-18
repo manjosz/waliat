@@ -157,7 +157,7 @@ metadata:
 - 示例： `[CMakeLists.txt:L18-L31](../../CMakeLists.txt)`
 
 ## 运行环境要求（标准）
-- Python 版本：>= 3.14
+- Python 版本：>= 3.12
 - 依赖：标准库（os, sys, json, pathlib, argparse, datetime, re, shutil）
 
 ## 工具

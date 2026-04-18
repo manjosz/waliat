@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: WHEN 需要创建、审计、优化或升级 Skills THEN 使用本 Skill 确保符合 CBS-Agent-Skill.md 标准和强制目录结构，且必须调用 skl-大模型输出质量审计器 进行质量检查
+description: WHEN 需要创建、审计、优化或升级 Skills THEN 使用本 Skill 确保符合 CBS-Agent-Skill.md 标准和强制目录结构，且必须调用 llm-output-quality-auditor 进行质量检查
 license: Apache-2.0
 compatibility: LNS v3.0+
 metadata:
@@ -16,8 +16,8 @@ metadata:
 为 Skills 提供全生命周期管理，包括创建、审计、优化和升级，确保 100% 符合 CBS-Agent-Skill.md 标准。
 
 **质量审计触发时机**：
-1. **输出前检查**: 生成内容/产物前，**强制迭代**调用 `skl-大模型输出质量审计器` 检查，确保完全符合规范后才输出
-2. **评审时审计**: 审计/评审现有内容时，调用 `skl-大模型输出质量审计器` 进行检查评分
+1. **输出前检查**: 生成内容/产物前，**强制迭代**调用 `llm-output-quality-auditor` 检查，确保完全符合规范后才输出
+2. **评审时审计**: 审计/评审现有内容时，调用 `llm-output-quality-auditor` 进行检查评分
 
 ## Capabilities
 
@@ -33,8 +33,8 @@ metadata:
 
 ### 触发时机
 
-1. **输出前检查**: 生成内容/产物前，**强制迭代**调用 `skl-大模型输出质量审计器` 检查，确保完全符合规范后才输出
-2. **评审时审计**: 评审现有内容时，调用 `skl-大模型输出质量审计器` 进行检查评分
+1. **输出前检查**: 生成内容/产物前，**强制迭代**调用 `llm-output-quality-auditor` 检查，确保完全符合规范后才输出
+2. **评审时审计**: 评审现有内容时，调用 `llm-output-quality-auditor` 进行检查评分
 
 ### 审计内容
 
@@ -54,7 +54,7 @@ metadata:
 python scripts/create_skill.py --name my-skill --description "WHEN ... THEN ..."
 ```
 
-> **强制**: 创建前，调用 `skl-大模型输出质量审计器` 检查新建的 SKILL.md
+> **强制**: 创建前，调用 `llm-output-quality-auditor` 检查新建的 SKILL.md
 
 ### 2. 审计现有 Skill
 
@@ -67,7 +67,7 @@ python scripts/audit_engine.py --target ../skl-agents-memory
 # 得分 < 85: 失败
 ```
 
-> **强制**: 评审时，调用 `skl-大模型输出质量审计器` 检查审计报告
+> **强制**: 评审时，调用 `llm-output-quality-auditor` 检查审计报告
 
 ### 3. 修复 Skill 问题
 
@@ -79,7 +79,7 @@ python scripts/fix_skill.py --target ../skl-agents-memory
 python scripts/fix_skill.py --target ../skl-agents-memory --dry-run
 ```
 
-> **强制**: 评审时，调用 `skl-大模型输出质量审计器` 检查修复后的文件
+> **强制**: 评审时，调用 `llm-output-quality-auditor` 检查修复后的文件
 
 ### 4. 升级 Skill
 
@@ -88,7 +88,7 @@ python scripts/fix_skill.py --target ../skl-agents-memory --dry-run
 python scripts/upgrade_skill.py --target ../skl-agents-memory
 ```
 
-> **强制**: 评审时，调用 `skl-大模型输出质量审计器` 检查升级后的文件
+> **强制**: 评审时，调用 `llm-output-quality-auditor` 检查升级后的文件
 
 ### 5. 批量审计
 
@@ -97,20 +97,21 @@ python scripts/upgrade_skill.py --target ../skl-agents-memory
 python scripts/batch_auditor.py --target ../../skills/
 ```
 
-> **强制**: 评审时，调用 `skl-大模型输出质量审计器` 检查审计汇总报告
+> **强制**: 评审时，调用 `llm-output-quality-auditor` 检查审计汇总报告
 
 ## Constraints
 
-1. **SSOT**: [skl-大模型输出质量审计器](../../.trae/skills/skl-大模型输出质量审计器/SKILL.md) 是质量审计的唯一真理源。
+1. **SSOT**: [skill-protocol.md](references/skill-protocol.md) 是技能规范的唯一真理源，[llm-output-quality-auditor](../llm-output-quality-auditor/SKILL.md) 是质量审计的唯一真理源。
 2. **强制结构**: 所有 Skill 必须包含 `scripts/`、`references/`、`assets/` 目录。
-3. **仅 Python**: 所有脚本必须是 Python 3.14+。
+3. **仅 Python**: 所有脚本必须是 Python 3.12+。
 4. **无例外**: 不能省略任何强制目录或文件。
-5. **强制质量审计**: 所有操作必须调用 `skl-大模型输出质量审计器`，评分 ≥ 85 才算完成。
+5. **强制质量审计**: 所有操作必须调用 `llm-output-quality-auditor`，评分 ≥ 85 才算完成。
 
 ## Resources
 
 - **脚本**: [scripts/README.md](scripts/README.md)
-- **质量审计**: [skl-大模型输出质量审计器](../../.trae/skills/skl-大模型输出质量审计器/SKILL.md)
+- **技能规范**: [skill-protocol.md](references/skill-protocol.md)
+- **质量审计**: [llm-output-quality-auditor](../llm-output-quality-auditor/SKILL.md)
 
 ## Verification
 

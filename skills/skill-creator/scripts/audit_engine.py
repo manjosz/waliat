@@ -153,6 +153,9 @@ class SkillAuditor:
         else:
             self._pass("使用相对路径引用")
 
+        # 7. Check for content that should be in references directory
+        self._check_references_content(content, skill_md_path)
+
     def _check_subdirectories(self):
         """检查子目录内容"""
         # Check scripts/
@@ -218,6 +221,75 @@ class SkillAuditor:
 
     def _has_chinese(self, text):
         return bool(re.search(r'[\u4e00-\u9fff]', text))
+
+    def _check_references_content(self, content, skill_md_path):
+        """检查SKILL.md中是否包含应该放在references目录的内容"""
+        # 检测可能需要迁移到references的内容类型
+        # 1. 详细的评估标准
+        eval_pattern = r'^###.*评估标准.*$(.*?)(?=^###|^##|\Z)'
+        # 2. 详细的审计逻辑
+        audit_logic_pattern = r'^##\s+Audit Logic.*$(.*?)(?=^##|\Z)'
+        # 3. 详细的报告模板
+        template_pattern = r'^###.*审计报告模板.*$(.*?)(?=^##|\Z)'
+        # 4. 过长的步骤详解
+        steps_pattern = r'^##\s+Step-by-Step Instructions.*$(.*?)(?=^##|\Z)'
+
+        references_content = []
+        content_to_remove = []
+        
+        # 检查评估标准
+        eval_match = re.search(eval_pattern, content, re.MULTILINE | re.DOTALL)
+        if eval_match:
+            references_content.append(('评估标准', eval_match.group(0)))
+            content_to_remove.append(eval_match.group(0))
+        
+        # 检查审计逻辑
+        audit_logic_match = re.search(audit_logic_pattern, content, re.MULTILINE | re.DOTALL)
+        if audit_logic_match:
+            references_content.append(('审计逻辑', audit_logic_match.group(0)))
+            content_to_remove.append(audit_logic_match.group(0))
+        
+        # 检查报告模板
+        template_match = re.search(template_pattern, content, re.MULTILINE | re.DOTALL)
+        if template_match:
+            references_content.append(('审计报告模板', template_match.group(0)))
+            content_to_remove.append(template_match.group(0))
+        
+        # 检查过长的步骤详解
+        steps_match = re.search(steps_pattern, content, re.MULTILINE | re.DOTALL)
+        if steps_match:
+            steps_content = steps_match.group(1)
+            if len(steps_content) > 1000:  # 如果步骤详解超过1000字符
+                references_content.append(('详细步骤', steps_match.group(0)))
+                content_to_remove.append(steps_match.group(0))
+        
+        if references_content:
+            # 创建references目录
+            refs_dir = self.skill_path / "references"
+            refs_dir.mkdir(exist_ok=True)
+            
+            # 创建audit-standards.md文件
+            audit_standards_path = refs_dir / "audit-standards.md"
+            
+            # 写入references内容
+            with open(audit_standards_path, 'w', encoding='utf-8') as f:
+                f.write("# 详细审计标准\n\n")
+                for title, ref_content in references_content:
+                    f.write(f"## {title}\n\n{ref_content}\n\n")
+            
+            # 更新SKILL.md内容
+            updated_content = content
+            for content_block in content_to_remove:
+                updated_content = updated_content.replace(content_block, "详细的审计标准和评估方法请参考 [references/audit-standards.md](references/audit-standards.md)")
+            
+            # 写回SKILL.md
+            with open(skill_md_path, 'w', encoding='utf-8') as f:
+                f.write(updated_content)
+            
+            self._fail("SKILL.md 包含应放在 references 目录的详细内容，已自动迁移", 20)
+            self.audit_results['fixes_applied'].append("将详细内容迁移到 references/audit-standards.md")
+        else:
+            self._pass("SKILL.md 内容组织合理，无需要迁移到 references 的内容")
 
 
 def main():

@@ -50,8 +50,24 @@ LNS 是一套专为 **LLM 与人类工程师** 高效协作而设计的 **工程
 
 1. **机制与策略分离**：策略定义"做什么"，机制定义"怎么做"
 2. **中文优先**：降低母语者认知成本
-3. **单一真理**：严禁重复定义，必须引用
+3. **单一真理（SSOT）**：严禁重复定义，必须引用
 4. **LNS 至上**：所有操作严格遵守 LNS 标准
+
+### 4.3 单一真理源层级
+
+当文档描述冲突时，按以下层级仲裁：
+
+| 层级 | 文档 | 适用范围 |
+|:---:|:---|:---|
+| **L1 宪法** | README.md | 高层概念、理念、原则、项目定位 |
+| **L2 标准** | STANDARDS.md | 执行细节、技术规范、编码标准 |
+| **L3 规范** | rules/baselines/*.md | CBS 评分标准、约束细则 |
+
+**仲裁规则**：
+- 高层概念以 README.md 为准
+- 执行细节以 STANDARDS.md 为准
+- CBS 评分以 rules/baselines/*.md 为准
+- 低层级文档可补充细节，不得与高层级冲突
 
 ---
 
@@ -61,31 +77,66 @@ LNS 是一套专为 **LLM 与人类工程师** 高效协作而设计的 **工程
 
 **范围**：wali-lns 项目、基于 LNS 的新项目、人机协作软件项目
 
-**不适用**：纯传统开发、一次性脚本、个人实验项目
-
 ---
 
-## 6. 相关文档
+## 5. 快速开始
 
-- [STANDARDS.md](./STANDARDS.md) - 项目标准规范
-- [CBS-Agent.md](./rules/baselines/大模型规范/CBS-Agent.md) - Agent 定义规范
-- [CBS-Agent-Skill.md](./rules/baselines/大模型规范/CBS-Agent-Skill.md) - Skill 定义规范
-- [CBS-Agent-Memory.md](./rules/baselines/大模型规范/CBS-Agent-Memory.md) - 记忆系统规范
+### 5.1 新项目应用 LNS
 
----
+1. **复制项目模板**
+   ```bash
+   git clone https://github.com/your-org/lns-project-template.git your-project
+   ```
 
-## 7. 版本历史
+2. **安装依赖**
+   ```bash
+   cd your-project
+   pip install -r requirements.txt
+   ```
 
-| 版本 | 日期 | 变更 |
-|------|------|------|
-| 3.0 | 2026-02-12 | 重构文档边界，专注概念，细节迁移至 STANDARDS.md |
-| 2.0 | 2026-02-09 | 确立 LNS 体系总纲 |
+3. **初始化项目**
+   ```bash
+   python scripts/init_project.py --name "你的项目名"
+   ```
 
----
+4. **验证合规**
+   ```bash
+   ruff check .
+   python scripts/lint_check.py
+   ```
 
-## 8. 如何参与
+### 5.2 现有项目接入
+
+1. **评估现状**
+   ```bash
+   python scripts/audit_project.py
+   ```
+
+2. **制定计划**
+   - 根据审计报告识别违规项
+   - 优先处理高优先级问题
+
+3. **分批迁移**
+   - 每批迁移后运行合规检查
+   - 记录无法立即修复的项
+
+4. **持续合规**
+   - 配置 pre-commit hook
+   - 集成 CI 检查
+
+### 5.3 日常开发流程
+
+| 阶段 | 动作 | 检查点 |
+|:---|:---|:---|
+| **编码前** | 查看 CBS 规范 | 确保符合评分标准 |
+| **编码中** | 使用中文注释 | 遵循中文优先原则 |
+| **提交前** | 运行 ruff check | 格式和语法检查 |
+| **合并前** | CI 检查通过 | 完整合规验证 |
+
+## 6. 如何参与
 
 1. 理解本文档理念
 2. 阅读相关规范文档
 3. 实践应用 LNS 体系
 4. 通过 Issue/PR 反馈改进
+5. 必须阅读[STANDARDS.md](./STANDARDS.md) - 项目标准规范

@@ -4,8 +4,8 @@
 
 | 规范 | 说明 |
 |:---|:---|
-| [CBS-Agent.md](../../../rules/baselines/大模型规范/CBS-Agent.md) | Agent 定义规范 (SSOT) |
-| [CBS-Agent-Skill.md](../../../rules/baselines/大模型规范/CBS-Agent-Skill.md) | Skill 构建规范 |
+| [agent-definition.md](./agent-definition.md) | Agent 定义规范 (SSOT) |
+| [CBS-Glossary.md](../../../rules/baselines/大模型规范/CBS-Glossary.md) | 术语定义 |
 | [STANDARDS.md](../../../STANDARDS.md) | 项目标准规范 |
 
 ## 关键约束
