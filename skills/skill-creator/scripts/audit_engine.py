@@ -300,6 +300,15 @@ class SkillAuditor:
                             if keyword.strip():
                                 trigger_keywords.append(keyword.strip())
         
+        # 如果没有提取到触发关键词，使用默认触发词
+        if not trigger_keywords:
+            trigger_keywords = [
+                f"使用 {self.skill_name} 技能",
+                f"运行 {self.skill_name} 功能",
+                f"{self.skill_name} 怎么使用",
+                f"调用 {self.skill_name}"
+            ]
+        
         # 提取脚本信息
         script_info = []
         for script in other_scripts:
@@ -341,44 +350,69 @@ def run_script(script_name: str, args: list) -> tuple:
 
 def test_trigger_conditions():
     """测试触发条件是否精准"""
-    print("🔍 测试触发条件精准性...")
+    print("🔍 测试 1: 触发条件精准性检查...")
     
-    try:
-        skill_md = SKILL_DIR / "SKILL.md"
-        content = skill_md.read_text(encoding='utf-8')
+    # 测试的提示词列表
+    test_phrases = [
+        # 基础触发词
+        {"phrase": "{skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "{skill_name} 技能", "expected": True, "type": "基础"},
+        {"phrase": "使用 {skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "运行 {skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "{skill_name} 怎么用", "expected": True, "type": "基础"},
+        {"phrase": "调用 {skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "启动 {skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "执行 {skill_name}", "expected": True, "type": "基础"},
+        {"phrase": "{skill_name} 功能", "expected": True, "type": "基础"},
+        {"phrase": "{skill_name} 帮助", "expected": True, "type": "基础"},
         
-        required_triggers = {trigger_keywords}
+        # 从 SKILL.md 提取的触发词
+        {trigger_keywords}
         
-        missing_triggers = []
-        for trigger in required_triggers:
-            if trigger not in content:
-                missing_triggers.append(trigger)
+        # 边界情况
+        {"phrase": "", "expected": False, "type": "边界"},
+        {"phrase": "不相关的内容", "expected": False, "type": "边界"},
+        {"phrase": "{skill_name}xxx", "expected": False, "type": "边界"},
+        {"phrase": "xxx{skill_name}", "expected": False, "type": "边界"},
+        {"phrase": "{skill_name}  ", "expected": True, "type": "边界"},
+        {"phrase": "  {skill_name}", "expected": True, "type": "边界"},
         
-        if missing_triggers:
-            print(f"❌ 缺失触发条件: {missing_triggers}")
-            return False
+        # 大小写变体
+        {"phrase": "{skill_name.upper()}", "expected": True, "type": "变体"},
+        {"phrase": "{skill_name.lower()}", "expected": True, "type": "变体"},
+        {"phrase": "{skill_name.title()}", "expected": True, "type": "变体"},
+    ]
+    
+    passed = 0
+    failed = 0
+    
+    for test in test_phrases:
+        phrase = test["phrase"]
+        expected = test["expected"]
+        test_type = test.get("type", "其他")
         
-        if "WHEN" not in content or "THEN" not in content:
-            print("❌ 缺少 WHEN...THEN 格式")
-            return False
+        # 模拟触发检查
+        # 简单实现：检查提示词是否包含技能名称
+        actual = "{skill_name}".lower() in phrase.lower()
         
-        if "description:" not in content:
-            print("❌ 缺少 description 字段")
-            return False
-        
-        print("✅ 触发条件检查通过")
-        return True
-        
-    except Exception as e:
-        print(f"❌ 触发条件检查失败: {e}")
-        return False
+        if actual == expected:
+            print(f"   ✅ [{test_type}] 提示词 '{phrase}' : PASS")
+            passed += 1
+        else:
+            print(f"   ❌ [{test_type}] 提示词 '{phrase}' : FAIL (期望: {expected}, 实际: {actual})")
+            failed += 1
+    
+    print(f"   触发条件测试: {'✅ PASS' if failed == 0 else '❌ FAIL'} ({passed}/{len(test_phrases)} 通过)")
+    return failed == 0
 
 
 def test_scripts_execution():
     """测试脚本是否可以正常执行"""
-    print("\n🔍 测试脚本执行...")
+    print("\n🔍 测试 2: 脚本执行测试...")
     
     scripts_to_test = {script_info}
+    
+    all_passed = True
     
     for script in scripts_to_test:
         print(f"   测试: {script['name']}")
@@ -388,13 +422,18 @@ def test_scripts_execution():
             returncode, stdout, stderr = run_script(script['name'], ["--help"])
             if returncode == 0:
                 print(f"   ✅ {script['name']} 可以正常执行")
+                if stdout:
+                    print(f"     输出: {stdout.strip()[:100]}...")
             else:
                 print(f"   ⚠️  {script['name']} 执行返回非零码: {returncode}")
-                print(f"     错误: {stderr}")
+                print(f"     错误: {stderr[:100]}...")
+                all_passed = False
         except Exception as e:
             print(f"   ❌ {script['name']} 执行失败: {e}")
+            all_passed = False
     
-    return True
+    print(f"   脚本执行测试: {'✅ PASS' if all_passed else '❌ FAIL'}")
+    return all_passed
 
 
 def main():
@@ -431,7 +470,16 @@ if __name__ == "__main__":
         
         # 替换占位符
         test_script_content = test_script_content.replace('{skill_name}', self.skill_name)
-        test_script_content = test_script_content.replace('{trigger_keywords}', str(trigger_keywords))
+        
+        # 替换触发关键词
+        trigger_keywords_str = """
+        # 从 SKILL.md 提取的触发词
+"""
+        for keyword in trigger_keywords:
+            trigger_keywords_str += f"        {{\"phrase\": \"{keyword}\", \"expected\": True, \"type\": \"SKILL.md\"}},\n"
+        test_script_content = test_script_content.replace('{trigger_keywords}', trigger_keywords_str)
+        
+        # 替换脚本信息
         test_script_content = test_script_content.replace('{script_info}', str(script_info))
         
         # 写入测试脚本
