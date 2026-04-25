@@ -6,7 +6,7 @@
 ## 脚本列表
 
 ### 1. create_skill.py - Skill 生成器
-**用途**: 创建符合 CBS-Agent-Skill 规范的新 Skill
+**用途**: 创建符合 skill-protocol.md 规范的新 Skill
 
 **功能**:
 - 强制创建标准文件夹结构 (scripts/, references/, assets/data/, assets/examples/)
@@ -83,7 +83,7 @@ python fix_skill.py --target ../skills --batch
 ---
 
 ### 4. upgrade_skill.py - Skill 升级器
-**用途**: 将现有 Skill 升级到最新 CBS-Agent-Skill 规范
+**用途**: 将现有 Skill 升级到最新 skill-protocol.md 规范
 
 **功能**:
 - 更新目录结构到 v2.0.0 标准
@@ -134,7 +134,7 @@ python batch_auditor.py --target ../skills
 
 ## 强制规范
 
-根据 CBS-Agent-Skill 规范，所有 Skill **必须**包含以下文件夹和文件：
+根据 skill-protocol.md 规范，所有 Skill **必须**包含以下文件夹和文件：
 
 ### 强制文件夹
 - `scripts/` - 脚本目录

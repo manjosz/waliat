@@ -2,7 +2,7 @@
 """
 SKILL Generator - LNS Skill 生成器
 强制创建标准文件夹结构和辅助文件
-遵循 CBS-Agent-Skill.md 规范
+遵循 skill-protocol.md 规范
 """
 
 import os
@@ -11,7 +11,7 @@ import shutil
 from pathlib import Path
 from datetime import datetime
 
-# SSOT: This template is derived from CBS-Agent-Skill.md
+# SSOT: This template is derived from skill-protocol.md
 SKILL_TEMPLATE = """---
 name: {skill_name}
 description: WHEN <Scenario> THEN <Action>. (e.g. WHEN 需要审计代码 THEN 运行 audit.py)

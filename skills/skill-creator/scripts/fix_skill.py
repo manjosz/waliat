@@ -2,7 +2,7 @@
 """
 Skill Fixer - LNS Skill 修复器
 自动修复缺失的强制文件夹和辅助文件
-遵循 CBS-Agent-Skill.md 规范
+遵循 skill-protocol.md 规范
 """
 
 import os

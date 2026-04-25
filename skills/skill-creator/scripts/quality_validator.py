@@ -72,13 +72,13 @@ def validate_content_guidance_quality(skill_path: str) -> list[str]:
     
     else:
         issues.append("❌ SKILL.md missing")
-    
-    # [Check] Core Capabilities Section
-    if '核心能力' in content and ('引导大模型' in content or '高质量内容' in content):
+
+    # [Check] Core Capabilities Section - only check if content was loaded
+    if skill_md_path.exists() and '核心能力' in content and ('引导大模型' in content or '高质量内容' in content):
         print("✅ Core Capabilities section includes guidance description")
-    else:
+    elif skill_md_path.exists():
         issues.append("⚠️  Core Capabilities section missing guidance description")
-        
+
     return issues
 
 def main():

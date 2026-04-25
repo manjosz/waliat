@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 SKILL 审计引擎 v3.0
-用于自动化审计 SKILL 文件，确保其符合 CBS-Agent-Skill.md 标准
+用于自动化审计 SKILL 文件，确保其符合 skill-protocol.md 标准
 """
 
 import os
@@ -9,6 +9,7 @@ import re
 import yaml
 import sys
 import shutil
+import subprocess
 from pathlib import Path
 from datetime import datetime
 
@@ -24,7 +25,9 @@ class SkillAuditor:
             "passed_checks": [],
             "failed_checks": [],
             "warnings": [],
-            "fixes_applied": []
+            "fixes_applied": [],
+            "tests_passed": [],
+            "tests_failed": []
         }
 
     def audit_skill(self):
@@ -42,13 +45,16 @@ class SkillAuditor:
         # 3. 检查子目录合规性
         self._check_subdirectories()
         
-        # 4. 生成审计报告
+        # 4. 执行全量测试
+        self.run_full_test()
+        
+        # 5. 生成审计报告
         self._generate_audit_report()
         
         return self.audit_results
 
     def _check_directory_structure(self):
-        """检查目录结构是否符合 CBS-Agent-Skill.md 标准"""
+        """检查目录结构是否符合 skill-protocol.md 标准"""
         allowed_dirs = {'scripts', 'references', 'assets'}
         
         # 检查根目录文件
@@ -66,10 +72,10 @@ class SkillAuditor:
             if d in allowed_dirs:
                 self._pass(f"标准目录存在: {d}")
             else:
-                self._warn(f"非标准目录 '{d}'，建议使用 scripts/, references/, assets/")
+                self._fail(f"非标准目录 '{d}'，必须使用 scripts/, references/, assets/", 15)
 
     def _check_skill_md(self):
-        """检查SKILL.md文件内容是否符合 CBS-Agent-Skill.md 标准"""
+        """检查SKILL.md文件内容是否符合 skill-protocol.md 标准"""
         skill_md_path = self.skill_path / "SKILL.md"
         if not skill_md_path.exists():
             return
@@ -116,7 +122,7 @@ class SkillAuditor:
         else:
             self._fail("缺少 H1 标题", 10)
 
-        # 3. Required Sections Check (CBS-Agent-Skill.md standard)
+        # 3. Required Sections Check (skill-protocol.md standard)
         required_sections = {
             'Overview': r'^##\s+Overview',
             'Capabilities|Workflow|Index|Topics': r'^##\s+(Capabilities|Workflow|Index|Topics)',
@@ -165,13 +171,13 @@ class SkillAuditor:
             if py_files:
                 self._pass(f"scripts/ 包含 {len(py_files)} 个 Python 脚本")
             else:
-                self._warn("scripts/ 目录为空，建议添加脚本或 README.md")
+                self._fail("scripts/ 目录为空且无 Python 脚本", 10)
             
             readme = scripts_dir / "README.md"
             if readme.exists():
                 self._pass("scripts/README.md 存在")
             else:
-                self._warn("scripts/ 缺少 README.md")
+                self._fail("scripts/ 缺少 README.md", 10)
 
         # Check references/
         refs_dir = self.skill_path / "references"
@@ -179,11 +185,69 @@ class SkillAuditor:
             md_files = list(refs_dir.glob("*.md"))
             if md_files:
                 self._pass(f"references/ 包含 {len(md_files)} 个文档")
+            readme = refs_dir / "README.md"
+            if readme.exists():
+                self._pass("references/README.md 存在")
+            else:
+                self._fail("references/ 缺少 README.md", 10)
 
         # Check assets/
         assets_dir = self.skill_path / "assets"
         if assets_dir.exists():
             self._pass("assets/ 目录存在")
+            
+            # Check assets/README.md
+            assets_readme = assets_dir / "README.md"
+            if assets_readme.exists():
+                self._pass("assets/README.md 存在")
+            else:
+                self._fail("assets/ 缺少 README.md", 10)
+            
+            # Check assets subdirectories README.md
+            assets_subdirs = ['templates', 'examples', 'data']
+            for subdir in assets_subdirs:
+                subdir_path = assets_dir / subdir
+                if subdir_path.exists():
+                    subdir_readme = subdir_path / "README.md"
+                    if subdir_readme.exists():
+                        self._pass(f"assets/{subdir}/README.md 存在")
+                    else:
+                        self._fail(f"assets/{subdir}/ 缺少 README.md", 10)
+
+    def run_full_test(self):
+        """执行全量测试，验证所有测试脚本是否可执行"""
+        scripts_dir = self.skill_path / "scripts"
+        if not scripts_dir.exists():
+            return
+        
+        test_scripts = list(scripts_dir.glob("test_*.py"))
+        if not test_scripts:
+            # 检查是否有其他脚本
+            other_scripts = list(scripts_dir.glob("*.py"))
+            if other_scripts:
+                self._warn("未找到测试脚本，建议添加 test_*.py 测试脚本")
+            return
+        
+        print("\n🔍 执行全量测试...")
+        
+        for test_script in test_scripts:
+            print(f"   运行测试: {test_script.name}")
+            cmd = [sys.executable, str(test_script)]
+            result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+            
+            if result.returncode == 0:
+                print(f"   ✅ {test_script.name} 测试通过")
+                self.audit_results['tests_passed'].append(test_script.name)
+            else:
+                print(f"   ❌ {test_script.name} 测试失败")
+                print(f"     错误: {result.stderr}")
+                self._fail(f"测试脚本 {test_script.name} 执行失败", 10)
+                self.audit_results['tests_failed'].append(test_script.name)
+        
+        if self.audit_results['tests_failed']:
+            self._fail(f"测试失败: {len(self.audit_results['tests_failed'])} 个测试脚本执行失败", 20)
+        elif self.audit_results['tests_passed']:
+            self._pass(f"全量测试通过: {len(self.audit_results['tests_passed'])} 个测试脚本执行成功")
 
     def _generate_audit_report(self):
         """生成审计报告"""
@@ -205,6 +269,18 @@ class SkillAuditor:
             f.write("\n## ⚠️ 警告\n\n")
             for item in self.audit_results['warnings']:
                 f.write(f"- {item}\n")
+            
+            # 添加测试结果
+            if self.audit_results['tests_passed'] or self.audit_results['tests_failed']:
+                f.write("\n## 🧪 测试结果\n\n")
+                if self.audit_results['tests_passed']:
+                    f.write("### ✅ 通过的测试\n")
+                    for test in self.audit_results['tests_passed']:
+                        f.write(f"- {test}\n")
+                if self.audit_results['tests_failed']:
+                    f.write("\n### ❌ 失败的测试\n")
+                    for test in self.audit_results['tests_failed']:
+                        f.write(f"- {test}\n")
         
         print(f"\n📊 审计报告已保存: {report_path}")
         print(f"最终得分: {self.audit_results['score']}/100")
