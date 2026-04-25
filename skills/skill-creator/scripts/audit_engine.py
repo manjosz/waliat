@@ -232,10 +232,22 @@ class SkillAuditor:
         
         print("\n🔍 执行全量测试...")
         
+        # 记录测试详细过程
+        self.audit_results['test_details'] = []
+        
         for test_script in test_scripts:
             print(f"   运行测试: {test_script.name}")
             cmd = [sys.executable, str(test_script)]
             result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+            
+            # 记录测试详细信息
+            test_detail = {
+                'script': test_script.name,
+                'stdout': result.stdout,
+                'stderr': result.stderr,
+                'returncode': result.returncode
+            }
+            self.audit_results['test_details'].append(test_detail)
             
             if result.returncode == 0:
                 print(f"   ✅ {test_script.name} 测试通过")
@@ -532,6 +544,17 @@ if __name__ == "__main__":
                     f.write("\n### ❌ 失败的测试\n")
                     for test in self.audit_results['tests_failed']:
                         f.write(f"- {test}\n")
+                
+                # 添加测试详细过程
+                if 'test_details' in self.audit_results and self.audit_results['test_details']:
+                    f.write("\n### 📋 测试详细过程\n")
+                    for detail in self.audit_results['test_details']:
+                        f.write(f"\n#### {detail['script']}\n")
+                        f.write(f"**返回码**: {detail['returncode']}\n")
+                        if detail['stdout']:
+                            f.write("**输出**:\n```\n{}\n```\n".format(detail['stdout']))
+                        if detail['stderr']:
+                            f.write("**错误**:\n```\n{}\n```\n".format(detail['stderr']))
             
             # 添加改进建议
             if improvement_suggestions:
