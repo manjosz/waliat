@@ -48,9 +48,9 @@ def hello():
 | 规范 | 路径 |
 |:---|:---|
 | LNS 体系总纲 | [README.md](./README.md) |
-| Agent 规范 | [rules/baselines/大模型规范/CBS-Agent.md](./rules/baselines/大模型规范/CBS-Agent.md) |
-| Skill 规范 | [rules/baselines/大模型规范/CBS-Agent-Skill.md](./rules/baselines/大模型规范/CBS-Agent-Skill.md) |
-| Memory 规范 | [rules/baselines/大模型规范/CBS-Agent-Memory.md](./rules/baselines/大模型规范/CBS-Agent-Memory.md) |
+| Agent 规范 | [specs/大模型规范/CBS-Agent.md](./specs/大模型规范/CBS-Agent.md) |
+| Skill 规范 | [specs/大模型规范/CBS-Agent-Skill.md](./specs/大模型规范/CBS-Agent-Skill.md) |
+| Memory 规范 | [specs/大模型规范/CBS-Agent-Memory.md](./specs/大模型规范/CBS-Agent-Memory.md) |
 
 ---
 
@@ -418,9 +418,9 @@ def hello():
 | 规范 | 路径 |
 |:---|:---|
 | LNS 体系总纲 | [README.md](./README.md) |
-| Agent 规范 | [rules/baselines/大模型规范/CBS-Agent.md](./rules/baselines/大模型规范/CBS-Agent.md) |
-| Skill 规范 | [rules/baselines/大模型规范/CBS-Agent-Skill.md](./rules/baselines/大模型规范/CBS-Agent-Skill.md) |
-| Memory 规范 | [rules/baselines/大模型规范/CBS-Agent-Memory.md](./rules/baselines/大模型规范/CBS-Agent-Memory.md) |
+| Agent 规范 | [specs/大模型规范/CBS-Agent.md](./specs/大模型规范/CBS-Agent.md) |
+| Skill 规范 | [specs/大模型规范/CBS-Agent-Skill.md](./specs/大模型规范/CBS-Agent-Skill.md) |
+| Memory 规范 | [specs/大模型规范/CBS-Agent-Memory.md](./specs/大模型规范/CBS-Agent-Memory.md) |
 
 ---
 

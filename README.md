@@ -61,12 +61,12 @@ LNS 是一套专为 **LLM 与人类工程师** 高效协作而设计的 **工程
 |:---:|:---|:---|
 | **L1 宪法** | README.md | 高层概念、理念、原则、项目定位 |
 | **L2 标准** | STANDARDS.md | 执行细节、技术规范、编码标准 |
-| **L3 规范** | rules/baselines/*.md | CBS 评分标准、约束细则 |
+| **L3 规范** | specs/*.md | CBS 评分标准、约束细则 |
 
 **仲裁规则**：
 - 高层概念以 README.md 为准
 - 执行细节以 STANDARDS.md 为准
-- CBS 评分以 rules/baselines/*.md 为准
+- CBS 评分以 specs/*.md 为准
 - 低层级文档可补充细节，不得与高层级冲突
 
 ---

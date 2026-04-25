@@ -74,7 +74,7 @@ def main():
         Targeted scan of the product directory.
     """
     root_dir = Path(__file__).resolve().parent.parent.parent.parent
-    product_dir = root_dir / "rules" / "baselines" / "软件工程" / "产品"
+    product_dir = root_dir / "specs" / "软件工程" / "产品"
     
     print(f"Scanning SSRD documents in: {product_dir}")
     

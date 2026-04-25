@@ -20,18 +20,18 @@
 3.  **执行**: 使用 `automation/` 下的脚本或 Prompts 进行自动化检查。
 
 ## 5. 使用相关示例
--   **Standard**: 阅读 `baselines/软件工程/语言/CBS-TypeScript前端规范.md` 了解代码风格。
+-   **Standard**: 阅读 `../specs/软件工程/语言/CBS-TypeScript前端规范.md` 了解代码风格。
 -   **Automation**: 运行 `automation/linters/check_python_style.py` 自动检查代码。
--   **Agent**: "You must strictly follow the rules defined in `rules/baselines/软件工程/产品/CBS-SSRD.md`."
+-   **Agent**: "You must strictly follow the rules defined in `specs/软件工程/产品/CBS-SSRD.md`."
 
 ## 6. 标准与约束 (Standards & Constraints)
 
 ### 6.1 核心原则 (Core Principles)
-1.  **SSOT (Single Source of Truth)**: `rules/baselines/` 下的文档是唯一真理来源。任何口头约定或散落在代码中的规则均为无效。
-2.  **Code is Law**: 尽可能将规则转化为自动化验证脚本 (`rules/automation/`)。
+1.  **SSOT (Single Source of Truth)**: `../specs/` 下的文档是唯一真理来源。任何口头约定或散落在代码中的规则均为无效。
+2.  **Code is Law**: 尽可能将规则转化为自动化验证脚本 (`automation/`)。
 
 ### 6.2 目录分类体系
--   `baselines/`: **立法层**。LNS 核心基准标准 (Core Baseline Standards)，供 LLM 读取与人类查阅。
+-   参考 `../specs/`: **立法层**。LNS 核心基准标准 (Core Baseline Standards)，供 LLM 读取与人类查阅。
 -   `automation/`: **执法层**。机器执行的 Validators 和 Prompts。
 
 ### 6.3 司法与行政分离原则 (Separation of Judicial and Administrative)
