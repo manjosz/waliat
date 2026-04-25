@@ -1,10 +1,10 @@
 ---
 name: skill-creator
-description: WHEN 需要创建、审计、优化或升级 Skills THEN 使用本 Skill 确保符合 CBS-Agent-Skill.md 标准和强制目录结构，且必须调用 llm-output-quality-auditor 进行质量检查
+description: WHEN 需要创建、审计、优化或升级 Skills THEN 使用此 skill
 license: Apache-2.0
 compatibility: LNS v3.0+
 metadata:
-  version: 3.1.0
+  version: 3.4.0
   author: LNS Architect
   type: infrastructure
 ---
@@ -101,11 +101,28 @@ python scripts/batch_auditor.py --target ../../skills/
 
 ## Constraints
 
-1. **SSOT**: [skill-protocol.md](references/skill-protocol.md) 是技能规范的唯一真理源，[llm-output-quality-auditor](../llm-output-quality-auditor/SKILL.md) 是质量审计的唯一真理源。
-2. **强制结构**: 所有 Skill 必须包含 `scripts/`、`references/`、`assets/` 目录。
-3. **仅 Python**: 所有脚本必须是 Python 3.12+。
-4. **无例外**: 不能省略任何强制目录或文件。
-5. **强制质量审计**: 所有操作必须调用 `llm-output-quality-auditor`，评分 ≥ 85 才算完成。
+1. **第一性原理**: 所有标准规范和约束必须先有**文字描述**，才能有对应的**可执行脚本**。不得将标准规范和约束写入可执行脚本而缺失文字版的标准规范和约束。标准规范和约束文档是本，脚本实现是末。
+2. **SSOT**: [skill-protocol.md](references/skill-protocol.md) 是技能规范的唯一真理源，[llm-output-quality-auditor](../llm-output-quality-auditor/SKILL.md) 是质量审计的唯一真理源。
+3. **强制结构**: 所有 Skill 必须包含以下标准目录结构：
+   - `scripts/` - Python 可执行脚本目录
+   - `references/` - 参考资料和详细规范目录
+   - `assets/` - 静态资源目录
+   - `assets/data/` - 数据和配置文件目录
+   - `assets/examples/` - 示例和模板目录
+4. **强制 README**: 每个标准目录必须包含 README.md 文件，说明目录用途
+5. **仅 Python**: 所有脚本必须是 Python 3.12+
+6. **无例外**: 不能省略任何强制目录或文件
+7. **强制质量审计**: 所有操作必须调用 `llm-output-quality-auditor`，评分 ≥ 85 才算完成
+8. **百分百阅读**: 在生成、审计、优化、升级其他 Skill 时，必须仔细阅读其**所有内容**，不得有跳过，必须保证百分百阅读其内容
+9. **内容分区存放**: 必须检查目标 Skill 的内容是否按照标准规范存放：
+   - **SKILL.md**: 核心技能定义、约束条件、工作流程概述、关键资源引用
+   - **references/**: 详细技术文档、模板说明、配置文件说明、脚本使用说明、扩展定制方法
+   - **scripts/**: Python 可执行脚本、自动化工具
+   - **assets/**: 静态资源、模板文件、示例数据
+10. **内容迁移检查**: 如果发现以下内容出现在错误位置，应迁移到正确目录：
+    - SKILL.md 中的详细技术内容 → 迁移到 references/
+    - references/ 中的可执行代码 → 迁移到 scripts/
+    - scripts/ 中的文档内容 → 迁移到 references/ 或 SKILL.md
 
 ## Resources
 
