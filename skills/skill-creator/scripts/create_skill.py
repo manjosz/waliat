@@ -8,6 +8,8 @@ SKILL Generator - LNS Skill 生成器
 import os
 import argparse
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from datetime import datetime
 
@@ -166,6 +168,26 @@ def create_skill(skill_name, target_dir, title=None):
         print(f"  3. 在 references/ 中添加相关规范文档")
         print(f"  4. 在 assets/examples/ 中添加使用示例")
         print(f"\n⚠️  注意: 所有文件夹和 README 为强制创建，即使不使用也不可删除！")
+        
+        # 4. 执行测试（如果存在测试脚本）
+        print("\n🧪 执行测试...")
+        test_scripts = list(base_path.glob("scripts/test_*.py"))
+        if test_scripts:
+            print(f"  发现 {len(test_scripts)} 个测试脚本:")
+            for test_script in test_scripts:
+                print(f"    - {test_script.name}")
+                
+                # 执行测试脚本
+                cmd = [sys.executable, str(test_script)]
+                result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+                
+                if result.returncode == 0:
+                    print(f"    ✅ {test_script.name} 测试通过")
+                else:
+                    print(f"    ❌ {test_script.name} 测试失败")
+                    print(f"      错误: {result.stderr}")
+        else:
+            print("  未找到测试脚本，建议添加 test_*.py 测试脚本")
         
         return True
         

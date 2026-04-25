@@ -7,6 +7,8 @@ Skill Fixer - LNS Skill 修复器
 
 import os
 import argparse
+import subprocess
+import sys
 from pathlib import Path
 from datetime import datetime
 
@@ -160,6 +162,27 @@ def fix_skill(skill_path, dry_run=False):
                 print(f"  - README: {len(missing_readmes)} 个")
         else:
             print(f"\n✅ Skill '{skill_name}' 结构完整，无需修复！")
+    
+    # 3. 执行测试（如果存在测试脚本）
+    if not dry_run:
+        print("\n🧪 执行测试...")
+        test_scripts = list(skill_path.glob("scripts/test_*.py"))
+        if test_scripts:
+            print(f"  发现 {len(test_scripts)} 个测试脚本:")
+            for test_script in test_scripts:
+                print(f"    - {test_script.name}")
+                
+                # 执行测试脚本
+                cmd = [sys.executable, str(test_script)]
+                result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+                
+                if result.returncode == 0:
+                    print(f"    ✅ {test_script.name} 测试通过")
+                else:
+                    print(f"    ❌ {test_script.name} 测试失败")
+                    print(f"      错误: {result.stderr}")
+        else:
+            print("  未找到测试脚本，建议添加 test_*.py 测试脚本")
     
     return True
 
