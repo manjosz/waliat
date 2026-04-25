@@ -251,12 +251,69 @@ class SkillAuditor:
 
     def _generate_audit_report(self):
         """生成审计报告"""
+        # 删除旧的审计报告，只保留最新的
+        if self.reports_dir.exists():
+            for old_report in self.reports_dir.glob("audit_report_*.md"):
+                old_report.unlink()
+        
         report_path = self.reports_dir / f"audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        
+        # 生成改进建议
+        improvement_suggestions = []
+        
+        # 基于失败项生成改进建议
+        for failed_item in self.audit_results['failed_checks']:
+            if "缺少 SKILL.md 文件" in failed_item:
+                improvement_suggestions.append("创建 SKILL.md 文件，包含必要的 YAML Front Matter 和标准章节")
+            elif "Front Matter: name 必须是 kebab-case 英文" in failed_item:
+                improvement_suggestions.append("修改 Front Matter 中的 name 字段，使用 kebab-case 格式的英文名称")
+            elif "Front Matter: description 必须使用 'WHEN...THEN' 格式" in failed_item:
+                improvement_suggestions.append("修改 Front Matter 中的 description 字段，使用 'WHEN 场景 THEN 动作' 格式")
+            elif "Front Matter: description 必须使用中文" in failed_item:
+                improvement_suggestions.append("在 Front Matter 的 description 中添加中文描述")
+            elif "H1 标题" in failed_item:
+                improvement_suggestions.append("添加中文 H1 标题，例如 '# 技能名称'")
+            elif "缺少标准章节" in failed_item:
+                improvement_suggestions.append("添加缺失的标准章节：Overview、Capabilities/Workflow/Index/Topics、Constraints、Resources、Verification")
+            elif "Overview 内容必须使用中文" in failed_item:
+                improvement_suggestions.append("在 Overview 章节中添加中文描述")
+            elif "scripts/ 缺少 README.md" in failed_item:
+                improvement_suggestions.append("在 scripts/ 目录中创建 README.md 文件，说明脚本用途")
+            elif "references/ 缺少 README.md" in failed_item:
+                improvement_suggestions.append("在 references/ 目录中创建 README.md 文件，说明参考文档")
+            elif "assets/ 缺少 README.md" in failed_item:
+                improvement_suggestions.append("在 assets/ 目录中创建 README.md 文件，说明资源文件")
+            elif "assets/" in failed_item and "缺少 README.md" in failed_item:
+                improvement_suggestions.append(f"在 {failed_item.split(' ')[0]} 目录中创建 README.md 文件")
+            elif "测试脚本" in failed_item:
+                improvement_suggestions.append("确保测试脚本能够正常执行，修复脚本中的错误")
+            else:
+                improvement_suggestions.append(f"修复：{failed_item}")
+        
+        # 基于警告生成改进建议
+        for warning in self.audit_results['warnings']:
+            if "发现绝对路径引用" in warning:
+                improvement_suggestions.append("将绝对路径引用改为相对路径")
+            elif "未找到测试脚本" in warning:
+                improvement_suggestions.append("添加 test_*.py 测试脚本，覆盖所有功能点")
+            else:
+                improvement_suggestions.append(f"注意：{warning}")
         
         with open(report_path, 'w', encoding='utf-8') as f:
             f.write(f"# SKILL 审计报告: {self.skill_name}\n\n")
             f.write(f"**审计时间**: {self.audit_results['audit_date']}\n")
             f.write(f"**总分**: {self.audit_results['score']}/100\n\n")
+            
+            # 添加评分等级
+            if self.audit_results['score'] >= 90:
+                f.write("**评分等级**: 🎉 优秀\n")
+            elif self.audit_results['score'] >= 80:
+                f.write("**评分等级**: ✅ 良好\n")
+            elif self.audit_results['score'] >= 70:
+                f.write("**评分等级**: ⚠️ 一般\n")
+            else:
+                f.write("**评分等级**: ❌ 需改进\n")
+            f.write("\n")
             
             f.write("## ✅ 通过项\n\n")
             for item in self.audit_results['passed_checks']:
@@ -281,6 +338,15 @@ class SkillAuditor:
                     f.write("\n### ❌ 失败的测试\n")
                     for test in self.audit_results['tests_failed']:
                         f.write(f"- {test}\n")
+            
+            # 添加改进建议
+            if improvement_suggestions:
+                f.write("\n## 📝 改进建议\n\n")
+                for i, suggestion in enumerate(improvement_suggestions, 1):
+                    f.write(f"{i}. {suggestion}\n")
+            else:
+                f.write("\n## 📝 改进建议\n\n")
+                f.write("- 暂无改进建议，技能已符合所有标准\n")
         
         print(f"\n📊 审计报告已保存: {report_path}")
         print(f"最终得分: {self.audit_results['score']}/100")
