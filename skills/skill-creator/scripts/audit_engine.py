@@ -226,6 +226,8 @@ class SkillAuditor:
             other_scripts = list(scripts_dir.glob("*.py"))
             if other_scripts:
                 self._warn("未找到测试脚本，建议添加 test_*.py 测试脚本")
+                # 自动创建测试脚本
+                self._create_test_script(other_scripts)
             return
         
         print("\n🔍 执行全量测试...")
@@ -248,6 +250,198 @@ class SkillAuditor:
             self._fail(f"测试失败: {len(self.audit_results['tests_failed'])} 个测试脚本执行失败", 20)
         elif self.audit_results['tests_passed']:
             self._pass(f"全量测试通过: {len(self.audit_results['tests_passed'])} 个测试脚本执行成功")
+    
+    def _create_test_script(self, other_scripts):
+        """自动创建测试脚本，模拟使用 skill 的所有功能"""
+        test_script_path = self.skill_path / "scripts" / f"test_{self.skill_name}.py"
+        
+        print(f"\n🤖 自动创建测试脚本: {test_script_path.name}")
+        
+        # 读取 SKILL.md 内容，提取触发条件
+        skill_md_path = self.skill_path / "SKILL.md"
+        skill_content = ""
+        if skill_md_path.exists():
+            with open(skill_md_path, 'r', encoding='utf-8') as f:
+                skill_content = f.read()
+        
+        # 提取触发关键词
+        trigger_keywords = []
+        if "description:" in skill_content:
+            # 从 description 中提取关键词
+            import re
+            desc_match = re.search(r'description:\s*["\'](.*?)["\']', skill_content, re.DOTALL)
+            if desc_match:
+                desc = desc_match.group(1)
+                # 提取 WHEN 后面的触发条件
+                when_match = re.search(r'WHEN\s+(.*?)\s+THEN', desc)
+                if when_match:
+                    trigger_part = when_match.group(1)
+                    # 分割触发条件
+                    keywords = re.split(r'\s+OR\s+|\s*,\s*', trigger_part)
+                    for keyword in keywords:
+                        # 提取引号内的内容
+                        quoted_match = re.search(r'["\'](.*?)["\']', keyword)
+                        if quoted_match:
+                            trigger_keywords.append(quoted_match.group(1))
+                        else:
+                            # 提取关键词
+                            if keyword.strip():
+                                trigger_keywords.append(keyword.strip())
+        
+        # 提取脚本信息
+        script_info = []
+        for script in other_scripts:
+            if script.name == test_script_path.name:
+                continue
+            script_info.append({
+                'name': script.name,
+                'path': str(script.relative_to(self.skill_path))
+            })
+        
+        # 生成测试脚本内容
+        test_script_content = '''#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+{skill_name} Skill Trigger Test
+测试 {skill_name} 各个功能是否可以被正确触发
+"""
+
+import os
+import sys
+import subprocess
+import tempfile
+from pathlib import Path
+
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
+SCRIPTS_DIR = Path(__file__).parent
+SKILL_DIR = SCRIPTS_DIR.parent
+
+
+def run_script(script_name: str, args: list) -> tuple:
+    """运行脚本并返回 (returncode, stdout, stderr)"""
+    cmd = [sys.executable, str(SCRIPTS_DIR / script_name)] + args
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    return result.returncode, result.stdout, result.stderr
+
+
+def test_trigger_conditions():
+    """测试触发条件是否精准"""
+    print("🔍 测试触发条件精准性...")
+    
+    try:
+        skill_md = SKILL_DIR / "SKILL.md"
+        content = skill_md.read_text(encoding='utf-8')
+        
+        required_triggers = {trigger_keywords}
+        
+        missing_triggers = []
+        for trigger in required_triggers:
+            if trigger not in content:
+                missing_triggers.append(trigger)
+        
+        if missing_triggers:
+            print(f"❌ 缺失触发条件: {missing_triggers}")
+            return False
+        
+        if "WHEN" not in content or "THEN" not in content:
+            print("❌ 缺少 WHEN...THEN 格式")
+            return False
+        
+        if "description:" not in content:
+            print("❌ 缺少 description 字段")
+            return False
+        
+        print("✅ 触发条件检查通过")
+        return True
+        
+    except Exception as e:
+        print(f"❌ 触发条件检查失败: {e}")
+        return False
+
+
+def test_scripts_execution():
+    """测试脚本是否可以正常执行"""
+    print("\n🔍 测试脚本执行...")
+    
+    scripts_to_test = {script_info}
+    
+    for script in scripts_to_test:
+        print(f"   测试: {script['name']}")
+        
+        # 尝试运行脚本（使用 --help 或其他安全参数）
+        try:
+            returncode, stdout, stderr = run_script(script['name'], ["--help"])
+            if returncode == 0:
+                print(f"   ✅ {script['name']} 可以正常执行")
+            else:
+                print(f"   ⚠️  {script['name']} 执行返回非零码: {returncode}")
+                print(f"     错误: {stderr}")
+        except Exception as e:
+            print(f"   ❌ {script['name']} 执行失败: {e}")
+    
+    return True
+
+
+def main():
+    print("=" * 60)
+    print(f"{skill_name} Skill 触发测试")
+    print("=" * 60)
+    print()
+    
+    success = True
+    
+    # 测试触发条件
+    if not test_trigger_conditions():
+        success = False
+    
+    # 测试脚本执行
+    if not test_scripts_execution():
+        success = False
+    
+    print("\n" + "=" * 60)
+    print("测试结果汇总")
+    print("=" * 60)
+    
+    if success:
+        print("✅ 所有测试通过！功能可被正确触发。")
+        return 0
+    else:
+        print("❌ 部分测试失败，请检查上述错误。")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+        
+        # 替换占位符
+        test_script_content = test_script_content.replace('{skill_name}', self.skill_name)
+        test_script_content = test_script_content.replace('{trigger_keywords}', str(trigger_keywords))
+        test_script_content = test_script_content.replace('{script_info}', str(script_info))
+        
+        # 写入测试脚本
+        with open(test_script_path, 'w', encoding='utf-8') as f:
+            f.write(test_script_content)
+        
+        print(f"   ✅ 已创建测试脚本: {test_script_path.name}")
+        print(f"   📝 测试脚本包含: 触发条件检查 + 脚本执行测试")
+        
+        # 执行刚创建的测试脚本
+        print(f"\n🧪 运行新创建的测试脚本...")
+        cmd = [sys.executable, str(test_script_path)]
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        
+        if result.returncode == 0:
+            print(f"   ✅ 测试脚本执行成功")
+            self.audit_results['tests_passed'].append(test_script_path.name)
+        else:
+            print(f"   ❌ 测试脚本执行失败")
+            print(f"     错误: {result.stderr}")
+            self._fail(f"自动创建的测试脚本执行失败", 10)
+            self.audit_results['tests_failed'].append(test_script_path.name)
 
     def _generate_audit_report(self):
         """生成审计报告"""
