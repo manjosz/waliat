@@ -1,6 +1,6 @@
 ---
 name: agent-creator
-description: WHEN 创建、审计、修复 Agent THEN 按 CBS-Agent 规范执行，强制使用 skl-agents-memory 管理记忆，且必须调用 skl-大模型输出质量审计器 进行质量检查
+description: WHEN 创建、审计、修复 Agent THEN 按 CBS-Agent 规范执行，强制使用 `.walilns/skills/memory-management` SKILL 管理记忆体，这是个硬性条件，且必须调用 skl-大模型输出质量审计器 进行质量检查
 disabled: false
 ---
 
@@ -8,7 +8,7 @@ disabled: false
 
 ## Overview
 
-管理 Agent 全生命周期，确保符合 CBS-Agent 规范，强制使用 `skl-agents-memory` 管理记忆。
+管理 Agent 全生命周期，确保符合 CBS-Agent 规范，**强制**使用 `.walilns/skills/memory-management` SKILL 管理记忆体。
 
 **质量审计触发时机**：
 1. **输出前检查**: 生成内容/产物前，**强制迭代**调用 `skl-大模型输出质量审计器` 检查，确保完全符合规范后才输出
@@ -75,11 +75,13 @@ python scripts/fix_agent.py --target ../agents/my-agent
 
 ## Constraints
 
-1. **强制记忆管理**: 必须使用 `skl-agents-memory` Skill 管理记忆，禁止本地文件存储
-2. **Thin Agent**: Agent 目录严禁包含代码和数据文件
-3. **禁止目录**: Agent 目录禁止包含 `scripts/`、`data/`、`memory/` 目录
-4. **可选目录**: 仅创建 `prompts/`、`tests/`、`assets/`、`references/`、`.meta/`
-5. **强制质量审计**: 所有操作必须调用 `skl-大模型输出质量审计器`，评分 ≥ 85 才算完成
+1. **强制记忆管理**: 必须使用 `.walilns/skills/memory-management` SKILL 管理记忆体，这是创建、升级、审计 Agent 的硬性条件，禁止使用其他方式存储和管理记忆
+2. **记忆一级目录**: `memory/` 是 Agent 的一级标准目录结构之一，必须在创建 Agent 时一并创建，由 `.walilns/skills/memory-management` SKILL 负责维护
+3. **Thin Agent**: Agent 目录严禁包含代码和数据文件
+4. **禁止目录**: Agent 目录禁止包含 `scripts/`、`data/` 目录（memory/ 除外）
+5. **可选目录**: 仅创建 `prompts/`、`tests/`、`assets/`、`references/`、`.meta/`
+6. **强制质量审计**: 所有操作必须调用 `skl-大模型输出质量审计器`，评分 ≥ 85 才算完成
+7. **审计报告单一性**: 创建审计报告时，必须先删除已存在的旧审计报告文档，只保留最新的审计文档，避免目录被污染
 
 ## Resources
 

@@ -61,6 +61,7 @@ assets
 ```text
 agents/{agent-identifier}/
 ├── {agent-identifier}.md   # [必须] 核心定义文件 (Markdown)
+├── memory/                 # [必须] 记忆体存储 - 由 skl-agents-memory Skill 维护
 ├── prompts/                # [可选] 拆分的复杂 Prompt 片段 (e.g. system_prompt.md, few_shot.md)
 ├── tests/                  # [可选] 针对 Prompt 的测试用例 (JSON/YAML)
 ├── assets/                 # [可选] 静态资源 (图片、架构图等)
@@ -74,6 +75,7 @@ agents/{agent-identifier}/
 | 目录 | 用途 | 允许内容 | 禁止内容 |
 |------|------|----------|----------|
 | **{agent-identifier}.md** | Agent 定义入口 | 元数据、角色定义、工作流、配置 | 可执行代码、数据文件 |
+| **memory/** | [必须] 记忆体存储 | 由 skl-agents-memory Skill 维护的三层记忆架构 | 手动编辑、直接存储 |
 | **prompts/** | Prompt 片段 | Markdown 格式的 Prompt 片段 | 可执行代码、数据文件 |
 | **tests/** | 测试用例 | JSON/YAML 格式的测试用例 | 可执行代码 |
 | **assets/** | 静态资源 | 图片、架构图、文档 | 可执行代码、敏感数据 |
@@ -86,7 +88,6 @@ scripts
 data
 src
 bin
-memory
 <!-- @END_CONFIG -->
 
 **⚠️ 强制性要求：Agent 目录中禁止包含任何脚本**
@@ -130,12 +131,13 @@ memory
 **⚠️ 强制性要求：Agent 禁止自行管理数据**
 
 **必须**：
-- ✅ 使用 `skl-agents-memory` Skill 管理持久化数据
+- ✅ 使用 `.walilns/skills/memory-management` Skill 管理持久化数据
 - ✅ 通过 MemoryManager API 访问数据
+- ✅ 通过 `memory/` 目录访问记忆体数据
 
-**禁止**: `data/` 目录、JSON/YAML 数据文件、本地文件存储
+**禁止**: `data/` 目录、JSON/YAML 数据文件、本地文件存储、手动编辑 memory/ 目录
 
-> **详细规范**: 存储后端配置、数据库 Schema 等详见 [skl-agents-memory](../../../skills/skl-agents-memory/SKILL.md)
+> **详细规范**: 存储后端配置、数据库 Schema 等详见 [.walilns/skills/memory-management](../../memory-management/SKILL.md)
 
 > **反模式**: 详见 4.2.2 禁止列表
 
@@ -196,15 +198,15 @@ memory
   - `{{env_var_1}}`: {{env_desc_1}}
 
 ## Skills (核心能力)
-- [skl-agents-memory](../../skills/skl-agents-memory/SKILL.md): 记忆管理 - 所有 Agent 必须使用此 Skill 管理记忆
+- [.walilns/skills/memory-management](../../memory-management/SKILL.md): 记忆管理 - 所有 Agent 必须使用此 Skill 管理记忆体
 - {{skill_name}}: {{skill_description}}
 
 ## Lifecycle & State (生命周期与状态)
 - **Initialization**: 
-  - `on_init`: 必须调用 `skl-agents-memory` 读取长期记忆，并加载配置 {{config_file}}。
+  - `on_init`: 必须调用 `.walilns/skills/memory-management` 读取长期记忆，并加载配置 {{config_file}}。
 - **State Management**: 
   - Strategy: {{state_strategy}} (e.g., Stateless, Memory Skill)
-  - Persistence: 通过 `skl-agents-memory` 管理
+  - Persistence: 通过 `.walilns/skills/memory-management` 管理
 - **Resources**: 
   - Max Context Token: {{max_tokens}} (默认: 4000)
   - Timeout: {{timeout_ms}} ms (默认: 30000)
@@ -222,11 +224,11 @@ memory
 
 **A. Lifecycle Hooks (生命周期)**
 - **Initialization**: 必须定义 `on_init` 行为。
-    - **Memory Injection**: 必须在此阶段调用记忆 Skill (`skl-agents-memory`) 读取历史上下文。
+    - **Memory Injection**: 必须在此阶段调用记忆 Skill (`.walilns/skills/memory-management`) 读取历史上下文。
 - **State Persistence**: 必须在 `on_destroy` 阶段将关键决策写入记忆存储。
 
 **B. State & Events (状态与事件)**
-- **Stateful**: 若 Agent 需要记忆多轮对话状态，必须使用 `skl-agents-memory` Skill。
+- **Stateful**: 若 Agent 需要记忆多轮对话状态，必须使用 `.walilns/skills/memory-management` Skill。
 - **Event Subscription**: 必须声明订阅的系统事件 (e.g., `git.commit`, `pipeline.fail`)
 
 **C. Error Handling (错误处理)**
