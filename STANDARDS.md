@@ -1,19 +1,17 @@
-***
-
+---
 name: lns-project-standards
 description: LNS (LLM-Native Standards) 体系的项目级通用工程标准规范，定义编码、命名、文件格式等
 license: Apache-2.0
 compatibility: LNS v3.0+
 status: Active
 effective_date: 2026-02-12
-
-***
+---
 
 # LNS 项目标准规范 (LNS Project Standards)
 
 **适用范围**: LNS 体系所有项目
 
-***
+---
 
 ## 目录
 
@@ -27,7 +25,7 @@ effective_date: 2026-02-12
 8. [版本与变更管理](#8-版本与变更管理)
 9. [实施指南](#9-实施指南)
 
-***
+---
 
 ## 1. 核心原则
 

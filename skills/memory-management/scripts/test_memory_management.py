@@ -25,7 +25,7 @@ class TestResult:
         self.error = None
 
     def __str__(self):
-        status = "✅ PASS" if self.passed else f"❌ FAIL: {self.error}"
+        status = "[OK] PASS" if self.passed else f"[FAIL] FAIL: {self.error}"
         return f"{self.name}: {status}"
 
 
@@ -152,8 +152,13 @@ def test_validate_memory():
             }
         }
 
+        # 创建完整的三层目录结构
+        for layer in ["long-term", "context", "short-term"]:
+            layer_dir = temp_path / "memory" / layer
+            layer_dir.mkdir(parents=True, exist_ok=True)
+            (layer_dir / "README.md").write_text(f"# {layer} memory", encoding='utf-8')
+
         memory_file = temp_path / "memory" / "long-term" / "persistent.json"
-        memory_file.parent.mkdir(parents=True, exist_ok=True)
         memory_file.write_text(json.dumps(valid_memory, ensure_ascii=False, indent=2), encoding='utf-8')
 
         returncode, stdout, stderr = run_script(
@@ -288,11 +293,11 @@ def main():
 
     if passed == total:
         print()
-        print("✅ 所有测试通过！memory-management 功能可被正确触发。")
+        print("[OK] 所有测试通过！memory-management 功能可被正确触发。")
         return 0
     else:
         print()
-        print("❌ 部分测试失败，请检查上述错误。")
+        print("[FAIL] 部分测试失败，请检查上述错误。")
         return 1
 
 
