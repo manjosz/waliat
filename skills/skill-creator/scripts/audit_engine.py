@@ -146,6 +146,51 @@ class SkillAuditor:
             else:
                 self._fail("Overview 内容必须使用中文描述功能", 10)
 
+        # 4.5 Constraints Content Quality Check (边界约束完整性检查)
+        constraints_match = re.search(r'^##\s+Constraints\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if constraints_match:
+            constraints_content = constraints_match.group(1).strip()
+            if constraints_content:
+                # 检查约束内容是否包含明确的边界定义
+                if len(constraints_content) >= 20:
+                    # 检查是否包含关键字：必须、禁止、约束、限制、不得、应该等
+                    constraint_keywords = ['必须', '禁止', '约束', '限制', '不得', '应该', '允许', '不允许', '只能', '不能']
+                    has_keywords = any(keyword in constraints_content for keyword in constraint_keywords)
+                    if has_keywords:
+                        self._pass("Constraints 包含明确的边界约束定义")
+                    else:
+                        self._warn("Constraints 内容应包含明确的约束关键词（必须、禁止、限制等）")
+                else:
+                    self._warn("Constraints 内容过于简短，建议添加更详细的边界约束说明")
+            else:
+                self._fail("Constraints 章节为空，必须包含边界约束定义", 15)
+
+        # 4.6 Resources Content Check
+        resources_match = re.search(r'^##\s+Resources\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if resources_match:
+            resources_content = resources_match.group(1).strip()
+            if resources_content:
+                # 检查是否包含目录引用
+                if 'scripts/' in resources_content or 'references/' in resources_content or 'assets/' in resources_content:
+                    self._pass("Resources 包含关键目录引用")
+                else:
+                    self._warn("Resources 应包含 scripts/、references/ 或 assets/ 目录的引用")
+            else:
+                self._warn("Resources 章节为空，建议添加关键资源引用")
+
+        # 4.7 Verification Content Check
+        verification_match = re.search(r'^##\s+Verification\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if verification_match:
+            verification_content = verification_match.group(1).strip()
+            if verification_content:
+                # 检查是否包含验证标准
+                if '通过' in verification_content or '成功' in verification_content or '测试' in verification_content or '验证' in verification_content:
+                    self._pass("Verification 包含验证标准说明")
+                else:
+                    self._warn("Verification 应包含明确的验证标准（如：测试通过、执行成功等）")
+            else:
+                self._warn("Verification 章节为空，建议添加验证标准")
+
         # 5. Forbidden Sections Check
         forbidden_sections = ['Motivation', 'Purpose', 'Goal', 'Background', '动机', '目的', '背景', '概览']
         for section in forbidden_sections:
