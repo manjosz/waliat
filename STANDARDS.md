@@ -5,53 +5,7 @@ description: LNS (LLM-Native Standards) 体系的项目级通用工程标准规�
 license: Apache-2.0
 compatibility: LNS v3.0+
 status: Active
-effective\_date: 2026-02-12
-
-***
-
-## 概述
-
-本文档是 LNS 体系的项目级通用工程标准规范，定义编码、命名、文件格式等技术标准，适用于 LNS 体系所有项目。
-
-## 背景
-
-随着 LNS 体系项目数量增长，需要统一的技术标准来保证项目间协作效率和代码一致性。原分散在多个文档中的规范需要整合为一份可执行的 Standards 文档。
-
-## 解决的问题
-
-| 问题      | 解决方案               |
-| :------ | :----------------- |
-| 编码风格不统一 | 强制 PEP 8 + ruff 检查 |
-| 目录边界模糊  | 合并版目录边界表           |
-| 规范查找困难  | 单一文档集中管理           |
-| 违规处理无据  | 明确的违规清单和处理流程       |
-
-## 使用指南
-
-1. **阅读顺序**：建议先读 README.md 理解理念，再读本文档执行细节
-2. **实施检查**：使用 `scripts/lint_check.py` 进行合规检查
-3. **违规处理**：遵循 6.x 违规处理流程
-4. **例外申请**：特殊场景按 6.5 例外机制申请
-
-## 示例
-
-```python
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-def hello():
-    """打招呼函数"""
-    print("你好，LNS！")
-```
-
-## 参考
-
-| 规范        | 路径                                                                   |
-| :-------- | :------------------------------------------------------------------- |
-| LNS 体系总纲  | [README.md](./README.md)                                             |
-| Agent 规范  | [specs/大模型规范/CBS-Agent.md](./specs/大模型规范/CBS-Agent.md)               |
-| Skill 规范  | [specs/大模型规范/CBS-Agent-Skill.md](./specs/大模型规范/CBS-Agent-Skill.md)   |
-| Memory 规范 | [specs/大模型规范/CBS-Agent-Memory.md](./specs/大模型规范/CBS-Agent-Memory.md) |
+effective_date: 2026-02-12
 
 ***
 
