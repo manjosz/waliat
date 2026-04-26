@@ -633,7 +633,11 @@ if __name__ == "__main__":
         """检查SKILL.md中是否包含应该放在references目录的内容"""
         # 需要迁移到references的内容类型及对应的文件名
         # 原则：SKILL.md 应保持简洁，详细的操作指南、最佳实践、示例等应放在 references 中
-        # 注意：标准章节（Constraints、Resources、Verification）不应被迁移，应保留简洁摘要
+        # 注意：标准章节（Overview、Capabilities、Constraints、Resources、Verification）不应被迁移
+        # 这些标准章节是SKILL.md的核心组成部分，应保留在SKILL.md中
+        
+        # 标准章节列表 - 这些章节不应被迁移
+        standard_sections = ['Overview', 'Capabilities', 'Constraints', 'Resources', 'Verification']
         
         reference_patterns = [
             # 1. 详细步骤说明 (Step-by-Step Instructions)
@@ -667,13 +671,21 @@ if __name__ == "__main__":
             match = re.search(pattern, content, re.MULTILINE | re.DOTALL)
             if match:
                 match_content = match.group(0)
-                # 检查内容长度，超过500字符的详细内容应该迁移
-                if len(match_content) > 500:
-                    references_content.append((title, match_content, filename))
-                    content_to_remove.append(match_content)
-                    if filename not in files_to_create:
-                        files_to_create[filename] = []
-                    files_to_create[filename].append((title, match_content))
+                # 检查是否是标准章节（标准章节不应迁移）
+                is_standard_section = False
+                for section in standard_sections:
+                    if f'## {section}' in match_content:
+                        is_standard_section = True
+                        break
+                
+                if not is_standard_section:
+                    # 检查内容长度，超过500字符的详细内容应该迁移
+                    if len(match_content) > 500:
+                        references_content.append((title, match_content, filename))
+                        content_to_remove.append(match_content)
+                        if filename not in files_to_create:
+                            files_to_create[filename] = []
+                        files_to_create[filename].append((title, match_content))
         
         if references_content:
             # 创建references目录
@@ -684,6 +696,10 @@ if __name__ == "__main__":
             migrated_files = []
             for filename, items in files_to_create.items():
                 file_path = refs_dir / filename
+                # 如果文件已存在，跳过（不覆盖现有文件）
+                if file_path.exists():
+                    self.audit_results['notes'].append(f"文件 {filename} 已存在，跳过创建")
+                    continue
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(f"# {items[0][0]}\n\n")
                     for title, ref_content in items:
@@ -706,9 +722,10 @@ if __name__ == "__main__":
             with open(skill_md_path, 'w', encoding='utf-8') as f:
                 f.write(updated_content)
             
-            self._fail(f"SKILL.md 包含应放在 references 目录的详细内容（操作指南、最佳实践、示例等），已自动迁移到: {', '.join(migrated_files)}", 20)
-            for filename in migrated_files:
-                self.audit_results['fixes_applied'].append(f"迁移内容到 references/{filename}")
+            if migrated_files:
+                self._fail(f"SKILL.md 包含应放在 references 目录的详细内容（操作指南、最佳实践、示例等），已自动迁移到: {', '.join(migrated_files)}", 20)
+                for filename in migrated_files:
+                    self.audit_results['fixes_applied'].append(f"迁移内容到 references/{filename}")
         else:
             self._pass("SKILL.md 内容组织合理，无需要迁移到 references 的内容")
 
