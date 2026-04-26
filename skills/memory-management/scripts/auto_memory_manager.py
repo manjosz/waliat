@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """自动化记忆管理工具 - 自动清理、优化、备份和监控记忆系统"""
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-SKILL 审计引擎 v3.0
-用于自动化审计 SKILL 文件，确保其符合 skill-protocol.md 标准
+SKILL 审计引擎（组织增强版）
+用于自动化审计 SKILL 文件，确保其符合 specs.md 标准
+核心原则：SKILL.md = 行动指南，references/ = 知识金库，闭环验证强制 100 分
 """
 
 import os
@@ -10,12 +11,13 @@ import yaml
 import sys
 import shutil
 import subprocess
+import ast
 from pathlib import Path
 from datetime import datetime
 
 class SkillAuditor:
     def __init__(self, skill_path):
-        self.skill_path = Path(skill_path)
+        self.skill_path = Path(skill_path).resolve()
         self.skill_name = self.skill_path.name
         self.reports_dir = self.skill_path / "assets" / "data" / "audit_reports"
         self.audit_results = {
@@ -27,55 +29,333 @@ class SkillAuditor:
             "warnings": [],
             "fixes_applied": [],
             "tests_passed": [],
-            "tests_failed": []
+            "tests_failed": [],
+            "notes": []
+        }
+        
+        # 评分细则
+        self.score_items = {
+            "directory_structure": {"score": 15, "passed": False},
+            "file_placement": {"score": 10, "passed": False},
+            "frontmatter": {"score": 10, "passed": False},
+            "sections": {"score": 20, "passed": False},
+            "content_quality": {"score": 15, "passed": False},
+            "doc_integrity": {"score": 10, "passed": False},
+            "testing": {"score": 10, "passed": False},
+            "resources": {"score": 10, "passed": False}
         }
 
     def audit_skill(self):
-        """执行完整的SKILL审计"""
-        print(f"🔍 开始审计 SKILL: {self.skill_name}")
+        """执行完整的SKILL审计 - 基于组织协议"""
+        print(f"🔍 开始审计 SKILL: {self.skill_name} (协议版本: 组织增强版)")
         
         self.reports_dir.mkdir(parents=True, exist_ok=True)
 
-        # 1. 检查目录结构
+        # 1. 检查目录结构（强制必须目录）
         self._check_directory_structure()
         
-        # 2. 检查SKILL.md文件
-        self._check_skill_md()
+        # 2. 检查文件放置合规性（不同类型文件不能乱放）
+        self._check_file_placement()
         
-        # 3. 检查子目录合规性
-        self._check_subdirectories()
+        # 3. 检查SKILL.md文件
+        self._check_skill_md_v370()
         
-        # 4. 执行全量测试
+        # 4. 检查关键文档完整性（specs.md、specs-audit.md、specs-closure-checklist.md）
+        self._check_document_integrity()
+        
+        # 5. 检查脚本质量和依赖文档
+        self._check_script_quality_and_dependencies()
+        
+        # 6. 检查README和CHANGELOG内容
+        self._check_readme_changelog()
+        
+        # 7. 执行全量测试
         self.run_full_test()
         
-        # 5. 生成审计报告
+        # 8. 验证资源引用
+        self._check_resource_references()
+        
+        # 9. 计算最终得分
+        self._calculate_score()
+        
+        # 10. 生成审计报告
         self._generate_audit_report()
         
         return self.audit_results
 
     def _check_directory_structure(self):
-        """检查目录结构是否符合 skill-protocol.md 标准"""
-        allowed_dirs = {'scripts', 'references', 'assets'}
+        """检查目录结构是否符合组织协议标准（强制必须目录）"""
+        required_files = {'README.md', 'CHANGELOG.md', 'SKILL.md'}
+        required_dirs = {'scripts', 'references', 'tests', 'assets'}
+        required_subdirs = {
+            'assets/data',
+            'assets/data/audit_reports',
+            'assets/examples'
+        }
+        required_files_in_dirs = {
+            'references/specs.md',
+            'references/specs-audit.md',
+            'references/specs-closure-checklist.md',
+            'references/script-reference.md'
+        }
+        
+        all_passed = True
         
         # 检查根目录文件
         root_files = [f.name for f in self.skill_path.iterdir() if f.is_file()]
-        if 'SKILL.md' not in root_files:
-            self._fail("缺少 SKILL.md 文件", 20)
-        else:
-            self._pass("SKILL.md 文件存在")
+        for f in required_files:
+            if f in root_files:
+                self._pass(f"{f} 文件存在")
+            else:
+                self._fail(f"缺少必需文件 '{f}'", 5)
+                all_passed = False
         
-        # 检查子目录
+        # 检查必需目录
         subdirs = [d.name for d in self.skill_path.iterdir() if d.is_dir()]
+        for d in required_dirs:
+            if d in subdirs:
+                self._pass(f"必需目录存在: {d}/")
+            else:
+                self._fail(f"缺少必需目录 '{d}/'", 5)
+                all_passed = False
+        
+        # 检查必需子目录
+        for subdir_path in required_subdirs:
+            full_path = self.skill_path / subdir_path
+            if full_path.exists() and full_path.is_dir():
+                self._pass(f"必需子目录存在: {subdir_path}/")
+            else:
+                self._fail(f"缺少必需子目录 '{subdir_path}/'", 5)
+                all_passed = False
+        
+        # 检查必需目录内文件
+        for file_path in required_files_in_dirs:
+            full_path = self.skill_path / file_path
+            if full_path.exists() and full_path.is_file():
+                self._pass(f"必需文件存在: {file_path}")
+            else:
+                self._fail(f"缺少必需文件 '{file_path}'", 5)
+                all_passed = False
+        
+        # 检查 tests/ 目录是否至少有一个测试脚本
+        tests_dir = self.skill_path / "tests"
+        if tests_dir.exists():
+            test_files = list(tests_dir.glob("test_*.py"))
+            if test_files:
+                self._pass(f"tests/ 包含 {len(test_files)} 个测试脚本")
+            else:
+                self._fail("tests/ 目录为空，必须至少包含一个 test_*.py 测试脚本", 5)
+                all_passed = False
+        
+        # 检查是否有非标准目录
         for d in subdirs:
             if d.startswith('.'):
                 continue
-            if d in allowed_dirs:
-                self._pass(f"标准目录存在: {d}")
-            else:
-                self._fail(f"非标准目录 '{d}'，必须使用 scripts/, references/, assets/", 15)
+            if d not in required_dirs:
+                self._warn(f"发现非标准目录 '{d}'")
+        
+        self.score_items["directory_structure"]["passed"] = all_passed
 
-    def _check_skill_md(self):
-        """检查SKILL.md文件内容是否符合 skill-protocol.md 标准"""
+    def _check_file_placement(self):
+        """检查文件放置是否合规（不同类型文件不能乱放）"""
+        all_passed = True
+        
+        # 检查 references/ 目录是否有脚本文件
+        refs_dir = self.skill_path / "references"
+        if refs_dir.exists():
+            py_files = list(refs_dir.glob("*.py"))
+            if py_files:
+                self._fail(f"references/ 目录不应包含脚本文件，但发现: {[f.name for f in py_files]}", 5)
+                all_passed = False
+            else:
+                self._pass("✓ references/ 目录不含脚本文件")
+        
+        # 检查 scripts/ 目录是否有非脚本文档
+        scripts_dir = self.skill_path / "scripts"
+        if scripts_dir.exists():
+            md_files = list(scripts_dir.glob("*.md"))
+            if md_files:
+                self._fail(f"scripts/ 目录不应包含文档文件（.md），应移至 references/: {[f.name for f in md_files]}", 5)
+                all_passed = False
+            else:
+                self._pass("✓ scripts/ 目录仅包含脚本文件")
+        
+        # 检查 scripts/ 目录是否有测试脚本
+        if scripts_dir.exists():
+            test_files = list(scripts_dir.glob("test_*.py"))
+            if test_files:
+                self._fail(f"测试脚本不应放在 scripts/ 目录，应移至 tests/: {[f.name for f in test_files]}", 5)
+                all_passed = False
+        
+        # 检查 references/ 目录是否有二进制文件
+        if refs_dir.exists():
+            binary_extensions = ('.dll', '.so', '.dylib', '.exe', '.bin', '.zip', '.tar')
+            binary_files = []
+            for ext in binary_extensions:
+                binary_files.extend(list(refs_dir.glob(f"*{ext}")))
+            if binary_files:
+                self._fail(f"references/ 目录不应包含二进制文件: {[f.name for f in binary_files]}", 5)
+                all_passed = False
+            
+            # 检查 references/ 目录是否有示例文件（应放在 assets/examples/）
+            example_files = set()  # 使用集合避免重复
+            example_patterns = ['*example*.md', '*example*.yaml', '*example*.json']
+            for pattern in example_patterns:
+                example_files.update(refs_dir.glob(pattern))
+            # 排除 script-reference.md，这是合法的脚本参考文档
+            example_files = [f for f in example_files if f.name != 'script-reference.md']
+            if example_files:
+                self._fail(f"references/ 目录不应包含示例文件，应移至 assets/examples/: {[f.name for f in example_files]}", 5)
+                all_passed = False
+        
+        # 检查 assets/data/ 目录是否有媒体文件
+        data_dir = self.skill_path / "assets" / "data"
+        if data_dir.exists():
+            media_extensions = ('.mp4', '.mp3', '.avi', '.mov', '.png', '.jpg', '.jpeg', '.gif', '.svg')
+            media_files = []
+            for ext in media_extensions:
+                media_files.extend(list(data_dir.glob(f"**/*{ext}")))
+            if media_files:
+                self._fail(f"assets/data/ 目录不应包含媒体文件，应移至 assets/media/: {[f.name for f in media_files]}", 5)
+                all_passed = False
+        
+        # 检查 tests/ 目录是否有非测试脚本
+        tests_dir = self.skill_path / "tests"
+        if tests_dir.exists():
+            non_test_py = [f for f in tests_dir.glob("*.py") if not f.name.startswith("test_")]
+            if non_test_py:
+                self._warn(f"tests/ 目录建议只包含 test_*.py 文件，发现非测试脚本: {[f.name for f in non_test_py]}")
+        
+        self.score_items["file_placement"]["passed"] = all_passed
+
+    def _check_document_integrity(self):
+        """检查文档完整性和分类 - 确保必需文档存在并符合规范"""
+        all_passed = True
+        
+        refs_dir = self.skill_path / "references"
+        scripts_dir = self.skill_path / "scripts"
+        
+        # 检查必需文档是否存在
+        required_docs = [
+            ("references/specs.md", "标准规范文档"),
+            ("references/specs-audit.md", "审计报告规范"),
+            ("references/specs-closure-checklist.md", "闭环验证检查清单"),
+            ("references/script-reference.md", "脚本参考文档"),
+        ]
+        
+        optional_docs = [
+            ("references/specs-audit.md", "审计报告规范"),
+            ("references/specs-closure-checklist.md", "闭环验证清单"),
+        ]
+        
+        for doc_path, description in required_docs:
+            full_path = self.skill_path / doc_path
+            if full_path.exists():
+                self._pass(f"✓ {description} 存在: {doc_path}")
+            else:
+                self._fail(f"缺少必需文档 '{doc_path}'（{description}）", 5)
+                all_passed = False
+        
+        for doc_path, description in optional_docs:
+            full_path = self.skill_path / doc_path
+            if full_path.exists():
+                self._pass(f"✓ {description} 存在: {doc_path}")
+            else:
+                self._warn(f"建议创建 '{doc_path}'（{description}）")
+        
+        # 文档分类分析
+        self._analyze_document_classification()
+        
+        self.score_items["doc_integrity"]["passed"] = all_passed
+    
+    def _analyze_document_classification(self):
+        """分析 references/ 目录下的文档分类，识别冗余和需要归并的文档"""
+        refs_dir = self.skill_path / "references"
+        if not refs_dir.exists():
+            return
+        
+        docs = list(refs_dir.glob("*.md"))
+        if not docs:
+            return
+        
+        # 文档分类分析
+        keep_docs = []
+        merge_docs = []
+        delete_docs = []
+        
+        # 定义文档分类规则
+        for doc in docs:
+            name = doc.name.lower()
+            
+            # 核心规范文档 - 保留
+            if name in ['specs.md', 'specs-audit.md', 'specs-closure-checklist.md']:
+                keep_docs.append(f"- `{name}` - 核心规范文档")
+                continue
+            
+            # 脚本参考 - 保留
+            if name == 'script-reference.md':
+                keep_docs.append(f"- `{name}` - 脚本参考文档")
+                continue
+            
+            # 架构设计文档 - 保留
+            if 'architecture' in name or 'design' in name:
+                keep_docs.append(f"- `{name}` - 架构设计文档")
+                continue
+            
+            # Schema 文件 - 保留
+            if doc.suffix == '.json':
+                keep_docs.append(f"- `{name}` - Schema 文件")
+                continue
+            
+            # README.md 在子目录 - 建议删除或归并
+            if name == 'readme.md':
+                delete_docs.append(f"- `{name}` - 子目录不应有 README.md，建议删除或归并到根目录")
+                continue
+            
+            # 重复的最佳实践文档 - 建议归并
+            if 'best-practices' in name or 'best_practices' in name:
+                merge_docs.append(f"- `{name}` - 最佳实践内容，建议归并到 specs.md")
+                continue
+            
+            # 操作指南 - 建议归并到 script-reference.md
+            if 'guide' in name or 'operation' in name or 'how-to' in name:
+                merge_docs.append(f"- `{name}` - 操作指南，建议归并到 script-reference.md")
+                continue
+            
+            # 约束文档 - 建议归并到 specs.md
+            if 'constraints' in name:
+                merge_docs.append(f"- `{name}` - 约束内容，建议归并到 specs.md")
+                continue
+            
+            # 默认保留
+            keep_docs.append(f"- `{name}` - 其他参考文档")
+        
+        # 添加到审计结果
+        if keep_docs:
+            self.audit_results['notes'].append({
+                'type': 'keep',
+                'title': '推荐保留的文档',
+                'items': keep_docs
+            })
+        
+        if merge_docs:
+            self.audit_results['notes'].append({
+                'type': 'merge',
+                'title': '建议归并的文档',
+                'items': merge_docs
+            })
+            self._warn(f"发现 {len(merge_docs)} 个文档建议归并到其他文档")
+        
+        if delete_docs:
+            self.audit_results['notes'].append({
+                'type': 'delete',
+                'title': '建议删除的文档（冗余）',
+                'items': delete_docs
+            })
+            self._warn(f"发现 {len(delete_docs)} 个冗余文档")
+
+    def _check_skill_md_v370(self):
+        """检查SKILL.md文件内容是否符合组织协议标准"""
         skill_md_path = self.skill_path / "SKILL.md"
         if not skill_md_path.exists():
             return
@@ -83,209 +363,531 @@ class SkillAuditor:
         with open(skill_md_path, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        # 1. Front Matter Check
+        # 检查文件行数
+        lines = content.split('\n')
+        if len(lines) > 500:
+            self._fail(f"SKILL.md 超过 500 行（当前 {len(lines)} 行），需精简并迁移长内容到 references/", 10)
+        elif len(lines) > 150:
+            self._warn(f"SKILL.md 超过推荐的 150 行（当前 {len(lines)} 行）")
+
+        # ========== 1. Front Matter Check ==========
         yaml_match = re.search(r'^---\n(.*?)\n---', content, re.DOTALL | re.MULTILINE)
         if yaml_match:
             try:
                 fm = yaml.safe_load(yaml_match.group(1))
                 
-                # Check Name (kebab-case English)
+                # Check Name (kebab-case English, max 64 chars)
                 name = fm.get('name', '')
-                if re.match(r'^[a-z0-9-]+$', name):
-                    self._pass("Front Matter: name 符合 kebab-case 英文")
+                if re.match(r'^[a-z0-9-]+$', name) and len(name) <= 64:
+                    self._pass("Front Matter: name 符合 kebab-case 英文且不超过 64 字符")
                 else:
-                    self._fail("Front Matter: name 必须是 kebab-case 英文", 10)
+                    self._fail("Front Matter: name 必须是 kebab-case 英文，最多 64 字符", 5)
                 
-                # Check Description (WHEN...THEN format + Chinese)
+                # Check Description (WHEN...THEN format + Chinese, 1-1024 chars)
                 desc = fm.get('description', '')
-                if "WHEN" in desc and "THEN" in desc:
+                desc_length = len(desc)
+                if desc_length == 0:
+                    self._fail("Front Matter: description 不能为空", 5)
+                elif desc_length > 1024:
+                    self._fail(f"Front Matter: description 超过 1024 字符（当前 {desc_length} 字符）", 5)
+                elif "WHEN" in desc and "THEN" in desc:
                     if self._has_chinese(desc):
                         self._pass("Front Matter: description 使用 WHEN...THEN 格式且包含中文")
                     else:
-                        self._fail("Front Matter: description 必须使用中文 (WHEN 场景 THEN 动作)", 15)
+                        self._fail("Front Matter: description 必须包含中文", 5)
                 else:
-                    self._fail("Front Matter: description 必须使用 'WHEN...THEN' 格式", 10)
-                    
+                    self._fail("Front Matter: description 必须使用 'WHEN...THEN' 格式", 5)
+                
+                # Check Version (SemVer)
+                version = fm.get('version', '')
+                if re.match(r'^\d+\.\d+\.\d+$', version):
+                    self._pass("Front Matter: version 符合 SemVer 格式")
+                else:
+                    self._warn("Front Matter: version 建议使用 SemVer 格式（x.y.z）")
+                
             except yaml.YAMLError:
-                self._fail("Front Matter: YAML 格式错误", 20)
+                self._fail("Front Matter: YAML 格式错误", 10)
         else:
-            self._fail("缺少 YAML Front Matter", 20)
+            self._fail("缺少 YAML Front Matter", 10)
+        
+        self.score_items["frontmatter"]["passed"] = True
 
-        # 2. H1 Title Check (Must be Chinese)
+        # ========== 2. H1 Title Check (Must be Chinese) ==========
         h1_match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
         if h1_match:
             title = h1_match.group(1).strip()
             if self._has_chinese(title):
                 self._pass(f"H1 标题使用中文: '{title}'")
             else:
-                self._fail(f"H1 标题 '{title}' 必须使用中文", 15)
+                self._fail(f"H1 标题 '{title}' 必须使用中文", 5)
         else:
-            self._fail("缺少 H1 标题", 10)
+            self._fail("缺少 H1 标题", 5)
 
-        # 3. Required Sections Check (skill-protocol.md standard)
-        required_sections = {
-            'Overview': r'^##\s+Overview',
-            'Capabilities|Workflow|Index|Topics': r'^##\s+(Capabilities|Workflow|Index|Topics)',
-            'Constraints': r'^##\s+Constraints',
-            'Resources': r'^##\s+Resources',
-            'Verification': r'^##\s+Verification'
-        }
+        # ========== 3. 必需章节检查（强制四个核心章节） ==========
+        required_sections = [
+            (r'^##\s+When to Use', 'When to Use'),
+            (r'^##\s+Step-by-Step Instructions', 'Step-by-Step Instructions'),
+            (r'^##\s+⚠️\s*CRITICAL.*Constraints', '⚠️ CRITICAL: Constraints & Boundaries'),
+            (r'^##\s+Verification', 'Verification')
+        ]
         
-        for section_name, pattern in required_sections.items():
+        sections_found = 0
+        for pattern, section_name in required_sections:
             if re.search(pattern, content, re.MULTILINE):
-                self._pass(f"Structure: 包含标准章节 '## {section_name}'")
+                self._pass(f"✓ 包含必需章节 '## {section_name}'")
+                sections_found += 1
             else:
-                self._fail(f"Structure: 缺少标准章节 '## {section_name}'", 10)
+                self._fail(f"✗ 缺少必需章节 '## {section_name}'", 10)
+        
+        if sections_found == 4:
+            self.score_items["sections"]["passed"] = True
 
-        # 4. Overview Content Check (Must be Chinese)
-        overview_match = re.search(r'^##\s+Overview\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
-        if overview_match:
-            overview_content = overview_match.group(1).strip()
-            if overview_content and self._has_chinese(overview_content):
-                self._pass("Overview 内容使用中文")
+        # ========== 4. 推荐章节检查 ==========
+        recommended_sections = [
+            (r'^##\s+Overview', 'Overview'),
+            (r'^##\s+Script Reference', 'Script Reference'),
+            (r'^##\s+Resources', 'Resources'),
+            (r'^##\s+Follow-Up', 'Follow-Up')
+        ]
+        
+        for pattern, section_name in recommended_sections:
+            if re.search(pattern, content, re.MULTILINE):
+                self._pass(f"✓ 包含推荐章节 '## {section_name}'")
             else:
-                self._fail("Overview 内容必须使用中文描述功能", 10)
+                self._warn(f"建议添加章节 '## {section_name}'")
 
-        # 4.5 Constraints Content Quality Check (边界约束完整性检查)
-        constraints_match = re.search(r'^##\s+Constraints\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        # ========== 5. Step-by-Step Instructions 检查 ==========
+        step_match = re.search(r'^##\s+Step-by-Step Instructions\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if step_match:
+            step_content = step_match.group(1).strip()
+            steps = re.findall(r'^\d+\.\s+(.+)', step_content, re.MULTILINE)
+            if steps:
+                verb_keywords = ['读取', '解析', '验证', '执行', '检查', '创建', '更新', '删除', '生成', '调用', '获取', '设置', '写入']
+                all_verbs = all(any(step.startswith(v) for v in verb_keywords) for step in steps)
+                if all_verbs:
+                    self._pass("✓ Step-by-Step Instructions 每步均以动词开头")
+                else:
+                    self._warn("Step-by-Step Instructions 建议每步以动词开头（如：读取、解析、验证）")
+                if len(steps) <= 10:
+                    self._pass(f"✓ Step-by-Step Instructions 步骤适中（{len(steps)} 步）")
+                else:
+                    self._warn(f"Step-by-Step Instructions 超过 10 步（{len(steps)} 步），建议精简或迁移到 references/")
+            else:
+                self._fail("Step-by-Step Instructions 内容为空或格式不正确", 5)
+
+        # ========== 6. Constraints & Boundaries 检查 ==========
+        constraints_match = re.search(r'^##\s+⚠️.*Constraints(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if not constraints_match:
+            constraints_match = re.search(r'^##\s+Constraints(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        
         if constraints_match:
             constraints_content = constraints_match.group(1).strip()
             if constraints_content:
-                # 检查约束内容是否包含明确的边界定义
-                if len(constraints_content) >= 20:
-                    # 检查是否包含关键字：必须、禁止、约束、限制、不得、应该等
-                    constraint_keywords = ['必须', '禁止', '约束', '限制', '不得', '应该', '允许', '不允许', '只能', '不能']
-                    has_keywords = any(keyword in constraints_content for keyword in constraint_keywords)
-                    if has_keywords:
-                        self._pass("Constraints 包含明确的边界约束定义")
-                    else:
-                        self._warn("Constraints 内容应包含明确的约束关键词（必须、禁止、限制等）")
+                constraint_keywords = ['必须', '禁止', '约束', '限制', '不得', '应该', '允许']
+                has_keywords = any(keyword in constraints_content for keyword in constraint_keywords)
+                if has_keywords:
+                    self._pass("✓ Constraints & Boundaries 包含明确的边界约束定义")
                 else:
-                    self._warn("Constraints 内容过于简短，建议添加更详细的边界约束说明")
+                    self._warn("Constraints & Boundaries 建议包含明确的约束关键词")
             else:
-                self._fail("Constraints 章节为空，必须包含边界约束定义", 15)
+                self._fail("Constraints & Boundaries 章节为空，必须包含边界约束定义", 10)
 
-        # 4.6 Resources Content Check
-        resources_match = re.search(r'^##\s+Resources\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
-        if resources_match:
-            resources_content = resources_match.group(1).strip()
-            if resources_content:
-                # 检查是否包含目录引用
-                if 'scripts/' in resources_content or 'references/' in resources_content or 'assets/' in resources_content:
-                    self._pass("Resources 包含关键目录引用")
-                else:
-                    self._warn("Resources 应包含 scripts/、references/ 或 assets/ 目录的引用")
-            else:
-                self._warn("Resources 章节为空，建议添加关键资源引用")
-
-        # 4.7 Verification Content Check
+        # ========== 7. Verification 检查 ==========
         verification_match = re.search(r'^##\s+Verification\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
         if verification_match:
             verification_content = verification_match.group(1).strip()
             if verification_content:
-                # 检查是否包含验证标准
-                if '通过' in verification_content or '成功' in verification_content or '测试' in verification_content or '验证' in verification_content:
-                    self._pass("Verification 包含验证标准说明")
+                success_keywords = ['通过', '成功', '测试', '验证', '存在', '符合', '退出码', '0']
+                has_success = any(keyword in verification_content for keyword in success_keywords)
+                if has_success:
+                    self._pass("✓ Verification 包含明确的验收标准")
                 else:
-                    self._warn("Verification 应包含明确的验证标准（如：测试通过、执行成功等）")
+                    self._warn("Verification 建议包含明确的成功标准（如：测试通过、执行成功）")
             else:
-                self._warn("Verification 章节为空，建议添加验证标准")
+                self._fail("Verification 章节为空，必须定义验收标准", 10)
 
-        # 5. Forbidden Sections Check
-        forbidden_sections = ['Motivation', 'Purpose', 'Goal', 'Background', '动机', '目的', '背景', '概览']
-        for section in forbidden_sections:
-            if re.search(rf'^##\s+.*{section}', content, re.IGNORECASE | re.MULTILINE):
-                self._fail(f"Context Hygiene: 发现禁止的章节 '{section}' (请使用标准英文标题)", 10)
+        # ========== 8. 文字密度扫描（跳过 Front Matter） ==========
+        content_body = content
+        yaml_end = content.find('\n---\n')
+        if yaml_end != -1:
+            content_body = content[yaml_end + 4:]
+        
+        body_lines = content_body.split('\n')
+        char_count = 0
+        block_start = 0
+        
+        for i, line in enumerate(body_lines):
+            if not line.strip():
+                char_count = 0
+                block_start = i
+                continue
+            
+            if line.startswith('#'):
+                char_count = 0
+                block_start = i
+                continue
+            
+            char_count += len(line)
+            
+            action_keywords = ['读取', '解析', '验证', '执行', '检查', '创建', '更新', '删除', '生成', '调用', '返回', '获取', '设置', '写入']
+            has_action = any(keyword in line for keyword in action_keywords)
+            
+            if char_count > 500 and not has_action:
+                original_lines = content[:content.find(content_body)].count('\n') if content_body != content else 0
+                self._fail(f"✗ 发现过长内容块（第{original_lines + block_start + 1}-{original_lines + i + 1}行，{char_count}字符），且不含执行动作，必须迁移到 references/", 10)
+                char_count = 0
+        
+        self.score_items["content_quality"]["passed"] = True
 
-        # 6. Path Reference Check (relative paths only)
+        # ========== 9. 路径引用检查 ==========
         abs_path_pattern = r'\b[A-Za-z]:\\|\/home\/|\/Users\/'
         if re.search(abs_path_pattern, content):
             self._warn("发现绝对路径引用，建议使用相对路径")
         else:
-            self._pass("使用相对路径引用")
+            self._pass("✓ 使用相对路径引用")
 
-        # 7. Check for content that should be in references directory
-        self._check_references_content(content, skill_md_path)
+    def _check_document_integrity(self):
+        """检查关键文档完整性和内容分离原则"""
+        all_passed = True
+        
+        refs_dir = self.skill_path / "references"
+        if not refs_dir.exists():
+            return
+        
+        # 检查关键文档是否存在
+        key_docs = [
+            ('specs.md', '标准规范文档', True),
+            ('specs-audit.md', '审计报告规范', False),
+            ('specs-closure-checklist.md', '闭环验证检查清单', False)
+        ]
+        
+        for doc_name, desc, required in key_docs:
+            doc_path = refs_dir / doc_name
+            if doc_path.exists():
+                self._pass(f"✓ {desc} 存在: {doc_name}")
+            elif required:
+                self._fail(f"✗ 缺少必需文档 '{doc_name}'（{desc}）", 5)
+                all_passed = False
+            else:
+                self._warn(f"建议创建 '{doc_name}'（{desc}）")
+        
+        # 检查 specs.md 是否包含标准规范内容
+        specs_path = refs_dir / "specs.md"
+        if specs_path.exists():
+            with open(specs_path, 'r', encoding='utf-8') as f:
+                specs_content = f.read()
+            
+            # 检查是否包含边界约束内容
+            if '约束' in specs_content or '边界' in specs_content or '禁止' in specs_content or '必须' in specs_content:
+                self._pass("✓ specs.md 包含边界约束内容")
+            else:
+                self._warn("specs.md 建议包含边界约束和标准规范内容")
+        
+        # 检查文档内容是否混合
+        # specs.md 不应包含审计评分细则
+        audit_keywords = ['评分', '审计', '得分', '测试', '通过', '失败']
+        checklist_keywords = ['检查', '清单', '验证', '步骤', '完成']
+        
+        if specs_path.exists():
+            with open(specs_path, 'r', encoding='utf-8') as f:
+                specs_content = f.read()
+            
+            audit_count = sum(1 for kw in audit_keywords if kw in specs_content)
+            if audit_count > 5:
+                self._warn("specs.md 包含较多审计相关内容，建议将审计细则移至 specs-audit.md")
+        
+        # 检查 specs-audit.md 不应包含技能标准规范
+        audit_path = refs_dir / "specs-audit.md"
+        if audit_path.exists():
+            with open(audit_path, 'r', encoding='utf-8') as f:
+                audit_content = f.read()
+            
+            if '目录结构' in audit_content and '规范' in audit_content:
+                self._warn("specs-audit.md 建议只包含审计评分细则，技能规范应放在 specs.md")
+        
+        self.score_items["doc_integrity"]["passed"] = all_passed
+
+    def _check_script_quality_and_dependencies(self):
+        """检查脚本质量和依赖文档"""
+        scripts_dir = self.skill_path / "scripts"
+        
+        if not scripts_dir.exists():
+            return
+        
+        py_files = list(scripts_dir.glob("*.py"))
+        
+        # 检查每个脚本的质量
+        for py_file in py_files:
+            try:
+                # 先检查 BOM 字符
+                with open(py_file, 'rb') as f:
+                    first_bytes = f.read(3)
+                    if first_bytes == b'\xef\xbb\xbf':
+                        self._fail(f"{py_file.name} 存在语法错误: invalid non-printable character U+FEFF (BOM)", 10)
+                        # 跳过后续检查，因为有 BOM 的文件语法检查也会失败
+                        continue
+                
+                with open(py_file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                
+                # 检查是否包含模块级 docstring（允许 shebang 和编码声明后）
+                lines = content.split('\n')
+                has_docstring = False
+                for i, line in enumerate(lines[:10]):  # 检查前10行
+                    stripped = line.strip()
+                    if stripped.startswith('"""') or stripped.startswith("'''"):
+                        has_docstring = True
+                        break
+                    # 跳过 shebang 和编码声明
+                    if stripped.startswith('#'):
+                        continue
+                    # 如果遇到 import 语句或函数定义，说明没有模块级 docstring
+                    if stripped.startswith('import ') or stripped.startswith('from ') or stripped.startswith('def ') or stripped.startswith('class '):
+                        break
+                
+                if not has_docstring:
+                    self._warn(f"{py_file.name} 建议添加模块级 docstring")
+                
+                # 检查是否有异常处理
+                if 'try:' not in content and 'except' not in content:
+                    self._warn(f"{py_file.name} 建议添加异常处理")
+                
+                # 检查是否有参数校验
+                if 'assert' not in content and 'if not' not in content:
+                    self._warn(f"{py_file.name} 建议添加参数校验")
+                
+                # 检查是否存在潜在安全风险
+                security_risks = [
+                    ('os.system(', '使用 os.system 可能存在安全风险'),
+                    ('subprocess.Popen(', '使用 subprocess.Popen 建议使用列表形式'),
+                    ('eval(', '使用 eval 存在安全风险'),
+                    ('exec(', '使用 exec 存在安全风险'),
+                    ('input(', '使用 input 可能存在注入风险'),
+                ]
+                
+                for pattern, msg in security_risks:
+                    if pattern in content:
+                        self._warn(f"{py_file.name}: {msg}")
+                
+                # 检查 open() 是否指定编码（更精确的检测）
+                if 'open(' in content and 'encoding=' not in content:
+                    self._warn(f"{py_file.name}: 使用 open 建议指定编码")
+                
+                # 检查语法错误
+                try:
+                    ast.parse(content)
+                except SyntaxError as e:
+                    self._fail(f"{py_file.name} 存在语法错误: {e}", 10)
+                
+                self._pass(f"✓ {py_file.name} 脚本质量检查通过")
+                
+            except Exception as e:
+                self._fail(f"无法读取脚本 {py_file.name}: {e}", 5)
+        
+        # 检查依赖文档
+        requirements_path = self.skill_path / "requirements.txt"
+        
+        # 检查脚本是否使用第三方库
+        third_party_imports = []
+        std_lib_modules = {'os', 'sys', 're', 'json', 'yaml', 'pathlib', 'datetime', 'subprocess', 'ast', 'shutil'}
+        
+        for py_file in py_files:
+            with open(py_file, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            # 提取导入语句
+            imports = re.findall(r'^import (\w+)', content, re.MULTILINE)
+            from_imports = re.findall(r'^from (\w+)', content, re.MULTILINE)
+            
+            all_imports = set(imports + from_imports)
+            third_party = all_imports - std_lib_modules
+            
+            third_party_imports.extend(third_party)
+        
+        third_party_imports = set(third_party_imports)
+        
+        if third_party_imports:
+            if requirements_path.exists():
+                self._pass(f"✓ 使用第三方库 {', '.join(third_party_imports)}，且存在 requirements.txt")
+            else:
+                self._fail(f"使用第三方库 {', '.join(third_party_imports)}，但缺少 requirements.txt 依赖文档", 5)
+        
+        # 检查 requirements.txt 格式
+        if requirements_path.exists():
+            with open(requirements_path, 'r', encoding='utf-8') as f:
+                lines = f.readlines()
+            
+            for i, line in enumerate(lines, 1):
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    # 检查格式是否正确
+                    if not re.match(r'^[\w\-]+(>=?[\d\.]+)?$', line):
+                        self._warn(f"requirements.txt 第 {i} 行格式可能不正确: {line}")
+            
+            self._pass("✓ requirements.txt 存在且格式检查通过")
+
+    def _check_readme_changelog(self):
+        """检查 README.md 和 CHANGELOG.md 内容是否符合标准"""
+        # 检查 README.md
+        readme_path = self.skill_path / "README.md"
+        if readme_path.exists():
+            with open(readme_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            required_sections = [
+                ('## 介绍', '项目介绍'),
+                ('## 功能', '功能特点'),
+                ('## 使用', '使用说明'),
+                ('## 目录结构', '目录结构说明'),
+                ('## 许可证', '许可证信息')
+            ]
+            
+            found_count = 0
+            for pattern, desc in required_sections:
+                if pattern.lower() in content.lower():
+                    self._pass(f"✓ README.md 包含 {desc}")
+                    found_count += 1
+                else:
+                    self._warn(f"README.md 建议添加 '{desc}' 部分")
+            
+            # 检查是否包含版本号（禁止）
+            if re.search(r'\d+\.\d+\.\d+', content):
+                self._warn("README.md 不应包含版本号，版本号应放在 SKILL.md 和 CHANGELOG.md 中")
+            
+            # 检查长度
+            if len(content) < 100:
+                self._warn("README.md 内容过于简短")
+        else:
+            self._fail("缺少 README.md", 5)
+        
+        # 检查 CHANGELOG.md
+        changelog_path = self.skill_path / "CHANGELOG.md"
+        if changelog_path.exists():
+            with open(changelog_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            # 检查是否有 [Unreleased] 部分
+            if '[Unreleased]' in content:
+                self._pass("✓ CHANGELOG.md 包含 [Unreleased] 部分")
+            else:
+                self._warn("CHANGELOG.md 建议添加 [Unreleased] 部分")
+            
+            # 检查是否有版本号格式
+            if re.search(r'## \[\d+\.\d+\.\d+\]', content):
+                self._pass("✓ CHANGELOG.md 包含版本记录")
+            else:
+                self._warn("CHANGELOG.md 建议添加版本记录")
+            
+            # 检查是否包含分类（Added、Changed、Fixed 等）
+            categories = ['Added', 'Changed', 'Fixed', 'Removed', 'Deprecated', 'Security']
+            found_categories = sum(1 for cat in categories if cat in content)
+            if found_categories >= 2:
+                self._pass("✓ CHANGELOG.md 包含变更分类")
+            else:
+                self._warn("CHANGELOG.md 建议使用标准分类（Added、Changed、Fixed 等）")
+        else:
+            self._fail("缺少 CHANGELOG.md", 5)
 
     def _check_subdirectories(self):
-        """检查子目录内容"""
+        """检查子目录内容（保留原有方法以保持兼容性）"""
         # Check scripts/
         scripts_dir = self.skill_path / "scripts"
         if scripts_dir.exists():
             py_files = list(scripts_dir.glob("*.py"))
             if py_files:
-                self._pass(f"scripts/ 包含 {len(py_files)} 个 Python 脚本")
+                self._pass(f"✓ scripts/ 包含 {len(py_files)} 个 Python 脚本")
             else:
-                self._fail("scripts/ 目录为空且无 Python 脚本", 10)
+                self._fail("scripts/ 目录为空，必须至少包含一个 Python 脚本", 5)
             
-            readme = scripts_dir / "README.md"
-            if readme.exists():
-                self._pass("scripts/README.md 存在")
-            else:
-                self._fail("scripts/ 缺少 README.md", 10)
+            pass
 
         # Check references/
         refs_dir = self.skill_path / "references"
         if refs_dir.exists():
             md_files = list(refs_dir.glob("*.md"))
             if md_files:
-                self._pass(f"references/ 包含 {len(md_files)} 个文档")
-            readme = refs_dir / "README.md"
-            if readme.exists():
-                self._pass("references/README.md 存在")
+                self._pass(f"✓ references/ 包含 {len(md_files)} 个文档")
+        else:
+            self._fail("✗ 缺少 references/ 目录", 10)
+
+        # Check tests/
+        tests_dir = self.skill_path / "tests"
+        if tests_dir.exists():
+            test_files = list(tests_dir.glob("test_*.py"))
+            if test_files:
+                self._pass(f"✓ tests/ 包含 {len(test_files)} 个测试脚本")
             else:
-                self._fail("references/ 缺少 README.md", 10)
+                self._fail("✗ tests/ 目录为空", 5)
 
         # Check assets/
         assets_dir = self.skill_path / "assets"
         if assets_dir.exists():
-            self._pass("assets/ 目录存在")
+            self._pass("✓ assets/ 目录存在")
             
-            # Check assets/README.md
-            assets_readme = assets_dir / "README.md"
-            if assets_readme.exists():
-                self._pass("assets/README.md 存在")
+            # 检查必需的 assets 子目录
+            data_dir = assets_dir / "data"
+            if data_dir.exists():
+                self._pass("✓ assets/data/ 目录存在")
+                audit_reports_dir = data_dir / "audit_reports"
+                if audit_reports_dir.exists():
+                    self._pass("✓ assets/data/audit_reports/ 目录存在")
+                else:
+                    self._fail("✗ 缺少 assets/data/audit_reports/ 目录", 5)
             else:
-                self._fail("assets/ 缺少 README.md", 10)
+                self._fail("✗ 缺少 assets/data/ 目录", 5)
             
-            # Check assets subdirectories README.md
-            assets_subdirs = ['templates', 'examples', 'data']
-            for subdir in assets_subdirs:
-                subdir_path = assets_dir / subdir
-                if subdir_path.exists():
-                    subdir_readme = subdir_path / "README.md"
-                    if subdir_readme.exists():
-                        self._pass(f"assets/{subdir}/README.md 存在")
-                    else:
-                        self._fail(f"assets/{subdir}/ 缺少 README.md", 10)
+            examples_dir = assets_dir / "examples"
+            if examples_dir.exists():
+                self._pass("✓ assets/examples/ 目录存在")
+            else:
+                self._fail("✗ 缺少 assets/examples/ 目录", 5)
+
+    def _check_resource_references(self):
+        """检查 Resources 是否链接本协议"""
+        skill_md_path = self.skill_path / "SKILL.md"
+        if not skill_md_path.exists():
+            return
+        
+        with open(skill_md_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        resources_match = re.search(r'^##\s+Resources\n(.*?)(?=^##|\Z)', content, re.MULTILINE | re.DOTALL)
+        if resources_match:
+            resources_content = resources_match.group(1).strip()
+            if resources_content:
+                if 'specs.md' in resources_content.lower():
+                    self._pass("✓ Resources 包含技能规范链接")
+                    self.score_items["resources"]["passed"] = True
+                else:
+                    self._fail("✗ Resources 缺少技能规范（唯一真理源）链接", 10)
+            else:
+                self._fail("✗ Resources 章节为空，必须包含本协议链接", 10)
+        else:
+            self._warn("建议添加 Resources 章节并链接技能规范")
 
     def run_full_test(self):
         """执行全量测试，验证所有测试脚本是否可执行"""
-        scripts_dir = self.skill_path / "scripts"
-        if not scripts_dir.exists():
-            return
+        tests_dir = self.skill_path / "tests"
         
-        test_scripts = list(scripts_dir.glob("test_*.py"))
-        if not test_scripts:
-            # 检查是否有其他脚本
-            other_scripts = list(scripts_dir.glob("*.py"))
-            if other_scripts:
-                self._warn("未找到测试脚本，建议添加 test_*.py 测试脚本")
-                # 自动创建测试脚本
-                self._create_test_script(other_scripts)
+        all_test_scripts = []
+        
+        if tests_dir.exists():
+            all_test_scripts.extend(list(tests_dir.glob("test_*.py")))
+        
+        if not all_test_scripts:
+            self._fail("未找到测试脚本（test_*.py），必须添加测试用例", 10)
             return
         
         print("\n🔍 执行全量测试...")
         
-        # 记录测试详细过程
         self.audit_results['test_details'] = []
+        all_passed = True
         
-        for test_script in test_scripts:
+        for test_script in all_test_scripts:
             print(f"   运行测试: {test_script.name}")
             cmd = [sys.executable, str(test_script)]
             result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
             
-            # 记录测试详细信息
             test_detail = {
                 'script': test_script.name,
                 'stdout': result.stdout,
@@ -302,317 +904,94 @@ class SkillAuditor:
                 print(f"     错误: {result.stderr}")
                 self._fail(f"测试脚本 {test_script.name} 执行失败", 10)
                 self.audit_results['tests_failed'].append(test_script.name)
-        
-        if self.audit_results['tests_failed']:
-            self._fail(f"测试失败: {len(self.audit_results['tests_failed'])} 个测试脚本执行失败", 20)
-        elif self.audit_results['tests_passed']:
-            self._pass(f"全量测试通过: {len(self.audit_results['tests_passed'])} 个测试脚本执行成功")
-    
-    def _create_test_script(self, other_scripts):
-        """自动创建测试脚本，模拟使用 skill 的所有功能"""
-        test_script_path = self.skill_path / "scripts" / f"test_{self.skill_name}.py"
-        
-        print(f"\n🤖 自动创建测试脚本: {test_script_path.name}")
-        
-        # 读取 SKILL.md 内容，提取触发条件
-        skill_md_path = self.skill_path / "SKILL.md"
-        skill_content = ""
-        if skill_md_path.exists():
-            with open(skill_md_path, 'r', encoding='utf-8') as f:
-                skill_content = f.read()
-        
-        # 提取触发关键词
-        trigger_keywords = []
-        if "description:" in skill_content:
-            # 从 description 中提取关键词
-            import re
-            desc_match = re.search(r'description:\s*["\'](.*?)["\']', skill_content, re.DOTALL)
-            if desc_match:
-                desc = desc_match.group(1)
-                # 提取 WHEN 后面的触发条件
-                when_match = re.search(r'WHEN\s+(.*?)\s+THEN', desc)
-                if when_match:
-                    trigger_part = when_match.group(1)
-                    # 分割触发条件
-                    keywords = re.split(r'\s+OR\s+|\s*,\s*', trigger_part)
-                    for keyword in keywords:
-                        # 提取引号内的内容
-                        quoted_match = re.search(r'["\'](.*?)["\']', keyword)
-                        if quoted_match:
-                            trigger_keywords.append(quoted_match.group(1))
-                        else:
-                            # 提取关键词
-                            if keyword.strip():
-                                trigger_keywords.append(keyword.strip())
-        
-        # 如果没有提取到触发关键词，使用默认触发词
-        if not trigger_keywords:
-            trigger_keywords = [
-                f"使用 {self.skill_name} 技能",
-                f"运行 {self.skill_name} 功能",
-                f"{self.skill_name} 怎么使用",
-                f"调用 {self.skill_name}"
-            ]
-        
-        # 提取脚本信息
-        script_info = []
-        for script in other_scripts:
-            if script.name == test_script_path.name:
-                continue
-            script_info.append({
-                'name': script.name,
-                'path': str(script.relative_to(self.skill_path))
-            })
-        
-        # 生成测试脚本内容
-        test_script_content = '''#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-{skill_name} Skill Trigger Test
-测试 {skill_name} 各个功能是否可以被正确触发
-"""
-
-import os
-import sys
-import subprocess
-import tempfile
-from pathlib import Path
-
-if sys.stdout.encoding != 'utf-8':
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-
-SCRIPTS_DIR = Path(__file__).parent
-SKILL_DIR = SCRIPTS_DIR.parent
-
-
-def run_script(script_name: str, args: list) -> tuple:
-    """运行脚本并返回 (returncode, stdout, stderr)"""
-    cmd = [sys.executable, str(SCRIPTS_DIR / script_name)] + args
-    result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return result.returncode, result.stdout, result.stderr
-
-
-def test_trigger_conditions():
-    """测试触发条件是否精准"""
-    print("🔍 测试 1: 触发条件精准性检查...")
-    
-    # 测试的提示词列表
-    test_phrases = [
-        # 基础触发词
-        {"phrase": "{skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "{skill_name} 技能", "expected": True, "type": "基础"},
-        {"phrase": "使用 {skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "运行 {skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "{skill_name} 怎么用", "expected": True, "type": "基础"},
-        {"phrase": "调用 {skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "启动 {skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "执行 {skill_name}", "expected": True, "type": "基础"},
-        {"phrase": "{skill_name} 功能", "expected": True, "type": "基础"},
-        {"phrase": "{skill_name} 帮助", "expected": True, "type": "基础"},
-        
-        # 从 SKILL.md 提取的触发词
-        {trigger_keywords}
-        
-        # 边界情况
-        {"phrase": "", "expected": False, "type": "边界"},
-        {"phrase": "不相关的内容", "expected": False, "type": "边界"},
-        {"phrase": "{skill_name}xxx", "expected": False, "type": "边界"},
-        {"phrase": "xxx{skill_name}", "expected": False, "type": "边界"},
-        {"phrase": "{skill_name}  ", "expected": True, "type": "边界"},
-        {"phrase": "  {skill_name}", "expected": True, "type": "边界"},
-        
-        # 大小写变体
-        {"phrase": "{skill_name.upper()}", "expected": True, "type": "变体"},
-        {"phrase": "{skill_name.lower()}", "expected": True, "type": "变体"},
-        {"phrase": "{skill_name.title()}", "expected": True, "type": "变体"},
-    ]
-    
-    passed = 0
-    failed = 0
-    
-    for test in test_phrases:
-        phrase = test["phrase"]
-        expected = test["expected"]
-        test_type = test.get("type", "其他")
-        
-        # 模拟触发检查
-        # 简单实现：检查提示词是否包含技能名称
-        actual = "{skill_name}".lower() in phrase.lower()
-        
-        if actual == expected:
-            print(f"   ✅ [{test_type}] 提示词 '{phrase}' : PASS")
-            passed += 1
-        else:
-            print(f"   ❌ [{test_type}] 提示词 '{phrase}' : FAIL (期望: {expected}, 实际: {actual})")
-            failed += 1
-    
-    print(f"   触发条件测试: {'✅ PASS' if failed == 0 else '❌ FAIL'} ({passed}/{len(test_phrases)} 通过)")
-    return failed == 0
-
-
-def test_scripts_execution():
-    """测试脚本是否可以正常执行"""
-    print("\n🔍 测试 2: 脚本执行测试...")
-    
-    scripts_to_test = {script_info}
-    
-    all_passed = True
-    
-    for script in scripts_to_test:
-        print(f"   测试: {script['name']}")
-        
-        # 尝试运行脚本（使用 --help 或其他安全参数）
-        try:
-            returncode, stdout, stderr = run_script(script['name'], ["--help"])
-            if returncode == 0:
-                print(f"   ✅ {script['name']} 可以正常执行")
-                if stdout:
-                    print(f"     输出: {stdout.strip()[:100]}...")
-            else:
-                print(f"   ⚠️  {script['name']} 执行返回非零码: {returncode}")
-                print(f"     错误: {stderr[:100]}...")
                 all_passed = False
-        except Exception as e:
-            print(f"   ❌ {script['name']} 执行失败: {e}")
-            all_passed = False
-    
-    print(f"   脚本执行测试: {'✅ PASS' if all_passed else '❌ FAIL'}")
-    return all_passed
+        
+        if all_passed and self.audit_results['tests_passed']:
+            self._pass(f"✓ 全量测试通过: {len(self.audit_results['tests_passed'])} 个测试脚本执行成功")
+            self.score_items["testing"]["passed"] = True
+        elif self.audit_results['tests_failed']:
+            self._fail(f"测试失败: {len(self.audit_results['tests_failed'])} 个测试脚本执行失败", 10)
 
-
-def main():
-    print("=" * 60)
-    print(f"{skill_name} Skill 触发测试")
-    print("=" * 60)
-    print()
-    
-    success = True
-    
-    # 测试触发条件
-    if not test_trigger_conditions():
-        success = False
-    
-    # 测试脚本执行
-    if not test_scripts_execution():
-        success = False
-    
-    print("\n" + "=" * 60)
-    print("测试结果汇总")
-    print("=" * 60)
-    
-    if success:
-        print("✅ 所有测试通过！功能可被正确触发。")
-        return 0
-    else:
-        print("❌ 部分测试失败，请检查上述错误。")
-        return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-'''
+    def _calculate_score(self):
+        """根据评分细则计算最终得分"""
+        total_score = 0
+        for item, config in self.score_items.items():
+            if config["passed"]:
+                total_score += config["score"]
         
-        # 替换占位符
-        test_script_content = test_script_content.replace('{skill_name}', self.skill_name)
-        
-        # 替换触发关键词
-        trigger_keywords_str = """
-        # 从 SKILL.md 提取的触发词
-"""
-        for keyword in trigger_keywords:
-            trigger_keywords_str += f"        {{\"phrase\": \"{keyword}\", \"expected\": True, \"type\": \"SKILL.md\"}},\n"
-        test_script_content = test_script_content.replace('{trigger_keywords}', trigger_keywords_str)
-        
-        # 替换脚本信息
-        test_script_content = test_script_content.replace('{script_info}', str(script_info))
-        
-        # 写入测试脚本
-        with open(test_script_path, 'w', encoding='utf-8') as f:
-            f.write(test_script_content)
-        
-        print(f"   ✅ 已创建测试脚本: {test_script_path.name}")
-        print(f"   📝 测试脚本包含: 触发条件检查 + 脚本执行测试")
-        
-        # 执行刚创建的测试脚本
-        print(f"\n🧪 运行新创建的测试脚本...")
-        cmd = [sys.executable, str(test_script_path)]
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
-        
-        if result.returncode == 0:
-            print(f"   ✅ 测试脚本执行成功")
-            self.audit_results['tests_passed'].append(test_script_path.name)
-        else:
-            print(f"   ❌ 测试脚本执行失败")
-            print(f"     错误: {result.stderr}")
-            self._fail(f"自动创建的测试脚本执行失败", 10)
-            self.audit_results['tests_failed'].append(test_script_path.name)
+        self.audit_results['score'] = total_score
 
     def _generate_audit_report(self):
         """生成审计报告"""
-        # 删除旧的审计报告，只保留最新的
-        if self.reports_dir.exists():
-            for old_report in self.reports_dir.glob("audit_report_*.md"):
-                old_report.unlink()
+        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        
+        # 删除旧报告（保持目录整洁）
+        for old_report in self.reports_dir.glob("audit_report_*.md"):
+            old_report.unlink()
         
         report_path = self.reports_dir / f"audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
         
-        # 生成改进建议
         improvement_suggestions = []
         
-        # 基于失败项生成改进建议
         for failed_item in self.audit_results['failed_checks']:
-            if "缺少 SKILL.md 文件" in failed_item:
-                improvement_suggestions.append("创建 SKILL.md 文件，包含必要的 YAML Front Matter 和标准章节")
-            elif "Front Matter: name 必须是 kebab-case 英文" in failed_item:
-                improvement_suggestions.append("修改 Front Matter 中的 name 字段，使用 kebab-case 格式的英文名称")
-            elif "Front Matter: description 必须使用 'WHEN...THEN' 格式" in failed_item:
-                improvement_suggestions.append("修改 Front Matter 中的 description 字段，使用 'WHEN 场景 THEN 动作' 格式")
-            elif "Front Matter: description 必须使用中文" in failed_item:
-                improvement_suggestions.append("在 Front Matter 的 description 中添加中文描述")
-            elif "H1 标题" in failed_item:
-                improvement_suggestions.append("添加中文 H1 标题，例如 '# 技能名称'")
-            elif "缺少标准章节" in failed_item:
-                improvement_suggestions.append("添加缺失的标准章节：Overview、Capabilities/Workflow/Index/Topics、Constraints、Resources、Verification")
-            elif "Overview 内容必须使用中文" in failed_item:
-                improvement_suggestions.append("在 Overview 章节中添加中文描述")
-            elif "scripts/ 缺少 README.md" in failed_item:
-                improvement_suggestions.append("在 scripts/ 目录中创建 README.md 文件，说明脚本用途")
-            elif "references/ 缺少 README.md" in failed_item:
-                improvement_suggestions.append("在 references/ 目录中创建 README.md 文件，说明参考文档")
-            elif "assets/ 缺少 README.md" in failed_item:
-                improvement_suggestions.append("在 assets/ 目录中创建 README.md 文件，说明资源文件")
-            elif "assets/" in failed_item and "缺少 README.md" in failed_item:
-                improvement_suggestions.append(f"在 {failed_item.split(' ')[0]} 目录中创建 README.md 文件")
+            if "缺少 SKILL.md" in failed_item:
+                improvement_suggestions.append("创建 SKILL.md 文件")
+            elif "Front Matter: name" in failed_item:
+                improvement_suggestions.append("修改 name 字段为 kebab-case 英文，不超过 64 字符")
+            elif "Front Matter: description" in failed_item:
+                improvement_suggestions.append("使用 'WHEN...THEN' 格式描述，包含中文，不超过 1024 字符")
+            elif "缺少必需章节" in failed_item:
+                improvement_suggestions.append("添加必需章节：When to Use、Step-by-Step Instructions、⚠️ CRITICAL: Constraints & Boundaries、Verification")
+            elif "缺少技能规范" in failed_item:
+                improvement_suggestions.append("在 Resources 章节添加技能规范（唯一真理源）链接")
+            elif "过长内容块" in failed_item:
+                improvement_suggestions.append("精简过长内容，迁移到 references/")
             elif "测试脚本" in failed_item:
-                improvement_suggestions.append("确保测试脚本能够正常执行，修复脚本中的错误")
+                improvement_suggestions.append("修复测试脚本中的错误")
+            elif "缺少必需目录" in failed_item:
+                improvement_suggestions.append("创建缺少的必需目录")
+            elif "缺少必需文件" in failed_item:
+                improvement_suggestions.append("创建缺少的必需文件")
+            elif "references/ 目录不应包含" in failed_item:
+                improvement_suggestions.append("将脚本文件从 references/ 目录移至 scripts/")
+            elif "scripts/ 目录不应包含" in failed_item:
+                improvement_suggestions.append("将文档从 scripts/ 目录移至 references/")
+            elif "测试脚本不应放在" in failed_item:
+                improvement_suggestions.append("将测试脚本从 scripts/ 移至 tests/ 目录")
+            elif "缺少 requirements.txt" in failed_item:
+                improvement_suggestions.append("创建 requirements.txt 依赖文档")
             else:
                 improvement_suggestions.append(f"修复：{failed_item}")
         
-        # 基于警告生成改进建议
         for warning in self.audit_results['warnings']:
-            if "发现绝对路径引用" in warning:
-                improvement_suggestions.append("将绝对路径引用改为相对路径")
+            if "发现绝对路径" in warning:
+                improvement_suggestions.append("将绝对路径改为相对路径")
             elif "未找到测试脚本" in warning:
-                improvement_suggestions.append("添加 test_*.py 测试脚本，覆盖所有功能点")
+                improvement_suggestions.append("添加 test_*.py 测试脚本")
             else:
                 improvement_suggestions.append(f"注意：{warning}")
+        
+        # 确定评分等级
+        score = self.audit_results['score']
+        if score >= 95:
+            grade = "🎉 优秀"
+        elif score >= 80:
+            grade = "✅ 良好"
+        else:
+            grade = "❌ 需改进"
         
         with open(report_path, 'w', encoding='utf-8') as f:
             f.write(f"# SKILL 审计报告: {self.skill_name}\n\n")
             f.write(f"**审计时间**: {self.audit_results['audit_date']}\n")
-            f.write(f"**总分**: {self.audit_results['score']}/100\n\n")
+            f.write(f"**协议版本**: 组织增强版\n")
+            f.write(f"**总分**: {score}/100\n\n")
+            f.write(f"**评分等级**: {grade}\n\n")
             
-            # 添加评分等级
-            if self.audit_results['score'] >= 90:
-                f.write("**评分等级**: 🎉 优秀\n")
-            elif self.audit_results['score'] >= 80:
-                f.write("**评分等级**: ✅ 良好\n")
-            elif self.audit_results['score'] >= 70:
-                f.write("**评分等级**: ⚠️ 一般\n")
+            # 闭环验证状态
+            if score == 100 and not self.audit_results['tests_failed']:
+                f.write("**闭环状态**: ✅ 闭环验证通过\n\n")
             else:
-                f.write("**评分等级**: ❌ 需改进\n")
-            f.write("\n")
+                f.write("**闭环状态**: ❌ 未完成闭环验证（需达到 100/100 且全量测试通过）\n\n")
             
             f.write("## ✅ 通过项\n\n")
             for item in self.audit_results['passed_checks']:
@@ -626,7 +1005,14 @@ if __name__ == "__main__":
             for item in self.audit_results['warnings']:
                 f.write(f"- {item}\n")
             
-            # 添加测试结果
+            # 文档分类分析
+            if self.audit_results['notes']:
+                f.write("\n## 📁 文档分类分析\n")
+                for note in self.audit_results['notes']:
+                    f.write(f"\n### {note['title']}\n")
+                    for item in note['items']:
+                        f.write(f"{item}\n")
+            
             if self.audit_results['tests_passed'] or self.audit_results['tests_failed']:
                 f.write("\n## 🧪 测试结果\n\n")
                 if self.audit_results['tests_passed']:
@@ -638,7 +1024,6 @@ if __name__ == "__main__":
                     for test in self.audit_results['tests_failed']:
                         f.write(f"- {test}\n")
                 
-                # 添加测试详细过程
                 if 'test_details' in self.audit_results and self.audit_results['test_details']:
                     f.write("\n### 📋 测试详细过程\n")
                     for detail in self.audit_results['test_details']:
@@ -649,7 +1034,11 @@ if __name__ == "__main__":
                         if detail['stderr']:
                             f.write("**错误**:\n```\n{}\n```\n".format(detail['stderr']))
             
-            # 添加改进建议
+            if self.audit_results['fixes_applied']:
+                f.write("\n## 🔧 自动修复\n\n")
+                for fix in self.audit_results['fixes_applied']:
+                    f.write(f"- {fix}\n")
+            
             if improvement_suggestions:
                 f.write("\n## 📝 改进建议\n\n")
                 for i, suggestion in enumerate(improvement_suggestions, 1):
@@ -657,9 +1046,21 @@ if __name__ == "__main__":
             else:
                 f.write("\n## 📝 改进建议\n\n")
                 f.write("- 暂无改进建议，技能已符合所有标准\n")
+            
+            # 闭环验证提示
+            if score < 100 or self.audit_results['tests_failed']:
+                f.write("\n## ⚠️ 闭环验证未完成\n\n")
+                f.write("根据组织协议要求，必须达到以下条件才算完成：\n")
+                f.write("- 审计得分 = 100/100\n")
+                f.write("- 全量测试通过（所有测试脚本退出码为 0）\n")
+                f.write("\n请修复上述问题后重新执行审计。\n")
         
         print(f"\n📊 审计报告已保存: {report_path}")
-        print(f"最终得分: {self.audit_results['score']}/100")
+        print(f"最终得分: {score}/100")
+        if score == 100 and not self.audit_results['tests_failed']:
+            print("✅ 闭环验证通过！")
+        else:
+            print("❌ 未完成闭环验证（需达到 100/100 且全量测试通过）")
 
     def _pass(self, message):
         self.audit_results['passed_checks'].append(message)
@@ -674,117 +1075,18 @@ if __name__ == "__main__":
     def _has_chinese(self, text):
         return bool(re.search(r'[\u4e00-\u9fff]', text))
 
-    def _check_references_content(self, content, skill_md_path):
-        """检查SKILL.md中是否包含应该放在references目录的内容"""
-        # 需要迁移到references的内容类型及对应的文件名
-        # 原则：SKILL.md 应保持简洁，详细的操作指南、最佳实践、示例等应放在 references 中
-        # 注意：标准章节（Overview、Capabilities、Constraints、Resources、Verification）不应被迁移
-        # 这些标准章节是SKILL.md的核心组成部分，应保留在SKILL.md中
-        
-        # 标准章节列表 - 这些章节不应被迁移
-        standard_sections = ['Overview', 'Capabilities', 'Constraints', 'Resources', 'Verification']
-        
-        reference_patterns = [
-            # 1. 详细步骤说明 (Step-by-Step Instructions)
-            (r'^##\s+Step-by-Step Instructions.*$(.*?)(?=^##|\Z)', '操作指南', 'operation-guide.md'),
-            # 2. 最佳实践 (Best Practices)
-            (r'^##\s+Best Practices.*$(.*?)(?=^##|\Z)', '最佳实践', 'best-practices.md'),
-            # 3. 示例 (Examples)
-            (r'^##\s+Examples.*$(.*?)(?=^##|\Z)', '使用示例', 'examples.md'),
-            # 4. 脚本参考 (Script Reference)
-            (r'^##\s+Script Reference.*$(.*?)(?=^##|\Z)', '脚本参考', 'script-reference.md'),
-            # 5. 评估标准
-            (r'^###.*评估标准.*$(.*?)(?=^###|^##|\Z)', '评估标准', 'evaluation-standards.md'),
-            # 6. 审计逻辑
-            (r'^##\s+Audit Logic.*$(.*?)(?=^##|\Z)', '审计逻辑', 'audit-logic.md'),
-            # 7. 审计报告模板
-            (r'^###.*审计报告模板.*$(.*?)(?=^##|\Z)', '审计报告模板', 'report-template.md'),
-            # 8. 详细的架构设计说明
-            (r'^##\s+Architecture.*$(.*?)(?=^##|\Z)', '架构设计', 'architecture.md'),
-            # 9. 详细的API文档
-            (r'^##\s+API.*$(.*?)(?=^##|\Z)', 'API文档', 'api-reference.md'),
-            # 10. 详细的When to Use
-            (r'^##\s+When to Use.*$(.*?)(?=^##|\Z)', '使用时机', 'when-to-use.md'),
-        ]
-
-        references_content = []
-        content_to_remove = []
-        files_to_create = {}
-        
-        # 检查各种应该迁移的内容
-        for pattern, title, filename in reference_patterns:
-            match = re.search(pattern, content, re.MULTILINE | re.DOTALL)
-            if match:
-                match_content = match.group(0)
-                # 检查是否是标准章节（标准章节不应迁移）
-                is_standard_section = False
-                for section in standard_sections:
-                    if f'## {section}' in match_content:
-                        is_standard_section = True
-                        break
-                
-                if not is_standard_section:
-                    # 检查内容长度，超过500字符的详细内容应该迁移
-                    if len(match_content) > 500:
-                        references_content.append((title, match_content, filename))
-                        content_to_remove.append(match_content)
-                        if filename not in files_to_create:
-                            files_to_create[filename] = []
-                        files_to_create[filename].append((title, match_content))
-        
-        if references_content:
-            # 创建references目录
-            refs_dir = self.skill_path / "references"
-            refs_dir.mkdir(exist_ok=True)
-            
-            # 为每个类型创建独立的文件
-            migrated_files = []
-            for filename, items in files_to_create.items():
-                file_path = refs_dir / filename
-                # 如果文件已存在，跳过（不覆盖现有文件）
-                if file_path.exists():
-                    self.audit_results['notes'].append(f"文件 {filename} 已存在，跳过创建")
-                    continue
-                with open(file_path, 'w', encoding='utf-8') as f:
-                    f.write(f"# {items[0][0]}\n\n")
-                    for title, ref_content in items:
-                        f.write(f"{ref_content}\n\n")
-                migrated_files.append(filename)
-            
-            # 更新SKILL.md内容，用引用替换详细内容
-            updated_content = content
-            first_file = list(files_to_create.keys())[0] if files_to_create else ""
-            for content_block in content_to_remove:
-                # 保留章节标题，只替换详细内容
-                title_match = re.match(r'^##\s+\w+', content_block)
-                if title_match:
-                    title_text = title_match.group(0)
-                    updated_content = updated_content.replace(content_block, f"{title_text}\n\n详细内容请参考 [references/{first_file}](references/{first_file})")
-                else:
-                    updated_content = updated_content.replace(content_block, f"详细内容请参考 [references/{first_file}](references/{first_file})")
-            
-            # 写回SKILL.md
-            with open(skill_md_path, 'w', encoding='utf-8') as f:
-                f.write(updated_content)
-            
-            if migrated_files:
-                self._fail(f"SKILL.md 包含应放在 references 目录的详细内容（操作指南、最佳实践、示例等），已自动迁移到: {', '.join(migrated_files)}", 20)
-                for filename in migrated_files:
-                    self.audit_results['fixes_applied'].append(f"迁移内容到 references/{filename}")
-        else:
-            self._pass("SKILL.md 内容组织合理，无需要迁移到 references 的内容")
-
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="审计 SKILL 合规性")
+    parser = argparse.ArgumentParser(description="审计 SKILL 合规性 (组织增强版)")
     parser.add_argument("--target", required=True, help="SKILL 路径")
     args = parser.parse_args()
     
     auditor = SkillAuditor(args.target)
     results = auditor.audit_skill()
     
-    sys.exit(0 if results['score'] >= 80 else 1)
+    # 强制：未达 100 分返回非零退出码
+    sys.exit(0 if (results['score'] == 100 and not results['tests_failed']) else 1)
 
 
 if __name__ == "__main__":
