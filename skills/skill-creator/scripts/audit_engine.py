@@ -263,10 +263,11 @@ class SkillAuditor:
             else:
                 self._warn(f"建议创建 '{doc_path}'（{description}）")
         
-        # 文档分类分析
-        self._analyze_document_classification()
-        
+        # 先设置文档完整性评分项
         self.score_items["doc_integrity"]["passed"] = all_passed
+        
+        # 文档分类分析（可能会覆盖为 False）
+        self._analyze_document_classification()
     
     def _analyze_document_classification(self):
         """分析 references/ 目录下的文档分类，识别冗余和需要归并的文档"""
@@ -275,60 +276,141 @@ class SkillAuditor:
             return
         
         docs = list(refs_dir.glob("*.md"))
-        if not docs:
+        json_docs = list(refs_dir.glob("*.json"))
+        all_docs = docs + json_docs
+        
+        if not all_docs:
             return
+        
+        has_errors = False
         
         # 文档分类分析
         keep_docs = []
         merge_docs = []
         delete_docs = []
+        doc_analysis = []
+        
+        # 定义文档职责说明
+        doc_responsibilities = {
+            'specs.md': '标准规范文档（唯一真理源），定义技能的核心规则和边界约束',
+            'specs-audit.md': '审计评分细则，定义审计评分标准和报告格式',
+            'specs-closure-checklist.md': '闭环验证检查清单，定义验证步骤和通过标准',
+            'script-reference.md': '脚本参考文档，说明每个脚本的功能和用法',
+            'memory-architecture.md': '记忆体架构设计文档，描述三层记忆结构和数据流转',
+            'memory-schema.json': '记忆体数据结构 Schema，用于验证记忆文件格式',
+            'experience-record-standard.md': '经验记录标准规范，定义经验记录的格式和约束',
+            'memory-best-practices.md': '记忆管理最佳实践，建议整合到 specs.md',
+            'constraints.md': '边界约束文档，建议整合到 specs.md',
+            'operation-guide.md': '操作指南，建议整合到 script-reference.md'
+        }
         
         # 定义文档分类规则
-        for doc in docs:
+        for doc in all_docs:
             name = doc.name.lower()
+            full_name = doc.name
             
             # 核心规范文档 - 保留
             if name in ['specs.md', 'specs-audit.md', 'specs-closure-checklist.md']:
-                keep_docs.append(f"- `{name}` - 核心规范文档")
+                responsibility = doc_responsibilities.get(full_name, '核心规范文档')
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '必需',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
                 continue
             
             # 脚本参考 - 保留
             if name == 'script-reference.md':
-                keep_docs.append(f"- `{name}` - 脚本参考文档")
+                responsibility = doc_responsibilities.get(full_name, '脚本参考文档')
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '必需',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
                 continue
             
             # 架构设计文档 - 保留
             if 'architecture' in name or 'design' in name:
-                keep_docs.append(f"- `{name}` - 架构设计文档")
+                responsibility = doc_responsibilities.get(full_name, '架构设计文档')
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '有效',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
                 continue
             
             # Schema 文件 - 保留
             if doc.suffix == '.json':
-                keep_docs.append(f"- `{name}` - Schema 文件")
+                responsibility = doc_responsibilities.get(full_name, 'Schema 文件')
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '有效',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
                 continue
             
-            # README.md 在子目录 - 建议删除或归并
+            # README.md 在子目录 - 必须删除
             if name == 'readme.md':
-                delete_docs.append(f"- `{name}` - 子目录不应有 README.md，建议删除或归并到根目录")
+                delete_docs.append(f"- `{full_name}` - 子目录不应有 README.md，必须删除")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '冗余',
+                    'responsibility': '子目录不应存在 README.md',
+                    'action': '删除'
+                })
+                self._fail(f"子目录 {doc.parent.name}/ 中不应存在 README.md，应删除", 5)
+                has_errors = True
                 continue
             
             # 重复的最佳实践文档 - 建议归并
             if 'best-practices' in name or 'best_practices' in name:
-                merge_docs.append(f"- `{name}` - 最佳实践内容，建议归并到 specs.md")
+                merge_docs.append(f"- `{full_name}` - 最佳实践内容，建议归并到 specs.md")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '可整合',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '归并到 specs.md'
+                })
                 continue
             
             # 操作指南 - 建议归并到 script-reference.md
             if 'guide' in name or 'operation' in name or 'how-to' in name:
-                merge_docs.append(f"- `{name}` - 操作指南，建议归并到 script-reference.md")
+                merge_docs.append(f"- `{full_name}` - 操作指南，建议归并到 script-reference.md")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '可整合',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '归并到 script-reference.md'
+                })
                 continue
             
             # 约束文档 - 建议归并到 specs.md
             if 'constraints' in name:
-                merge_docs.append(f"- `{name}` - 约束内容，建议归并到 specs.md")
+                merge_docs.append(f"- `{full_name}` - 约束内容，建议归并到 specs.md")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '可整合',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '归并到 specs.md'
+                })
                 continue
             
             # 默认保留
-            keep_docs.append(f"- `{name}` - 其他参考文档")
+            keep_docs.append(f"- `{full_name}` - 其他参考文档")
+            doc_analysis.append({
+                'name': full_name,
+                'category': '有效',
+                'responsibility': '其他参考文档',
+                'action': '保留'
+            })
         
         # 添加到审计结果
         if keep_docs:
@@ -353,6 +435,10 @@ class SkillAuditor:
                 'items': delete_docs
             })
             self._warn(f"发现 {len(delete_docs)} 个冗余文档")
+        
+        # 如果检测到错误，更新文档完整性评分项
+        if has_errors:
+            self.score_items["doc_integrity"]["passed"] = False
 
     def _check_skill_md_v370(self):
         """检查SKILL.md文件内容是否符合组织协议标准"""
@@ -371,6 +457,7 @@ class SkillAuditor:
             self._warn(f"SKILL.md 超过推荐的 150 行（当前 {len(lines)} 行）")
 
         # ========== 1. Front Matter Check ==========
+        frontmatter_passed = True
         yaml_match = re.search(r'^---\n(.*?)\n---', content, re.DOTALL | re.MULTILINE)
         if yaml_match:
             try:
@@ -382,21 +469,26 @@ class SkillAuditor:
                     self._pass("Front Matter: name 符合 kebab-case 英文且不超过 64 字符")
                 else:
                     self._fail("Front Matter: name 必须是 kebab-case 英文，最多 64 字符", 5)
+                    frontmatter_passed = False
                 
                 # Check Description (WHEN...THEN format + Chinese, 1-1024 chars)
                 desc = fm.get('description', '')
                 desc_length = len(desc)
                 if desc_length == 0:
                     self._fail("Front Matter: description 不能为空", 5)
+                    frontmatter_passed = False
                 elif desc_length > 1024:
                     self._fail(f"Front Matter: description 超过 1024 字符（当前 {desc_length} 字符）", 5)
+                    frontmatter_passed = False
                 elif "WHEN" in desc and "THEN" in desc:
                     if self._has_chinese(desc):
                         self._pass("Front Matter: description 使用 WHEN...THEN 格式且包含中文")
                     else:
                         self._fail("Front Matter: description 必须包含中文", 5)
+                        frontmatter_passed = False
                 else:
                     self._fail("Front Matter: description 必须使用 'WHEN...THEN' 格式", 5)
+                    frontmatter_passed = False
                 
                 # Check Version (SemVer)
                 version = fm.get('version', '')
@@ -407,10 +499,12 @@ class SkillAuditor:
                 
             except yaml.YAMLError:
                 self._fail("Front Matter: YAML 格式错误", 10)
+                frontmatter_passed = False
         else:
             self._fail("缺少 YAML Front Matter", 10)
+            frontmatter_passed = False
         
-        self.score_items["frontmatter"]["passed"] = True
+        self.score_items["frontmatter"]["passed"] = frontmatter_passed
 
         # ========== 2. H1 Title Check (Must be Chinese) ==========
         h1_match = re.search(r'^#\s+(.+)$', content, re.MULTILINE)
@@ -507,6 +601,7 @@ class SkillAuditor:
                 self._fail("Verification 章节为空，必须定义验收标准", 10)
 
         # ========== 8. 文字密度扫描（跳过 Front Matter） ==========
+        content_quality_passed = True
         content_body = content
         yaml_end = content.find('\n---\n')
         if yaml_end != -1:
@@ -535,9 +630,10 @@ class SkillAuditor:
             if char_count > 500 and not has_action:
                 original_lines = content[:content.find(content_body)].count('\n') if content_body != content else 0
                 self._fail(f"✗ 发现过长内容块（第{original_lines + block_start + 1}-{original_lines + i + 1}行，{char_count}字符），且不含执行动作，必须迁移到 references/", 10)
+                content_quality_passed = False
                 char_count = 0
         
-        self.score_items["content_quality"]["passed"] = True
+        self.score_items["content_quality"]["passed"] = content_quality_passed
 
         # ========== 9. 路径引用检查 ==========
         abs_path_pattern = r'\b[A-Za-z]:\\|\/home\/|\/Users\/'
@@ -545,67 +641,6 @@ class SkillAuditor:
             self._warn("发现绝对路径引用，建议使用相对路径")
         else:
             self._pass("✓ 使用相对路径引用")
-
-    def _check_document_integrity(self):
-        """检查关键文档完整性和内容分离原则"""
-        all_passed = True
-        
-        refs_dir = self.skill_path / "references"
-        if not refs_dir.exists():
-            return
-        
-        # 检查关键文档是否存在
-        key_docs = [
-            ('specs.md', '标准规范文档', True),
-            ('specs-audit.md', '审计报告规范', False),
-            ('specs-closure-checklist.md', '闭环验证检查清单', False)
-        ]
-        
-        for doc_name, desc, required in key_docs:
-            doc_path = refs_dir / doc_name
-            if doc_path.exists():
-                self._pass(f"✓ {desc} 存在: {doc_name}")
-            elif required:
-                self._fail(f"✗ 缺少必需文档 '{doc_name}'（{desc}）", 5)
-                all_passed = False
-            else:
-                self._warn(f"建议创建 '{doc_name}'（{desc}）")
-        
-        # 检查 specs.md 是否包含标准规范内容
-        specs_path = refs_dir / "specs.md"
-        if specs_path.exists():
-            with open(specs_path, 'r', encoding='utf-8') as f:
-                specs_content = f.read()
-            
-            # 检查是否包含边界约束内容
-            if '约束' in specs_content or '边界' in specs_content or '禁止' in specs_content or '必须' in specs_content:
-                self._pass("✓ specs.md 包含边界约束内容")
-            else:
-                self._warn("specs.md 建议包含边界约束和标准规范内容")
-        
-        # 检查文档内容是否混合
-        # specs.md 不应包含审计评分细则
-        audit_keywords = ['评分', '审计', '得分', '测试', '通过', '失败']
-        checklist_keywords = ['检查', '清单', '验证', '步骤', '完成']
-        
-        if specs_path.exists():
-            with open(specs_path, 'r', encoding='utf-8') as f:
-                specs_content = f.read()
-            
-            audit_count = sum(1 for kw in audit_keywords if kw in specs_content)
-            if audit_count > 5:
-                self._warn("specs.md 包含较多审计相关内容，建议将审计细则移至 specs-audit.md")
-        
-        # 检查 specs-audit.md 不应包含技能标准规范
-        audit_path = refs_dir / "specs-audit.md"
-        if audit_path.exists():
-            with open(audit_path, 'r', encoding='utf-8') as f:
-                audit_content = f.read()
-            
-            if '目录结构' in audit_content and '规范' in audit_content:
-                self._warn("specs-audit.md 建议只包含审计评分细则，技能规范应放在 specs.md")
-        
-        self.score_items["doc_integrity"]["passed"] = all_passed
 
     def _check_script_quality_and_dependencies(self):
         """检查脚本质量和依赖文档"""
@@ -914,12 +949,19 @@ class SkillAuditor:
 
     def _calculate_score(self):
         """根据评分细则计算最终得分"""
+        # 记录当前已扣减的分数（来自 _fail() 和 _warn()）
+        deductions = 100 - self.audit_results['score']
+        
+        # 基于 score_items 计算基础分数
         total_score = 0
         for item, config in self.score_items.items():
             if config["passed"]:
                 total_score += config["score"]
         
-        self.audit_results['score'] = total_score
+        # 应用额外扣减（警告和失败的扣减）
+        total_score = max(0, total_score - deductions)
+        
+        self.audit_results['score'] = round(total_score, 1)
 
     def _generate_audit_report(self):
         """生成审计报告"""
@@ -1008,8 +1050,51 @@ class SkillAuditor:
             # 文档分类分析
             if self.audit_results['notes']:
                 f.write("\n## 📁 文档分类分析\n")
+                
+                # 详细职责分析表格
+                f.write("\n### 文件清单与职责分析\n")
+                f.write("\n| 文件 | 状态 | 职责说明 | 建议操作 |\n")
+                f.write("|------|------|----------|----------|\n")
+                
                 for note in self.audit_results['notes']:
-                    f.write(f"\n### {note['title']}\n")
+                    for item in note['items']:
+                        # 解析项目
+                        if '`' in item:
+                            # 提取文件名（去除前面的 - 符号）
+                            filename_start = item.find('`')
+                            filename_end = item.find('`', filename_start + 1)
+                            if filename_start > 0 and filename_end > filename_start:
+                                filename = item[filename_start + 1:filename_end]
+                                description = item[filename_end + 1:].strip('- ')
+                                
+                                # 确定状态和建议
+                                if '必需' in description or '核心规范' in description or '脚本参考' in description:
+                                    status = '✅ 必需'
+                                    action = '保留'
+                                elif '架构设计' in description or 'Schema' in description or '其他参考' in description:
+                                    status = '✅ 有效'
+                                    action = '保留'
+                                elif '建议归并' in description:
+                                    status = '⚠️ 可整合'
+                                    if 'specs.md' in description:
+                                        action = '归并到 specs.md'
+                                    elif 'script-reference.md' in description:
+                                        action = '归并到 script-reference.md'
+                                    else:
+                                        action = '归并到主文档'
+                                elif '必须删除' in description:
+                                    status = '❌ 冗余'
+                                    action = '删除'
+                                else:
+                                    status = '✅ 有效'
+                                    action = '保留'
+                                
+                                f.write(f"| `{filename}` | {status} | {description} | {action} |\n")
+                
+                # 分类汇总
+                f.write("\n### 分类汇总\n")
+                for note in self.audit_results['notes']:
+                    f.write(f"\n#### {note['title']}\n")
                     for item in note['items']:
                         f.write(f"{item}\n")
             
@@ -1071,6 +1156,7 @@ class SkillAuditor:
 
     def _warn(self, message):
         self.audit_results['warnings'].append(message)
+        self.audit_results['score'] -= 0.5
 
     def _has_chinese(self, text):
         return bool(re.search(r'[\u4e00-\u9fff]', text))
