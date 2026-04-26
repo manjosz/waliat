@@ -115,12 +115,53 @@
 4. 检查文件权限和访问控制
 5. 分析系统性能瓶颈
 
-## 4. 参考资料
+## 4. 操作指南
+
+### 4.1 创建记忆体架构
+
+使用 `create_memory_structure.py` 脚本创建标准的三层记忆体架构：
+
+```bash
+# 为特定 Agent 创建记忆体架构
+python .walilns/skills/memory-management/scripts/create_memory_structure.py --agent-name "SoloPark-高级架构师"
+
+# 指定自定义路径
+python .walilns/skills/memory-management/scripts/create_memory_structure.py --agent-name "SoloPark-高级架构师" --path "custom/path/"
+```
+
+### 4.2 迁移记忆系统
+
+使用 `migrate_memory.py` 脚本将旧的 MEMORY.md 文件迁移到新架构：
+
+```bash
+# 迁移旧记忆系统
+python .walilns/skills/memory-management/scripts/migrate_memory.py --source "MEMORY.md" --target "memory/"
+```
+
+### 4.3 验证记忆系统
+
+使用 `validate_memory.py` 脚本验证记忆系统的完整性：
+
+```bash
+# 验证记忆系统
+python .walilns/skills/memory-management/scripts/validate_memory.py --path "memory/"
+```
+
+### 4.4 优化记忆系统
+
+使用 `optimize_memory.py` 脚本优化记忆系统性能：
+
+```bash
+# 优化记忆系统
+python .walilns/skills/memory-management/scripts/optimize_memory.py --path "memory/"
+```
+
+## 5. 参考资料
 
 - [JSON Schema 规范](https://json-schema.org/)
 - [Markdown 语法指南](https://www.markdownguide.org/)
 
-## 5. 维护信息
+## 6. 维护信息
 
 - **维护者**：SoloPark-高级架构师
 - **更新频率**：根据需要定期更新

@@ -18,12 +18,17 @@ references 目录用于存放记忆管理技能的参考资料和详细规范文
 - **功能**：提供记忆管理的最佳实践和建议
 - **用途**：指导用户如何高效使用和维护记忆系统
 
+### experience-record-standard.md
+- **功能**：定义经验记录的标准规范和约束边界
+- **用途**：指导 Agent 执行任务时的经验记录格式，确保错误追踪和经验沉淀的标准化
+
 ## 目录结构
 
 ```
 references/
-├── README.md                 # 本目录说明文件
-├── memory-architecture.md    # 记忆体架构设计文档
-├── memory-schema.json        # 记忆体数据结构 Schema
-└── memory-best-practices.md  # 记忆管理最佳实践
+├── README.md                      # 本目录说明文件
+├── memory-architecture.md         # 记忆体架构设计文档
+├── memory-schema.json             # 记忆体数据结构 Schema
+├── memory-best-practices.md       # 记忆管理最佳实践
+└── experience-record-standard.md  # 经验记录标准规范
 ```
