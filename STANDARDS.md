@@ -260,7 +260,9 @@ def hello():
 ├── README.md              # 体系总纲
 ├── STANDARDS.md           # 项目标准
 ├── agents/                # Agent 定义
-├── rules/                 # 规则基准
+├── specs/                 # 技术规范（如何写/如何实现）
+├── standards/             # 行业标准（必须一致的要求）
+├── rules/                 # 验证规则（是否符合要求）
 ├── workflows/             # 标准工作流
 ├── swarms/                # 智能体蜂群
 ├── knowledge/             # 领域知识
@@ -276,24 +278,37 @@ def hello():
 | 目录 | 功能说明 | 允许内容 | 禁止内容 | 使用场景 | 边界冲突解决 |
 |:---|:---|:---|:---|:---|:---|
 | **agents/** | Agent 角色定义与行为约束 | Markdown 定义、`.meta/` 配置 | 可执行代码、数据文件 | 定义 Agent 角色、行为约束、触发条件 | 存储 Agent 运行时数据、日志 → 移至 records/ |
-| **rules/** | CBS 规范标准文档 | CBS-*.md 规范文档 | 可执行代码、业务数据 | 定义 CBS 规范、评分标准、约束条件 | 存储审计报告、运行记录 → 移至 records/ |
+| **specs/** | 定义结构与格式的技术规范 | CBS-*.md 规范文档、结构模板 | 可执行代码、业务数据 | 定义如何写/如何实现的技术规范、文档结构、代码组织 | 行业标准、协议规范 → 移至 standards/ |
+| **standards/** | 由权威机构制定的行业统一准则 | 协议标准、数据格式标准、接口规范 | 项目特定规范、可执行代码 | 定义行业必须一致的要求、协议标准、数据格式 | 项目特定规范 → 移至 specs/ |
+| **rules/** | 可执行的具体判断逻辑 | 验证脚本、自动检查工具、automation/ | 纯规范文档（移至 specs/） | 定义是否符合要求、验证逻辑、自动检查 | 规范定义 → 移至 specs/ |
 | **skills/** | Skill 技能定义与脚本 | SKILL.md、scripts/、references/、assets/ | 非 Python 脚本、敏感数据 | 定义 Skill 能力、工作流、脚本工具 | 存储运行时状态、缓存 → 移至 records/ |
 | **scripts/** | 项目级自动化脚本 | Python 脚本 (.py)、requirements.txt | Shell/Batch/PowerShell | 项目级维护脚本、CI/CD 脚本 | Skill 专用脚本 → 移至 skills/{name}/scripts/ |
-| **knowledge/** | 领域知识与参考资料 | Markdown 文档、示例代码片段 | 可执行脚本、生产数据 | 领域知识、技术文档、参考资料 | 项目规范、CBS 标准 → 移至 rules/ |
-| **records/** | 运行记录与审计报告 | 审计报告、会话日志、运行数据 | 可执行代码、敏感配置 | 审计报告、会话日志、运行记录 | 规范文档、配置文件 → 移至 rules/ |
+| **knowledge/** | 领域知识与参考资料 | Markdown 文档、示例代码片段 | 可执行脚本、生产数据 | 领域知识、技术文档、参考资料 | 项目规范、CBS 标准 → 移至 specs/ |
+| **records/** | 运行记录与审计报告 | 审计报告、会话日志、运行数据 | 可执行代码、敏感配置 | 审计报告、会话日志、运行记录 | 规范文档、配置文件 → 移至 specs/ |
 | **workflows/** | 标准工作流定义 | 工作流 Markdown 文档 | 可执行代码 | 定义跨 Agent/Skill 协作流程 | 单一 Skill 内部流程 → 移至 skills/{name}/ |
 | **swarms/** | 智能体蜂群配置 | 蜂群定义、协作规则 | 可执行代码 | 多 Agent 协作配置、蜂群行为定义 | 单一 Agent 定义 → 移至 agents/ |
 | **templates/** | 输出模板文件 | 模板 Markdown、配置模板 | 可执行代码、业务数据 | 文档模板、代码模板、配置模板 | 最终输出文档 → 直接输出 |
 | **tools/** | 工具安装与配置 | 安装脚本、工具配置 | 业务数据、敏感信息 | 第三方工具安装、环境配置 | 项目代码、业务逻辑 → 移至对应目录 |
+
+### 3.4 Specs vs Standards vs Rules 定位
+
+| 目录 | 定义 | 描述内容 | 定位原则 |
+|-----|------|---------|---------|
+| **specs/** | **定义结构与格式的技术规范** | 描述 **如何写/如何实现** | 告诉你"应该怎么做才对" |
+| **standards/** | **由权威机构制定的行业统一准则** | 描述 **行业必须一致的要求** | 告诉你"必须这么做才符合行业" |
+| **rules/** | **可执行的具体判断逻辑** | 描述 **是否符合要求** | 自动检查你"做得对不对" |
 
 ### 3.5 归档规则
 
 | 文件类型 | 归档位置 | 命名规则 |
 |:---|:---|:---|
 | Agent 定义 | agents/ | `{name}-agent.md` 或 `{name}/{name}.md` |
-| CBS 规范 | rules/baselines/{领域}/ | `CBS-{中文描述}.md` |
+| CBS 规范 | specs/{领域}/ | `CBS-{中文描述}.md` |
+| 技术规范 | specs/{领域}/ | `{描述}.md` |
+| 行业标准 | standards/{领域}/ | `{标准名称}.md` |
 | Skill 定义 | skills/{skill-name}/ | `SKILL.md` |
 | Skill 脚本 | skills/{skill-name}/scripts/ | `snake_case.py` |
+| 验证脚本 | rules/automation/linters/ | `snake_case.py` |
 | 项目脚本 | scripts/ | `snake_case.py` |
 | 领域知识 | knowledge/{领域}/ | `{主题}.md` |
 | 审计报告 | records/audit_reports/ | `审计报告_{对象}_{日期}.md` |
