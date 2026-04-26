@@ -3,11 +3,24 @@
 """
 skill-creator Skill 测试脚本
 验证 skill-creator 的核心功能
+高度跨平台支持：Windows、Linux、macOS
 """
 
 import sys
 import subprocess
+import platform
 from pathlib import Path
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 SCRIPTS_DIR = Path(__file__).parent.parent / "scripts"
 

@@ -1,15 +1,15 @@
 ---
-name: lns-project-standards
-description: LNS (LLM-Native Standards) 体系的项目级通用工程标准规范，定义编码、命名、文件格式等
+name: panggou-project-standards
+description: PANGGOU (LLM-Native Agent System) 体系的项目级通用工程标准规范，定义编码、命名、文件格式等
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: PANGGOU v1.0+
 status: Active
-effective_date: 2026-02-12
+effective_date: 2026-04-26
 ---
 
-# LNS 项目标准规范 (LNS Project Standards)
+# PANGGOU 项目标准规范 (PANGGOU Project Standards)
 
-**适用范围**: LNS 体系所有项目
+**适用范围**: PANGGOU 体系所有项目
 
 ---
 
@@ -68,9 +68,9 @@ effective_date: 2026-02-12
 
 信息只在一个地方定义，其他地方通过引用获取，严禁重复定义。
 
-### 1.4 LNS 至上原则
+### 1.4 PANGGOU 至上原则
 
-**强制**：所有操作必须严格遵守 LNS 体系定义的标准与约束。
+**强制**：所有操作必须严格遵守 PANGGOU 体系定义的标准与约束。
 
 ### 1.5 脚本与文档分离
 
@@ -398,7 +398,7 @@ effective_date: 2026-02-12
 
 | 规范        | 路径                                                                   |
 | :-------- | :------------------------------------------------------------------- |
-| LNS 体系总纲  | [README.md](./README.md)                                             |
+| PANGGOU 体系总纲  | [README.md](./README.md)                                             |
 | Agent 规范  | [specs/大模型规范/CBS-Agent.md](./specs/大模型规范/CBS-Agent.md)               |
 | Skill 规范  | [specs/大模型规范/CBS-Agent-Skill.md](./specs/大模型规范/CBS-Agent-Skill.md)   |
 | Memory 规范 | [specs/大模型规范/CBS-Agent-Memory.md](./specs/大模型规范/CBS-Agent-Memory.md) |
@@ -482,7 +482,7 @@ effective_date: 2026-02-12
 在项目根目录创建 `.github/workflows/lint.yml`：
 
 ```yaml
-name: LNS 合规检查
+name: PANGGOU 合规检查
 on: [push, pull_request]
 
 jobs:
@@ -548,7 +548,7 @@ repos:
       - id: ruff-format
 ```
 
-### 9.4 新项目应用 LNS
+### 9.4 新项目应用 PANGGOU
 
 1. **复制项目模板**
    ```bash
@@ -606,7 +606,7 @@ repos:
 
 ```python
 #!/usr/bin/env python3
-"""LNS 合规检查脚本"""
+"""PANGGOU 合规检查脚本"""
 
 import sys
 from pathlib import Path

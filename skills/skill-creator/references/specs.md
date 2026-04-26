@@ -374,6 +374,11 @@ metadata:
 7. 必须目录（scripts/、references/、tests/、assets/、assets/data/、assets/data/audit_reports/、assets/examples/）必须存在。
 8. `scripts/script-reference.md` 和 `references/specs.md` 必须存在。
 9. 如果脚本有第三方依赖，必须在根目录创建 `requirements.txt` 文件。
+10. 所有脚本必须支持 Windows、Linux、macOS 三大平台，使用 `platform.system()` 检测平台。
+11. 脚本必须使用 UTF-8 编码，文件开头必须声明 `# -*- coding: utf-8 -*-`。
+12. 路径处理必须使用 `pathlib` 或统一正斜杠，禁止硬编码路径分隔符。
+13. 输出必须使用 UTF-8 编码，必须设置 `sys.stdout.reconfigure(encoding='utf-8')`。
+14. 执行外部命令时必须指定 `encoding='utf-8'` 参数。
 
 ### 8.2 禁止（MUST NOT）
 

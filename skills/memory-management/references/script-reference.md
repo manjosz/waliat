@@ -29,10 +29,10 @@
 **示例：**
 ```bash
 # 为特定 Agent 创建记忆体架构
-python scripts/create_memory_structure.py --agent-name "SoloPark-高级架构师"
+python scripts/create_memory_structure.py --agent-name "PANGGOU-高级架构师"
 
 # 指定自定义路径
-python scripts/create_memory_structure.py --agent-name "SoloPark-高级架构师" --path "custom/path/"
+python scripts/create_memory_structure.py --agent-name "PANGGOU-高级架构师" --path "custom/path/"
 ```
 
 **边界约束：**

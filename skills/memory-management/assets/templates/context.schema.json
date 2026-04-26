@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://solopark.solo/memory/context/v2.0.schema.json",
-  "title": "SoloPark Agent Context Memory Schema v2.0",
+  "title": "PANGGOU Agent Context Memory Schema v2.0",
   "description": "当前上下文记忆 v2.0 - 采用模块化目录结构",
   "type": "object",
 
@@ -101,7 +101,7 @@
       "properties": {
         "agent_name": {
           "type": "string",
-          "pattern": "^SoloPark-.+$",
+          "pattern": "^PANGGOU-.+$",
           "description": "Agent 名称"
         },
         "relationship": {
@@ -137,7 +137,7 @@
 
     "agent_name": {
       "type": "string",
-      "pattern": "^SoloPark-.+$",
+      "pattern": "^PANGGOU-.+$",
       "description": "Agent 名称"
     },
 

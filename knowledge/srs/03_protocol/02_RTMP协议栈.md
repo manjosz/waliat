@@ -411,12 +411,12 @@ Packet体系:
 - **SrsRtmpConnType位掩码**：高字节区分播放(0x01)/发布(0x02)，便于`is_publish()`快速判断
 - **iovec批量发送**：`SrsProtocol`使用`iovec`数组+`out_c0c3_caches_`堆分配优化chunk header缓存
 
-## 10. SoloPark参考
+## 10. PANGGOU参考
 
-- **SrsProtocol的Composite设计**比Inheritance更灵活，SoloPark可直接复用此模式
+- **SrsProtocol的Composite设计**比Inheritance更灵活，PANGGOU可直接复用此模式
 - **iovec批量发送+chunk header堆缓存**是高并发场景的关键优化，值得深入借鉴
-- **类型安全expect_message模板**消除了手动类型转换的风险，建议SoloPark采用类似设计
-- **26个Packet类的模板方法模式**清晰分离了序列化逻辑和协议语义，但类的数量较多，SoloPark可考虑用更紧凑的方案
+- **类型安全expect_message模板**消除了手动类型转换的风险，建议PANGGOU采用类似设计
+- **26个Packet类的模板方法模式**清晰分离了序列化逻辑和协议语义，但类的数量较多，PANGGOU可考虑用更紧凑的方案
 
 ---
 

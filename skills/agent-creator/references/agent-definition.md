@@ -252,7 +252,7 @@ bin
 
 | 平台配置字段 (Platform Field) | LNS Markdown 对应要素 (LNS Mapping) | 规范要求 |
 | :--- | :--- | :--- |
-| **名称 (Name)** | **文件标题 (Title)** | 对应 Markdown 第一行，如 `# Role: SoloPark 项目总监`。 |
+| **名称 (Name)** | **文件标题 (Title)** | 对应 Markdown 第一行，如 `# Role: PANGGOU 项目总监`。 |
 | **英文标识名 (Identifier)** | **目录名 (Directory Name)** | 映射为 Agent 根目录名称。命名规范强制遵循 **4.1 物理层** 定义。 |
 | **提示词 (Prompt)** | **正文内容 (Body)** | 包含 `Profile`, `Goals`, `Constraints` 等所有章节，这就是 Agent 的"灵魂"。 |
 | **何时调用 (When to call)** | **Trigger / Context** | 优先读取 `## Trigger` 章节，若无则回退到 `## Context`。 |

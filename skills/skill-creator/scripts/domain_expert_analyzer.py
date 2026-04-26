@@ -1,14 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""
+Domain Expert Analyzer（组织增强版）
+根据 Skill 领域自动切换专家身份进行深度分析
+高度跨平台支持：Windows、Linux、macOS
+"""
 
 import os
 import re
 import sys
 import argparse
 import json
+import platform
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple, Any
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 DOMAINS = {
     "software_development": {

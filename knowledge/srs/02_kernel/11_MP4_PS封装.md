@@ -121,10 +121,10 @@ ISrsCodec
 - **DRM基础**：`SrsMp4CENSchemeType`枚举和加密相关Box（`senc`/`saiz`/`saio`/`sinf`）为DRM提供了基础
 - **PS与TS复用**：PS模块依赖TS模块的类型定义（`SrsTsStream`/`SrsTsMessage`），体现了协议层间的复用关系
 
-## 5. SoloPark参考
+## 5. PANGGOU参考
 
 - **Box继承体系**的`SrsMp4Box→SrsMp4FullBox→具体Box`三级继承是ISOBMFF解析的标准模式，可直接参考
-- **fMP4的moof/traf/trun**结构是低延迟HLS录制的关键，SoloPark应支持
+- **fMP4的moof/traf/trun**结构是低延迟HLS录制的关键，PANGGOU应支持
 - PS解析是GB28181国标场景的必需功能
 
 ---

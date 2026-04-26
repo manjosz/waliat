@@ -3,8 +3,8 @@
 """创建标准的三层记忆体架构
 
 Usage:
-    python create_memory_structure.py --agent-name "SoloPark-高级架构师"
-    python create_memory_structure.py --agent-name "SoloPark-高级架构师" --path "custom/path/"
+    python create_memory_structure.py --agent-name "PANGGOU-高级架构师"
+    python create_memory_structure.py --agent-name "PANGGOU-高级架构师" --path "custom/path/"
 
 边界约束:
     - 目录结构必须符合 LNS 标准规范

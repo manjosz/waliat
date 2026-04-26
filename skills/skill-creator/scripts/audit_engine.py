@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 SKILL 审计引擎（组织增强版）
 用于自动化审计 SKILL 文件，确保其符合 specs.md 标准
 核心原则：SKILL.md = 行动指南，references/ = 知识金库，闭环验证强制 100 分
+高度跨平台支持：Windows、Linux、macOS
 """
 
 import os
@@ -12,8 +14,20 @@ import sys
 import shutil
 import subprocess
 import ast
+import platform
 from pathlib import Path
 from datetime import datetime
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 class SkillAuditor:
     def __init__(self, skill_path):
@@ -33,16 +47,16 @@ class SkillAuditor:
             "notes": []
         }
         
-        # 评分细则
+        # 评分细则 - 匹配 specs-audit.md v4.0.0
         self.score_items = {
             "directory_structure": {"score": 15, "passed": False},
-            "file_placement": {"score": 10, "passed": False},
-            "frontmatter": {"score": 10, "passed": False},
+            "required_docs": {"score": 12, "passed": False},
+            "frontmatter": {"score": 15, "passed": False},
             "sections": {"score": 20, "passed": False},
-            "content_quality": {"score": 15, "passed": False},
-            "doc_integrity": {"score": 10, "passed": False},
-            "testing": {"score": 10, "passed": False},
-            "resources": {"score": 10, "passed": False}
+            "content_quality": {"score": 10, "passed": False},
+            "cross_platform": {"score": 15, "passed": False},
+            "doc_integrity": {"score": 8, "passed": False},
+            "testing": {"score": 5, "passed": False}
         }
 
     def audit_skill(self):
@@ -66,7 +80,10 @@ class SkillAuditor:
         # 5. 检查脚本质量和依赖文档
         self._check_script_quality_and_dependencies()
         
-        # 6. 检查README和CHANGELOG内容
+        # 6. 检查跨平台兼容性
+        self._check_cross_platform()
+        
+        # 7. 检查README和CHANGELOG内容
         self._check_readme_changelog()
         
         # 7. 执行全量测试
@@ -226,7 +243,7 @@ class SkillAuditor:
             if non_test_py:
                 self._warn(f"tests/ 目录建议只包含 test_*.py 文件，发现非测试脚本: {[f.name for f in non_test_py]}")
         
-        self.score_items["file_placement"]["passed"] = all_passed
+        self.score_items["required_docs"]["passed"] = all_passed
 
     def _check_document_integrity(self):
         """检查文档完整性和分类 - 确保必需文档存在并符合规范"""
@@ -761,6 +778,63 @@ class SkillAuditor:
             
             self._pass("✓ requirements.txt 存在且格式检查通过")
 
+    def _check_cross_platform(self):
+        """检查脚本跨平台兼容性"""
+        scripts_dir = self.skill_path / "scripts"
+        tests_dir = self.skill_path / "tests"
+        
+        if not scripts_dir.exists():
+            return
+        
+        all_passed = True
+        py_files = list(scripts_dir.glob("*.py")) + list(tests_dir.glob("*.py")) if tests_dir.exists() else list(scripts_dir.glob("*.py"))
+        
+        for py_file in py_files:
+            try:
+                with open(py_file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                
+                # 检查 UTF-8 编码声明
+                if '# -*- coding: utf-8 -*-' not in content:
+                    self._warn(f"{py_file.name} 建议添加 UTF-8 编码声明: # -*- coding: utf-8 -*-")
+                
+                # 检查平台检测代码
+                if 'import platform' not in content and 'platform.system()' not in content:
+                    self._warn(f"{py_file.name} 建议添加平台检测代码以支持跨平台")
+                
+                # 检查路径处理（使用 pathlib）
+                if 'os.path.' in content and 'from pathlib import' not in content:
+                    self._warn(f"{py_file.name} 建议使用 pathlib 替代 os.path 进行路径处理")
+                
+                # 检查硬编码路径分隔符
+                if r'\\' in content or '/home/' in content.lower() or '/users/' in content.lower():
+                    self._fail(f"{py_file.name} 存在硬编码路径分隔符，不支持跨平台", 5)
+                    all_passed = False
+                
+                # 检查 subprocess 调用是否指定编码
+                if 'subprocess.run(' in content and 'encoding=' not in content:
+                    self._warn(f"{py_file.name} 建议在 subprocess.run 中指定 encoding='utf-8'")
+                
+                # 检查输出编码设置
+                if 'sys.stdout' not in content or 'reconfigure(encoding' not in content:
+                    self._warn(f"{py_file.name} 建议设置 sys.stdout.reconfigure(encoding='utf-8')")
+                
+            except Exception as e:
+                self._warn(f"无法检查跨平台兼容性: {py_file.name} - {e}")
+        
+        # 检查 SKILL.md 中的 platforms 字段
+        skill_md_path = self.skill_path / "SKILL.md"
+        if skill_md_path.exists():
+            with open(skill_md_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            if 'platforms:' not in content:
+                self._warn("SKILL.md 建议添加 platforms 字段声明支持的平台")
+        
+        self.score_items["cross_platform"]["passed"] = all_passed
+        if all_passed:
+            self._pass("✓ 跨平台兼容性检查通过")
+
     def _check_readme_changelog(self):
         """检查 README.md 和 CHANGELOG.md 内容是否符合标准"""
         # 检查 README.md
@@ -892,11 +966,11 @@ class SkillAuditor:
             if resources_content:
                 if 'specs.md' in resources_content.lower():
                     self._pass("✓ Resources 包含技能规范链接")
-                    self.score_items["resources"]["passed"] = True
+                    self.score_items["testing"]["passed"] = True
                 else:
-                    self._fail("✗ Resources 缺少技能规范（唯一真理源）链接", 10)
+                    self._fail("✗ Resources 缺少技能规范（唯一真理源）链接", 5)
             else:
-                self._fail("✗ Resources 章节为空，必须包含本协议链接", 10)
+                self._fail("✗ Resources 章节为空，必须包含本协议链接", 5)
         else:
             self._warn("建议添加 Resources 章节并链接技能规范")
 

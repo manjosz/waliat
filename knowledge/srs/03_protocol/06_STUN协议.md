@@ -115,7 +115,7 @@ private:
 - **HMAC+CRC32双重校验**：`encode()`先计算HMAC-SHA256作为MessageIntegrity，再计算CRC32作为Fingerprint，确保消息完整性
 - **ICE扩展属性**：`Priority`、`UseCandidate`、`IceControlled`、`IceControlling`直接支持ICE协议
 
-## 7. SoloPark参考
+## 7. PANGGOU参考
 
 - **STUN的HMAC+CRC32双重校验**流程是标准实现，可直接参考
 

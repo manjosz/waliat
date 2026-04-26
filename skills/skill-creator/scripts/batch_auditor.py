@@ -3,14 +3,27 @@
 """
 Batch Skill Auditor（组织增强版）
 批量审计目录下所有 Skill，生成汇总报告
+高度跨平台支持：Windows、Linux、macOS
 """
 
 import os
 import sys
 import argparse
 import subprocess
+import platform
 from pathlib import Path
 from datetime import datetime
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 def batch_audit(skills_dir):
     skills_dir = Path(skills_dir).resolve()

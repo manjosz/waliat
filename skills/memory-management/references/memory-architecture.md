@@ -2,7 +2,7 @@
 
 ## 1. 设计理念
 
-SoloPark Agent 采用三层记忆体架构，基于人类记忆的自然分层特性：
+PANGGOU Agent 采用三层记忆体架构，基于人类记忆的自然分层特性：
 
 - **长期记忆 (long-term)**：存储核心使命、价值观、关键决策和经验教训
 - **当前上下文 (context)**：存储当前任务信息和相关 Agent 协作关系
@@ -74,7 +74,7 @@ long-term/
 
 ```json
 {
-  "agent_name": "SoloPark-{角色名称}",
+  "agent_name": "PANGGOU-{角色名称}",
   "version": "2.0.0",
   "created_at": "YYYY-MM-DDTHH:mm:ss.sss",
   "updated_at": "YYYY-MM-DDTHH:mm:ss.sss",
@@ -123,7 +123,7 @@ context/
 
 ```json
 {
-  "agent_name": "SoloPark-{角色名称}",
+  "agent_name": "PANGGOU-{角色名称}",
   "task_id": "task_{timestamp}_{uuid}",
   "session_id": "session_{timestamp}_{uuid}",
   "version": "2.0.0",
@@ -163,7 +163,7 @@ short-term/
 
 ```json
 {
-  "agent_name": "SoloPark-{角色名称}",
+  "agent_name": "PANGGOU-{角色名称}",
   "session_id": "session_{timestamp}_{uuid}",
   "parent_task_id": "task_{parent_timestamp}_{uuid}",
   "version": "2.0.0",

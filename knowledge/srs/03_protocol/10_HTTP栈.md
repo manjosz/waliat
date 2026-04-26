@@ -128,9 +128,9 @@ public:
 - **装饰器模式**：`SrsHttpCorsMux`和`SrsHttpAuthMux`作为中间件装饰`ISrsHttpHandler`，支持链式组合
 - **SrsHttpServeMux**内部维护三类匹配器：`static_matchers_`（精确匹配）、`vhosts_`（虚拟主机）、`dynamic_matchers_`（动态匹配器）
 
-## 5. SoloPark参考
+## 5. PANGGOU参考
 
-- **llhttp嵌入策略**：如果SoloPark需要HTTP解析，嵌入llhttp比手写解析器更可靠高效
+- **llhttp嵌入策略**：如果PANGGOU需要HTTP解析，嵌入llhttp比手写解析器更可靠高效
 - **装饰器模式中间件链**是HTTP API服务的经典模式，值得直接复用
 
 ---

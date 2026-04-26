@@ -26,7 +26,7 @@ public:
 - **RAII自动清理**：析构时释放所有非NULL消息，防止内存泄漏
 - **手动partial释放**：`free(count)`允许部分释放已使用的消息
 
-## 4. SoloPark参考
+## 4. PANGGOU参考
 
 - 预分配+RAII的模式适合批量消息处理场景
 

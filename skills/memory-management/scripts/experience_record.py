@@ -129,7 +129,7 @@ def main():
     create_parser.add_argument('--title', required=True, help='经验标题')
     create_parser.add_argument('--source', default='用户', help='任务来源')
     create_parser.add_argument('--description', default='', help='任务描述')
-    create_parser.add_argument('--agent', default='SoloPark-Agent', help='执行Agent')
+    create_parser.add_argument('--agent', default='PANGGOU-Agent', help='执行Agent')
     create_parser.add_argument('--rules', default='LNS 标准规范', help='使用规则')
     create_parser.add_argument('--skills', default='memory-management', help='使用Skill')
     create_parser.add_argument('--analysis', default='', help='问题分析')
