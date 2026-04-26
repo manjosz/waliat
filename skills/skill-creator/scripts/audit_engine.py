@@ -632,29 +632,30 @@ if __name__ == "__main__":
     def _check_references_content(self, content, skill_md_path):
         """检查SKILL.md中是否包含应该放在references目录的内容"""
         # 需要迁移到references的内容类型及对应的文件名
-        # 原则：SKILL.md 应保持简洁，详细的标准、规范、示例、最佳实践等应放在 references 中
+        # 原则：SKILL.md 应保持简洁，详细的操作指南、最佳实践、示例等应放在 references 中
+        # 注意：标准章节（Constraints、Resources、Verification）不应被迁移，应保留简洁摘要
         
         reference_patterns = [
             # 1. 详细步骤说明 (Step-by-Step Instructions)
             (r'^##\s+Step-by-Step Instructions.*$(.*?)(?=^##|\Z)', '操作指南', 'operation-guide.md'),
             # 2. 最佳实践 (Best Practices)
             (r'^##\s+Best Practices.*$(.*?)(?=^##|\Z)', '最佳实践', 'best-practices.md'),
-            # 3. 边界约束汇总 (Constraints Summary)
-            (r'^##\s+Constraints.*$(.*?)(?=^##|\Z)', '边界约束', 'constraints.md'),
-            # 4. 示例 (Examples)
+            # 3. 示例 (Examples)
             (r'^##\s+Examples.*$(.*?)(?=^##|\Z)', '使用示例', 'examples.md'),
-            # 5. 脚本参考 (Script Reference)
+            # 4. 脚本参考 (Script Reference)
             (r'^##\s+Script Reference.*$(.*?)(?=^##|\Z)', '脚本参考', 'script-reference.md'),
-            # 6. 评估标准
+            # 5. 评估标准
             (r'^###.*评估标准.*$(.*?)(?=^###|^##|\Z)', '评估标准', 'evaluation-standards.md'),
-            # 7. 审计逻辑
+            # 6. 审计逻辑
             (r'^##\s+Audit Logic.*$(.*?)(?=^##|\Z)', '审计逻辑', 'audit-logic.md'),
-            # 8. 审计报告模板
+            # 7. 审计报告模板
             (r'^###.*审计报告模板.*$(.*?)(?=^##|\Z)', '审计报告模板', 'report-template.md'),
-            # 9. 详细的架构设计说明
+            # 8. 详细的架构设计说明
             (r'^##\s+Architecture.*$(.*?)(?=^##|\Z)', '架构设计', 'architecture.md'),
-            # 10. 详细的API文档
+            # 9. 详细的API文档
             (r'^##\s+API.*$(.*?)(?=^##|\Z)', 'API文档', 'api-reference.md'),
+            # 10. 详细的When to Use
+            (r'^##\s+When to Use.*$(.*?)(?=^##|\Z)', '使用时机', 'when-to-use.md'),
         ]
 
         references_content = []
@@ -666,8 +667,8 @@ if __name__ == "__main__":
             match = re.search(pattern, content, re.MULTILINE | re.DOTALL)
             if match:
                 match_content = match.group(0)
-                # 检查内容长度，非常短的内容可以留在SKILL.md中
-                if len(match_content) > 300:
+                # 检查内容长度，超过500字符的详细内容应该迁移
+                if len(match_content) > 500:
                     references_content.append((title, match_content, filename))
                     content_to_remove.append(match_content)
                     if filename not in files_to_create:
@@ -693,13 +694,19 @@ if __name__ == "__main__":
             updated_content = content
             first_file = list(files_to_create.keys())[0] if files_to_create else ""
             for content_block in content_to_remove:
-                updated_content = updated_content.replace(content_block, f"详细内容请参考 [references/{first_file}](references/{first_file})")
+                # 保留章节标题，只替换详细内容
+                title_match = re.match(r'^##\s+\w+', content_block)
+                if title_match:
+                    title_text = title_match.group(0)
+                    updated_content = updated_content.replace(content_block, f"{title_text}\n\n详细内容请参考 [references/{first_file}](references/{first_file})")
+                else:
+                    updated_content = updated_content.replace(content_block, f"详细内容请参考 [references/{first_file}](references/{first_file})")
             
             # 写回SKILL.md
             with open(skill_md_path, 'w', encoding='utf-8') as f:
                 f.write(updated_content)
             
-            self._fail(f"SKILL.md 包含应放在 references 目录的详细内容（最佳实践、边界约束、示例、脚本参考等），已自动迁移到: {', '.join(migrated_files)}", 20)
+            self._fail(f"SKILL.md 包含应放在 references 目录的详细内容（操作指南、最佳实践、示例等），已自动迁移到: {', '.join(migrated_files)}", 20)
             for filename in migrated_files:
                 self.audit_results['fixes_applied'].append(f"迁移内容到 references/{filename}")
         else:
