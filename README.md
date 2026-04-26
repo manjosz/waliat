@@ -79,61 +79,7 @@ LNS 是一套专为 **LLM 与人类工程师** 高效协作而设计的 **工程
 
 ---
 
-## 6. 快速开始
-
-### 6.1 新项目应用 LNS
-
-1. **复制项目模板**
-   ```bash
-   git clone https://github.com/your-org/lns-project-template.git your-project
-   ```
-
-2. **安装依赖**
-   ```bash
-   cd your-project
-   pip install -r requirements.txt
-   ```
-
-3. **初始化项目**
-   ```bash
-   python scripts/init_project.py --name "你的项目名"
-   ```
-
-4. **验证合规**
-   ```bash
-   ruff check .
-   python scripts/lint_check.py
-   ```
-
-### 6.2 现有项目接入
-
-1. **评估现状**
-   ```bash
-   python scripts/audit_project.py
-   ```
-
-2. **制定计划**
-   - 根据审计报告识别违规项
-   - 优先处理高优先级问题
-
-3. **分批迁移**
-   - 每批迁移后运行合规检查
-   - 记录无法立即修复的项
-
-4. **持续合规**
-   - 配置 pre-commit hook
-   - 集成 CI 检查
-
-### 6.3 日常开发流程
-
-| 阶段 | 动作 | 检查点 |
-|:---|:---|:---|
-| **编码前** | 查看 CBS 规范 | 确保符合评分标准 |
-| **编码中** | 使用中文注释 | 遵循中文优先原则 |
-| **提交前** | 运行 ruff check | 格式和语法检查 |
-| **合并前** | CI 检查通过 | 完整合规验证 |
-
-## 7. 如何参与
+## 6. 如何参与
 
 1. 理解本文档理念
 2. 阅读相关规范文档
