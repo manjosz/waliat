@@ -113,7 +113,36 @@ version: 3.41
 
 所有脚本必须是 Python 3.12+。
 
-#### 2. 无例外
+#### 2. 依赖管理规范
+
+Skill 的 Python 依赖必须通过以下方式之一声明：
+
+| 方式 | 文件 | 适用场景 |
+| :--- | :--- | :--- |
+| **PEP 723** | 嵌入式依赖声明 | 单文件脚本、轻量技能 |
+| **requirements.txt** | `scripts/requirements.txt` | 多文件技能、复杂依赖 |
+| **pyproject.toml** | `scripts/pyproject.toml` | 需要构建的技能、发布到 PyPI |
+
+**PEP 723 示例**（推荐用于简单技能）：
+```python
+# /// script
+# dependencies = [
+#   "requests>=2.31.0",
+#   "pyyaml>=6.0"
+# ]
+# ///
+
+import requests
+import yaml
+```
+
+**requirements.txt 示例**（推荐用于复杂技能）：
+```txt
+requests>=2.31.0
+pyyaml>=6.0
+```
+
+#### 3. 无例外
 
 不能省略任何强制目录或文件。
 
