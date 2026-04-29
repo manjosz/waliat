@@ -1,0 +1,37 @@
+{
+  "agent": "prompt-manager-agent",
+  "path": "E:\\solo-park\\.walilns\\agents\\prompt-manager-agent",
+  "timestamp": "2026-04-29T13:23:12.528279",
+  "score": 25,
+  "issues": [
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Profile (个人简介)'"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Context (背景)'"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Goals (核心目标)'"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Constraints (行为准则)'"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Workflow (工作流程)'"
+    },
+    {
+      "level": "BLOCKER",
+      "msg": "章节缺失: 缺少必要章节 'Skills (核心能力)'"
+    },
+    {
+      "level": "CRITICAL",
+      "msg": "记忆管理违规: 未引用记忆管理 Skill。所有 Agent 必须使用 memory-management Skill 管理记忆。"
+    }
+  ],
+  "status": "FAIL"
+}

@@ -1,0 +1,17 @@
+{
+  "agent_name": "agt-gaga",
+  "version": "2.0.0",
+  "created_at": "2026-04-29T15:55:29.544757",
+  "updated_at": "2026-04-29T15:55:29.544774",
+  "summary": {
+    "total_vision_statements": 0,
+    "total_decisions": 0,
+    "total_lessons": 0,
+    "last_active": "2026-04-29T15:55:29.544774"
+  },
+  "references": {
+    "vision": "vision/README.md",
+    "key_decisions": "key_decisions/README.md",
+    "lessons_learned": "lessons_learned/README.md"
+  }
+}

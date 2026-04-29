@@ -10,13 +10,27 @@ Usage:
     - 不删除任何有内容的文件
     - 仅优化空目录和重复文件
     - 最大支持优化 10000 个文件
+
+跨平台支持: Windows、Linux、macOS
 """
 
 import os
 import sys
 import argparse
 import json
+import platform
 from pathlib import Path
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 def optimize_memory(path):
     """优化记忆系统"""

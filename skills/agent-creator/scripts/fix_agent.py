@@ -17,6 +17,7 @@ import sys
 import os
 import platform
 import argparse
+import re
 from pathlib import Path
 from datetime import datetime
 
@@ -32,6 +33,46 @@ if sys.stdout.encoding != 'utf-8':
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 from config_loader import get_optional_directories, get_forbidden_dirs, ensure_config_loaded
+
+
+def remove_code_blocks(content):
+    code_block_pattern = r"```(\w+)?\s*\n[\s\S]*?```\s*"
+    cleaned_content = re.sub(code_block_pattern, "", content)
+    return cleaned_content.strip()
+
+
+def create_memory_directory(agent_path):
+    agent_path = Path(agent_path)
+    agent_name = agent_path.name
+    
+    import subprocess
+    
+    memory_management_script = Path(__file__).resolve().parent.parent.parent / "memory-management" / "scripts" / "create_memory_structure.py"
+    
+    if not memory_management_script.exists():
+        print(f"  ❌ Error: memory-management 脚本不存在: {memory_management_script}")
+        return False
+    
+    try:
+        result = subprocess.run(
+            [sys.executable, str(memory_management_script), 
+             "--agent-name", agent_name, 
+             "--path", str(agent_path)],
+            capture_output=True,
+            text=True,
+            encoding='utf-8'
+        )
+        
+        if result.returncode == 0:
+            print(f"  ✅ 已创建记忆体架构")
+            print(f"     {result.stdout.strip()}")
+            return True
+        else:
+            print(f"  ❌ 创建记忆体架构失败: {result.stderr.strip()}")
+            return False
+    except Exception as e:
+        print(f"  ❌ 调用 memory-management 失败: {str(e)}")
+        return False
 
 
 def fix_agent(agent_path, dry_run=False):
@@ -120,8 +161,62 @@ def fix_agent(agent_path, dry_run=False):
         else:
             print("  ✅ 所有可选目录已存在")
         
+        print("\n📋 检查必需文件...")
+        mandatory_files = ["AGENTS.md", "README.md", "CHANGELOG.md"]
+        missing_files = []
+        
+        for mf in mandatory_files:
+            mf_path = agent_path / mf
+            if not mf_path.exists():
+                missing_files.append(mf)
+        
+        if missing_files:
+            print(f"  发现 {len(missing_files)} 个缺失文件:")
+            for f in missing_files:
+                print(f"    - {f}")
+            has_issues = True
+            
+            if not dry_run:
+                try:
+                    main_file = agent_path / f"{agent_name}.md"
+                    description = "A Wali-LNS Agent"
+                    if main_file.exists():
+                        content = main_file.read_text(encoding='utf-8')
+                        desc_match = re.search(r"Description:\s*(.+)", content)
+                        if desc_match:
+                            description = desc_match.group(1).strip()
+                    
+                    agt_content = "---\nname: " + agent_name + "\ndescription: " + description + "\n---\n\n# " + agent_name.replace('-', ' ').title() + "\n\n## Profile (个人简介)\n\n- **Author**: Wali-LNS User\n- **Version**: 1.0.0\n- **Language**: Chinese\n- **Description**: " + description + "\n\n## Context (背景)\n\n### 核心目的 (Purpose)\n\nTBD: 描述 Agent 的核心目的和背景\n\n## Goals (核心目标)\n\n1. TBD: 核心目标一\n2. TBD: 核心目标二\n\n## Skills (核心能力)\n\n- [memory-management](../../skills/memory-management/SKILL.md): 记忆管理 - 必须使用此 Skill 管理记忆\n"
+                    
+                    agt_file = agent_path / "AGENTS.md"
+                    agt_file.write_text(agt_content, encoding='utf-8')
+                    print(f"  ✅ 已创建: AGENTS.md")
+                    
+                    readme_content = "# " + agent_name.replace('-', ' ').title() + "\n\n" + description + "\n\n## 快速开始\n\n```bash\n# 使用方法\n```\n\n## 使用说明\n\n详细的使用说明将在此处添加。\n\n## 相关链接\n\n- [memory-management](../../skills/memory-management/SKILL.md)\n"
+                    
+                    readme_file = agent_path / "README.md"
+                    readme_file.write_text(readme_content, encoding='utf-8')
+                    print(f"  ✅ 已创建: README.md")
+                    
+                    changelog_content = "# Changelog\n\nAll notable changes to this project will be documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\nand this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [Unreleased]\n\n### Added\n\n- 初始版本创建\n"
+                    
+                    changelog_file = agent_path / "CHANGELOG.md"
+                    changelog_file.write_text(changelog_content, encoding='utf-8')
+                    print(f"  ✅ 已创建: CHANGELOG.md")
+                    
+                except PermissionError:
+                    print(f"❌ Error: 没有权限创建文件")
+                    has_issues = True
+                except Exception as e:
+                    print(f"❌ Error: 创建文件失败: {str(e)}")
+                    has_issues = True
+        else:
+            print("  ✅ 所有必需文件已存在")
+        
         print("\n📝 检查主文档...")
         main_file = agent_path / f"{agent_name}.md"
+        agt_file = agent_path / "AGENTS.md"
+        
         if not main_file.exists():
             print(f"  ❌ 主文档缺失: {agent_name}.md")
             has_issues = True
@@ -131,16 +226,71 @@ def fix_agent(agent_path, dry_run=False):
             try:
                 content = main_file.read_text(encoding='utf-8')
                 
-                if "skl-agents-memory" not in content:
-                    print("  ⚠️  未引用 'skl-agents-memory' Skill")
+                if "memory-management" not in content:
+                    print("  ⚠️  未引用 'memory-management' Skill")
                     has_issues = True
                 else:
-                    print("  ✅ 已引用 'skl-agents-memory' Skill")
+                    print("  ✅ 已引用 'memory-management' Skill")
             except PermissionError:
                 print(f"❌ Error: 没有权限读取文件: {main_file}")
                 has_issues = True
             except Exception as e:
                 print(f"❌ Error: 读取文件失败: {str(e)}")
+                has_issues = True
+        
+        print("\n🔍 检查 AGENTS.md 代码块...")
+        if agt_file.exists():
+            try:
+                agt_content = agt_file.read_text(encoding='utf-8')
+                code_block_pattern = r"```(\w+)?\s*\n[\s\S]*?```"
+                if re.search(code_block_pattern, agt_content):
+                    print("  ⚠️  检测到代码块")
+                    has_issues = True
+                    if not dry_run:
+                        cleaned_content = remove_code_blocks(agt_content)
+                        agt_file.write_text(cleaned_content, encoding='utf-8')
+                        print("  ✅ 已移除代码块")
+                else:
+                    print("  ✅ 无代码块")
+            except Exception as e:
+                print(f"❌ Error: 检查代码块失败: {str(e)}")
+                has_issues = True
+        
+        print("\n🗂️ 检查记忆体目录...")
+        memory_dir = agent_path / "memory"
+        if not memory_dir.exists():
+            print("  ⚠️  memory/ 目录不存在")
+            has_issues = True
+            if not dry_run:
+                create_memory_directory(agent_path)
+        else:
+            print("  ✅ memory/ 目录存在")
+        
+        if main_file.exists() and agt_file.exists():
+            print("\n🔄 检测到重复主定义文件，执行归并...")
+            if not dry_run:
+                try:
+                    main_content = main_file.read_text(encoding='utf-8')
+                    agt_content = agt_file.read_text(encoding='utf-8')
+                    
+                    if "---\nname:" in agt_content:
+                        yaml_end = agt_content.find("\n---\n") + 5
+                        new_agt_content = agt_content[:yaml_end] + "\n" + main_content
+                    else:
+                        new_agt_content = "---\nname: " + agent_name + "\ndescription: Merged content\n---\n\n" + main_content
+                    
+                    agt_file.write_text(new_agt_content, encoding='utf-8')
+                    main_file.unlink()
+                    print(f"  ✅ 已将 '{agent_name}.md' 归并到 'AGENTS.md'")
+                    print(f"  ✅ 已删除旧文件: {agent_name}.md")
+                except PermissionError:
+                    print(f"❌ Error: 没有权限执行归并操作")
+                    has_issues = True
+                except Exception as e:
+                    print(f"❌ Error: 归并失败: {str(e)}")
+                    has_issues = True
+            else:
+                print(f"  ⚠️  检测到需要归并的文件: '{agent_name}.md' → 'AGENTS.md'")
                 has_issues = True
         
         print("\n" + "="*60)

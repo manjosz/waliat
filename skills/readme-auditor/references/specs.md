@@ -210,5 +210,3 @@ See CONTRIBUTING.md for details.
 ## 📄 License
 
 MIT License
-```
-

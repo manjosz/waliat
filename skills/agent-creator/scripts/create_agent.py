@@ -107,7 +107,84 @@ def create_agent(name, title, description, author="LNS User"):
             print(f"❌ Error: 创建目录失败: {str(e)}")
             return False
         
-        print("\n📝 创建 Agent 文档...")
+        print("\n📝 创建必需文件...")
+        
+        agents_md_content = f"""---
+name: {name}
+description: {description}
+---
+
+# {title}
+
+## Profile (个人简介)
+
+- **Author**: {author}
+- **Version**: 1.0.0
+- **Language**: Chinese
+- **Description**: {description}
+
+## Context (背景)
+
+### 核心目的 (Purpose)
+
+TBD: 描述 Agent 的核心目的和背景
+
+## Goals (核心目标)
+
+1. TBD: 核心目标一
+2. TBD: 核心目标二
+
+## Skills (核心能力)
+
+- [memory-management](../../skills/memory-management/SKILL.md): 记忆管理 - 必须使用此 Skill 管理记忆
+"""
+        
+        agents_md_file = agent_dir / "AGENTS.md"
+        agents_md_file.write_text(agents_md_content, encoding='utf-8')
+        print(f"  ✅ AGENTS.md")
+        
+        readme_md_content = f"""# {title}
+
+{description}
+
+## 快速开始
+
+```bash
+# 使用方法
+```
+
+## 使用说明
+
+详细的使用说明将在此处添加。
+
+## 相关链接
+
+- [memory-management](../memory-management/SKILL.md)
+"""
+        
+        readme_md_file = agent_dir / "README.md"
+        readme_md_file.write_text(readme_md_content, encoding='utf-8')
+        print(f"  ✅ README.md")
+        
+        changelog_md_content = f"""# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- 初始版本创建
+"""
+        
+        changelog_md_file = agent_dir / "CHANGELOG.md"
+        changelog_md_file.write_text(changelog_md_content, encoding='utf-8')
+        print(f"  ✅ CHANGELOG.md")
+
+        print("\n📝 创建 Agent 核心定义文档...")
         try:
             content = get_agent_template()
         except Exception as e:
@@ -150,12 +227,13 @@ def create_agent(name, title, description, author="LNS User"):
         print(f"✅ Agent '{name}' 创建成功!")
         print("="*60)
         print(f"\n📊 创建统计:")
+        print(f"  - 必需文件: 4 个 (AGENTS.md, README.md, CHANGELOG.md, {name}.md)")
         print(f"  - 可选目录: {len(optional_dirs)} 个")
-        print(f"  - 主文档: 1 个")
         print(f"\n👉 下一步:")
         print(f"  1. 编辑 {main_file} 完善 Agent 信息")
-        print(f"  2. 确保引用 `skl-agents-memory` Skill 管理记忆")
-        print(f"\n⚠️  注意: Agent 目录禁止包含 scripts/ 和 data/ 目录！")
+        print(f"  2. 编辑 AGENTS.md 添加功能描述")
+        print(f"  3. 确保引用 `memory-management` Skill 管理记忆")
+        print(f"\n⚠️  注意: Agent 目录允许包含 scripts/ 目录（仅用于辅助功能），但核心业务逻辑必须封装为 Skill！")
         
         return True
         

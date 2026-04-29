@@ -1,0 +1,13 @@
+{
+  "agent": "通信协议标准与流媒体标准规范专家",
+  "path": "E:\\solo-park\\.walilns\\agents\\通信协议标准与流媒体标准规范专家",
+  "timestamp": "2026-04-29T13:11:54.590222",
+  "score": 0,
+  "issues": [
+    {
+      "level": "FATAL",
+      "msg": "命名违规: 目录名 '通信协议标准与流媒体标准规范专家' 不符合规范 (kebab-case 或中文)。"
+    }
+  ],
+  "status": "FAIL"
+}

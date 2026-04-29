@@ -3,6 +3,8 @@
 """
 memory-management Skill Trigger Test
 测试 memory-management 各个功能是否可以被正确触发
+
+跨平台支持: Windows、Linux、macOS
 """
 
 import os
@@ -11,8 +13,16 @@ import json
 import shutil
 import tempfile
 import subprocess
+import platform
 from pathlib import Path
 
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')

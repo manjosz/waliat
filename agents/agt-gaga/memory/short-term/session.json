@@ -1,0 +1,16 @@
+{
+  "agent_name": "agt-gaga",
+  "session_id": "session_20260429_155529",
+  "parent_task_id": "task_20260429_155529",
+  "version": "2.0.0",
+  "started_at": "2026-04-29T15:55:29.545232",
+  "ended_at": null,
+  "session_notes_ref": "session_notes/README.md",
+  "pending_ref": "pending/README.md",
+  "status": "active",
+  "conversation_summary": {
+    "total_turns": 0,
+    "user_turns": 0,
+    "agent_turns": 0
+  }
+}

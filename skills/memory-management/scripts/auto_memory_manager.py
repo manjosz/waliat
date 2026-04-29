@@ -1,14 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""自动化记忆管理工具 - 自动清理、优化、备份和监控记忆系统"""
+"""自动化记忆管理工具 - 自动清理、优化、备份和监控记忆系统
+
+跨平台支持: Windows、Linux、macOS
+"""
 
 import argparse
 import os
 import sys
 import shutil
+import platform
 from datetime import datetime, timedelta
 from pathlib import Path
 import json
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 class MemoryAutoManager:
     """自动化记忆管理器"""

@@ -38,8 +38,8 @@ if sys.stdout.encoding != 'utf-8':
 EXPERT_ROLES = {
     'agent': {
         'name': 'Agent 架构师',
-        'expertise': ['Agent 设计模式', 'CBS-Agent 规范', '记忆管理', '角色定义'],
-        'standards': ['CBS-Agent.md', 'Agent 目录结构标准']
+        'expertise': ['Agent 设计模式', 'Agent 规范', '记忆管理', '角色定义'],
+        'standards': ['Agent 规范', 'Agent 目录结构标准']
     },
     'git': {
         'name': 'DevOps 专家',
@@ -148,8 +148,9 @@ class SkillAuditor:
             "sections": {"score": 20, "passed": False},
             "content_quality": {"score": 10, "passed": False},
             "cross_platform": {"score": 15, "passed": False},
-            "doc_integrity": {"score": 8, "passed": False},
-            "testing": {"score": 5, "passed": False}
+            "doc_integrity": {"score": 5, "passed": False},
+            "testing": {"score": 5, "passed": False},
+            "refs_standardization": {"score": 3, "passed": False}  # references 目录标准化检查
         }
 
     def audit_skill(self):
@@ -172,28 +173,31 @@ class SkillAuditor:
         # 2. 检查文件放置合规性（不同类型文件不能乱放）
         self._check_file_placement()
         
-        # 3. 检查SKILL.md文件
+        # 3. 检查 references 目录文档标准化（规范唯一性、去冗余、正确归并）
+        self._check_references_standardization()
+        
+        # 4. 检查SKILL.md文件
         self._check_skill_md_v370()
         
-        # 4. 检查关键文档完整性（specs.md、specs-audit.md、specs-closure-checklist.md）
+        # 5. 检查关键文档完整性（specs.md、specs-audit.md、specs-closure-checklist.md）
         self._check_document_integrity()
         
-        # 5. 检查脚本质量和依赖文档
+        # 6. 检查脚本质量和依赖文档
         self._check_script_quality_and_dependencies()
         
-        # 6. 检查跨平台兼容性
+        # 7. 检查跨平台兼容性
         self._check_cross_platform()
         
-        # 7. 检查README和CHANGELOG内容
+        # 8. 检查README和CHANGELOG内容
         self._check_readme_changelog()
         
-        # 8. 执行全量测试
+        # 9. 执行全量测试
         self.run_full_test()
         
-        # 9. 验证资源引用（包含链接有效性检查）
+        # 10. 验证资源引用（包含链接有效性检查）
         self._check_resource_references()
         
-        # 10. 专家视角深度分析
+        # 11. 专家视角深度分析
         self._expert_analysis()
         
         # 11. 计算最终得分
@@ -258,8 +262,9 @@ class SkillAuditor:
                 # Agent 架构师视角
                 if 'memory-management' not in skill_content.lower():
                     self._warn("Agent 技能应引用 memory-management SKILL")
-                if 'CBS-Agent' not in specs_content:
-                    self._warn("建议在 specs.md 中引用 CBS-Agent 规范")
+                # 检查 specs.md 是否包含 Agent 相关规范内容
+                if 'agent' not in specs_content.lower() and 'Agent' not in specs_content:
+                    self._warn("建议在 specs.md 中定义 Agent 相关规范")
             
             elif 'DevOps' in role_name:
                 # DevOps 专家视角
@@ -424,6 +429,88 @@ class SkillAuditor:
                 self._warn(f"tests/ 目录建议只包含 test_*.py 文件，发现非测试脚本: {[f.name for f in non_test_py]}")
         
         self.score_items["required_docs"]["passed"] = all_passed
+
+    def _check_references_standardization(self):
+        """检查 references 目录文档标准化：规范唯一性、去冗余、正确归并"""
+        refs_dir = self.skill_path / "references"
+        if not refs_dir.exists():
+            self._fail("references/ 目录不存在", 5)
+            self.score_items["refs_standardization"]["passed"] = False
+            return
+        
+        all_passed = True
+        md_files = list(refs_dir.glob("*.md"))
+        json_files = list(refs_dir.glob("*.json"))
+        all_docs = md_files + json_files
+        
+        # 1. 检查是否有多个规范文档（规范唯一性原则）
+        standard_docs = []
+        standard_keywords = ['specification', 'standard', 'protocol', 'definition']
+        
+        for doc in all_docs:
+            name = doc.name.lower()
+            # 排除必需的规范文件
+            if name in ['specs.md', 'specs-audit.md', 'specs-closure-checklist.md']:
+                continue
+            # 检查是否包含规范关键词
+            contains_keyword = any(keyword in name for keyword in standard_keywords)
+            if contains_keyword:
+                standard_docs.append(doc.name)
+        
+        if standard_docs:
+            self._fail(f"发现多个规范文档，违反标准规范唯一性原则: {', '.join(standard_docs)}。建议归并到 specs.md", 5)
+            all_passed = False
+        else:
+            self._pass("✓ 规范唯一性检查通过：只有 specs.md 包含核心规范定义")
+        
+        # 2. 检查是否有冗余备份文件
+        backup_patterns = ['*old*', '*backup*', '*bak*']
+        backup_files = []
+        for pattern in backup_patterns:
+            backup_files.extend([f.name for f in refs_dir.glob(pattern)])
+        
+        if backup_files:
+            self._fail(f"发现冗余备份文件，建议删除: {', '.join(backup_files)}", 3)
+            all_passed = False
+        else:
+            self._pass("✓ 无冗余备份文件")
+        
+        # 3. 检查是否有子目录 README.md
+        readme_in_refs = refs_dir / "README.md"
+        if readme_in_refs.exists():
+            self._fail("references/ 目录下不应存在 README.md，应删除", 3)
+            all_passed = False
+        else:
+            self._pass("✓ references/ 目录下没有 README.md")
+        
+        # 4. 检查文档命名规范（应使用 kebab-case 或 snake_case）
+        invalid_names = []
+        for doc in all_docs:
+            name = doc.stem  # 不带扩展名
+            # 检查是否包含大写字母（不应该有）
+            if any(c.isupper() for c in name):
+                invalid_names.append(doc.name)
+        
+        if invalid_names:
+            self._warn(f"文档命名建议使用 kebab-case 或 snake_case（小写字母）: {', '.join(invalid_names)}")
+        
+        # 5. 检查是否有重复内容的文档（名称相似检测）
+        doc_names = [doc.name.lower() for doc in md_files]
+        similar_docs = []
+        for i, name1 in enumerate(doc_names):
+            for j, name2 in enumerate(doc_names):
+                if i < j:
+                    # 检查名称是否相似（去掉扩展名后相似度高）
+                    name1_stem = name1.replace('.md', '')
+                    name2_stem = name2.replace('.md', '')
+                    if name1_stem in name2_stem or name2_stem in name1_stem:
+                        if abs(len(name1_stem) - len(name2_stem)) <= 5:
+                            similar_docs.append(f"{md_files[i].name} 和 {md_files[j].name}")
+        
+        if similar_docs:
+            self._warn(f"发现名称相似的文档，可能存在重复内容: {', '.join(similar_docs)}")
+        
+        self.score_items["refs_standardization"]["passed"] = all_passed
 
     def _check_document_integrity(self):
         """检查文档完整性和分类 - 确保必需文档存在并符合规范"""

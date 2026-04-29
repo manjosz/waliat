@@ -27,10 +27,10 @@ metadata:
 提供 Agent 记忆体管理功能，包括三层记忆架构的创建、CRUD 操作、全文检索、验证、优化和经验记录。
 
 ## Step-by-Step Instructions
-1. 读取输入参数和配置
+1. 解析输入参数和配置
 2. 验证输入数据格式
 3. 执行对应的记忆操作（创建/读取/更新/删除/检索/验证/优化）
-4. 验证执行结果
+4. 校验执行结果
 5. 返回操作状态和结果
 
 ## ⚠️ CRITICAL: Constraints & Boundaries
@@ -58,14 +58,13 @@ metadata:
 | `delete_memory.py` | 删除记忆 |
 | `search_memory.py` | 搜索记忆 |
 
-详细脚本说明请参考 [脚本参考文档](scripts/script-reference.md)
+详细脚本说明请参考 [脚本参考文档](references/script-reference.md)
 
 ## Resources
 - [技能规范（唯一真理源）](references/specs.md)
 - [架构设计](references/memory-architecture.md)
-- [最佳实践](references/memory-best-practices.md)
 - [经验记录标准](references/experience-record-standard.md)
-- [脚本参考](scripts/script-reference.md)
+- [脚本参考文档](references/script-reference.md)
 
 ## Follow-Up
 - 根据验证结果确认任务完成
