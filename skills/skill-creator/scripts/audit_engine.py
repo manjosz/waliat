@@ -5,6 +5,11 @@ SKILL 审计引擎（组织增强版）
 用于自动化审计 SKILL 文件，确保其符合 specs.md 标准
 核心原则：SKILL.md = 行动指南，references/ = 知识金库，闭环验证强制 100 分
 高度跨平台支持：Windows、Linux、macOS
+
+自我进化改进：
+1. 专家身份切换：根据 SKILL 功能自动切换专家角色进行审计
+2. 链接验证：验证所有资源链接是否存在且有效
+3. 规范标题验证：验证 specs.md 标题与技能功能匹配
 """
 
 import os
@@ -28,6 +33,94 @@ IS_MACOS = PLATFORM == "Darwin"
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
+# 专家角色定义
+EXPERT_ROLES = {
+    'agent': {
+        'name': 'Agent 架构师',
+        'expertise': ['Agent 设计模式', 'CBS-Agent 规范', '记忆管理', '角色定义'],
+        'standards': ['CBS-Agent.md', 'Agent 目录结构标准']
+    },
+    'git': {
+        'name': 'DevOps 专家',
+        'expertise': ['Git 工作流', 'CI/CD', '版本控制', '子模块管理'],
+        'standards': ['Git 规范', '代码审查标准']
+    },
+    'audit': {
+        'name': '质量审计专家',
+        'expertise': ['代码审计', '安全检查', '合规性验证', '质量标准'],
+        'standards': ['审计规范', '质量标准']
+    },
+    'code': {
+        'name': '高级开发工程师',
+        'expertise': ['代码质量', '性能优化', '架构设计', '最佳实践'],
+        'standards': ['编码规范', '代码审查标准']
+    },
+    'test': {
+        'name': '测试工程师',
+        'expertise': ['测试策略', '测试用例设计', '自动化测试', '质量保证'],
+        'standards': ['测试规范', '质量标准']
+    },
+    'cmake': {
+        'name': '构建系统专家',
+        'expertise': ['CMake', '构建优化', '跨平台编译', '依赖管理'],
+        'standards': ['CMake 规范', '构建标准']
+    },
+    'monitoring': {
+        'name': '监控专家',
+        'expertise': ['监控体系', '告警策略', '性能指标', '可观测性'],
+        'standards': ['监控规范', '告警标准']
+    },
+    'meeting': {
+        'name': '会议管理专家',
+        'expertise': ['会议流程', '决策记录', '行动追踪', '知识沉淀'],
+        'standards': ['会议规范', '文档标准']
+    },
+    'api': {
+        'name': 'API 设计专家',
+        'expertise': ['RESTful API', 'API 文档', '接口设计', '契约测试'],
+        'standards': ['API 设计规范', 'OpenAPI 标准']
+    },
+    'assets': {
+        'name': '资源管理专家',
+        'expertise': ['资源组织', '文档管理', '命名规范', '目录结构'],
+        'standards': ['资源管理规范', '命名标准']
+    },
+    'memory': {
+        'name': '记忆管理专家',
+        'expertise': ['记忆架构', '持久化策略', '上下文管理', '知识检索'],
+        'standards': ['记忆管理规范', '数据存储标准']
+    },
+    'default': {
+        'name': '技能架构师',
+        'expertise': ['SKILL 设计', '规范合规', '跨平台支持', '质量保证'],
+        'standards': ['SKILL 规范', '组织协议']
+    }
+}
+
+def detect_expert_role(skill_name):
+    """根据技能名称自动检测专家角色"""
+    skill_name_lower = skill_name.lower()
+    
+    role_keywords = [
+        ('agent', ['agent', 'creator', '角色']),
+        ('git', ['git', 'commit', 'version', 'cicd']),
+        ('audit', ['audit', '检查', '验证']),
+        ('code', ['code', 'dev', 'develop', 'engineer']),
+        ('test', ['test', 'benchmark', '性能']),
+        ('cmake', ['cmake', 'build', '编译']),
+        ('monitoring', ['monitor', 'alert', '告警']),
+        ('meeting', ['meeting', '会议']),
+        ('api', ['api', 'doc', '文档']),
+        ('assets', ['assets', '资源', 'structure']),
+        ('memory', ['memory', '记忆'])
+    ]
+    
+    for role, keywords in role_keywords:
+        if any(kw in skill_name_lower for kw in keywords):
+            return EXPERT_ROLES.get(role, EXPERT_ROLES['default'])
+    
+    return EXPERT_ROLES['default']
 
 class SkillAuditor:
     def __init__(self, skill_path):
@@ -61,9 +154,17 @@ class SkillAuditor:
 
     def audit_skill(self):
         """执行完整的SKILL审计 - 基于组织协议"""
+        # 专家身份切换
+        self.expert_role = detect_expert_role(self.skill_name)
         print(f"🔍 开始审计 SKILL: {self.skill_name} (协议版本: 组织增强版)")
+        print(f"👤 专家身份: {self.expert_role['name']}")
+        print(f"📚 专业领域: {', '.join(self.expert_role['expertise'])}")
+        print(f"📋 参考标准: {', '.join(self.expert_role['standards'])}")
         
         self.reports_dir.mkdir(parents=True, exist_ok=True)
+
+        # 0. 专家视角分析：验证 specs.md 标题与技能功能匹配
+        self._expert_specs_title_check()
 
         # 1. 检查目录结构（强制必须目录）
         self._check_directory_structure()
@@ -86,19 +187,98 @@ class SkillAuditor:
         # 7. 检查README和CHANGELOG内容
         self._check_readme_changelog()
         
-        # 7. 执行全量测试
+        # 8. 执行全量测试
         self.run_full_test()
         
-        # 8. 验证资源引用
+        # 9. 验证资源引用（包含链接有效性检查）
         self._check_resource_references()
         
-        # 9. 计算最终得分
+        # 10. 专家视角深度分析
+        self._expert_analysis()
+        
+        # 11. 计算最终得分
         self._calculate_score()
         
-        # 10. 生成审计报告
+        # 12. 生成审计报告
         self._generate_audit_report()
         
         return self.audit_results
+
+    def _expert_specs_title_check(self):
+        """专家视角：验证 specs.md 标题与技能功能匹配"""
+        specs_path = self.skill_path / "references" / "specs.md"
+        if specs_path.exists():
+            with open(specs_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            
+            # 提取 H1 标题
+            h1_match = re.match(r'^#\s+(.+)', content, re.MULTILINE)
+            if h1_match:
+                title = h1_match.group(1).strip()
+                
+                # 根据技能类型验证标题
+                skill_type = self.skill_name.lower()
+                
+                if 'agent' in skill_type:
+                    if 'agent' not in title.lower():
+                        self._fail(f"specs.md 标题 '{title}' 与技能功能不匹配，应为 Agent 相关标题", 5)
+                    else:
+                        self._pass(f"✓ specs.md 标题 '{title}' 与 Agent 技能匹配")
+                elif 'git' in skill_type:
+                    if 'git' not in title.lower() and '版本' not in title and '仓库' not in title:
+                        self._warn(f"specs.md 标题 '{title}' 建议包含 Git/版本控制相关词汇")
+                elif 'audit' in skill_type:
+                    if 'audit' not in title.lower() and '审计' not in title:
+                        self._warn(f"specs.md 标题 '{title}' 建议包含审计相关词汇")
+                else:
+                    # 默认检查：标题应包含技能名称相关词汇
+                    if self.skill_name.lower().replace('-', ' ') not in title.lower():
+                        self._warn(f"specs.md 标题建议包含技能名称相关词汇")
+            else:
+                self._warn("specs.md 缺少 H1 标题")
+        else:
+            self._fail("缺少 references/specs.md 文件", 10)
+
+    def _expert_analysis(self):
+        """专家视角深度分析：检查 SKILL.md 和标准规范是否符合业界标准"""
+        skill_md_path = self.skill_path / "SKILL.md"
+        specs_path = self.skill_path / "references" / "specs.md"
+        
+        if skill_md_path.exists() and specs_path.exists():
+            with open(skill_md_path, 'r', encoding='utf-8') as f:
+                skill_content = f.read()
+            
+            with open(specs_path, 'r', encoding='utf-8') as f:
+                specs_content = f.read()
+            
+            # 根据专家角色进行针对性分析
+            role_name = self.expert_role['name']
+            
+            if 'Agent' in role_name:
+                # Agent 架构师视角
+                if 'memory-management' not in skill_content.lower():
+                    self._warn("Agent 技能应引用 memory-management SKILL")
+                if 'CBS-Agent' not in specs_content:
+                    self._warn("建议在 specs.md 中引用 CBS-Agent 规范")
+            
+            elif 'DevOps' in role_name:
+                # DevOps 专家视角
+                if 'CI/CD' not in skill_content and '流水线' not in skill_content:
+                    self._warn("Git 相关技能建议包含 CI/CD 流程说明")
+            
+            elif '质量审计' in role_name:
+                # 质量审计专家视角
+                if '评分' not in specs_content and '标准' not in specs_content:
+                    self._warn("审计技能应定义明确的评分标准")
+            
+            elif '测试' in role_name:
+                # 测试工程师视角
+                if '测试用例' not in skill_content and 'test' not in skill_content.lower():
+                    self._warn("测试技能应包含测试用例说明")
+            
+            # 通用检查：边界约束是否明确
+            if '必须' not in skill_content and '禁止' not in skill_content:
+                self._warn("建议在 SKILL.md 中明确边界约束（必须/禁止）")
 
     def _check_directory_structure(self):
         """检查目录结构是否符合组织协议标准（强制必须目录）"""
@@ -952,7 +1132,7 @@ class SkillAuditor:
                 self._fail("✗ 缺少 assets/examples/ 目录", 5)
 
     def _check_resource_references(self):
-        """检查 Resources 是否链接本协议"""
+        """检查 Resources 是否链接本协议，并验证所有链接有效性"""
         skill_md_path = self.skill_path / "SKILL.md"
         if not skill_md_path.exists():
             return
@@ -969,10 +1149,54 @@ class SkillAuditor:
                     self.score_items["testing"]["passed"] = True
                 else:
                     self._fail("✗ Resources 缺少技能规范（唯一真理源）链接", 5)
+                
+                # 验证所有链接有效性
+                self._validate_all_links(content, "SKILL.md")
             else:
                 self._fail("✗ Resources 章节为空，必须包含本协议链接", 5)
         else:
             self._warn("建议添加 Resources 章节并链接技能规范")
+            
+            # 即使没有 Resources 章节，也检查整个文档的链接
+            self._validate_all_links(content, "SKILL.md")
+
+    def _validate_all_links(self, content, filename):
+        """验证文档中所有 Markdown 链接的有效性"""
+        # 匹配 Markdown 链接格式: [text](url)
+        link_pattern = r'\[([^\]]+)\]\(([^)]+)\)'
+        links = re.findall(link_pattern, content)
+        
+        if not links:
+            self._warn(f"{filename} 中未发现 Markdown 链接")
+            return
+        
+        valid_links = 0
+        invalid_links = []
+        
+        for link_text, link_url in links:
+            # 跳过外部链接（以 http:// 或 https:// 开头）
+            if link_url.startswith('http://') or link_url.startswith('https://'):
+                continue
+            
+            # 构建完整路径
+            link_path = self.skill_path / link_url
+            
+            # 处理相对路径（../../ 等）
+            try:
+                link_path = link_path.resolve()
+            except Exception:
+                invalid_links.append(f"[{link_text}]({link_url})")
+                continue
+            
+            if link_path.exists():
+                valid_links += 1
+            else:
+                invalid_links.append(f"[{link_text}]({link_url})")
+        
+        if invalid_links:
+            self._fail(f"✗ {filename} 中存在无效链接: {', '.join(invalid_links)}", 5)
+        else:
+            self._pass(f"✓ {filename} 中所有 {valid_links} 个链接均有效")
 
     def run_full_test(self):
         """执行全量测试，验证所有测试脚本是否可执行"""

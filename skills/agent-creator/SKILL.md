@@ -105,4 +105,4 @@ python scripts/ci_check.py --path ../agents/
 
 ## Verification
 
-验证标准: [CBS-Agent.md](../../rules/baselines/大模型规范/CBS-Agent.md)
+验证标准: [references/specs.md](references/specs.md)
