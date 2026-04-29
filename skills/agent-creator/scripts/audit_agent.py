@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Agent Auditor - LNS Agent 审计器
 遵循 CBS-Agent.md 规范，通过 config_loader 动态加载配置
@@ -6,6 +7,19 @@ Agent Auditor - LNS Agent 审计器
 
 import os
 import sys
+import platform
+from pathlib import Path
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 import re
 import argparse
 import json

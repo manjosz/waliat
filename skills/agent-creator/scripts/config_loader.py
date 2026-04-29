@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Config Loader - 从 CBS-Agent.md 动态加载配置
 实现 SSOT 原则：CBS-Agent.md 是唯一配置源
@@ -6,6 +7,19 @@ Config Loader - 从 CBS-Agent.md 动态加载配置
 
 import re
 import sys
+import platform
+from pathlib import Path
+
+# 平台检测
+PLATFORM = platform.system()
+IS_WINDOWS = PLATFORM == "Windows"
+IS_LINUX = PLATFORM == "Linux"
+IS_MACOS = PLATFORM == "Darwin"
+
+# 设置控制台编码为 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 from pathlib import Path
 from typing import List, Optional
 
