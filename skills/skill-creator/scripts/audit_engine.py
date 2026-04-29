@@ -498,13 +498,49 @@ class SkillAuditor:
             'experience-record-standard.md': '经验记录标准规范，定义经验记录的格式和约束',
             'memory-best-practices.md': '记忆管理最佳实践，建议整合到 specs.md',
             'constraints.md': '边界约束文档，建议整合到 specs.md',
-            'operation-guide.md': '操作指南，建议整合到 script-reference.md'
+            'operation-guide.md': '操作指南，建议整合到 script-reference.md',
+            'agent-definition.md': 'Agent 构建与定义规范（元协议层级），定义 Agent 的核心规范',
+            'cbs-glossary.md': '术语词汇表，统一术语定义',
+            'cbs-agent-skill.md': 'Agent-Skill 交互规范',
+            'workflow.md': '工作流程规范'
         }
+        
+        # 识别标准规范文档的关键词
+        standard_spec_keywords = [
+            'definition', 'specification', 'protocol', 'standard', 
+            'glossary', 'architecture', 'framework', 'model'
+        ]
+        
+        # 分析文档内容来识别重要性
+        def analyze_document_importance(doc_path):
+            """分析文档内容，识别其重要性"""
+            try:
+                with open(doc_path, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                
+                # 检查是否包含配置标记
+                if '@CONFIG:' in content:
+                    return 'config'
+                
+                # 检查是否包含强制约束
+                if '强制' in content or '必须' in content or 'MANDATORY' in content:
+                    return 'mandatory'
+                
+                # 检查是否包含层级定义
+                if '元协议' in content or 'Meta-Protocol' in content:
+                    return 'meta'
+                
+                return 'normal'
+            except:
+                return 'normal'
         
         # 定义文档分类规则
         for doc in all_docs:
             name = doc.name.lower()
             full_name = doc.name
+            
+            # 分析文档重要性
+            importance = analyze_document_importance(doc)
             
             # 核心规范文档 - 保留
             if name in ['specs.md', 'specs-audit.md', 'specs-closure-checklist.md']:
@@ -525,6 +561,34 @@ class SkillAuditor:
                 doc_analysis.append({
                     'name': full_name,
                     'category': '必需',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
+                continue
+            
+            # Agent 定义规范文档 - 重要标准规范
+            if name == 'agent-definition.md':
+                responsibility = doc_responsibilities.get(full_name, 'Agent 定义规范文档')
+                self._pass(f"✓ 发现重要标准规范文档: {full_name}")
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '重要',
+                    'responsibility': doc_responsibilities.get(full_name, ''),
+                    'action': '保留'
+                })
+                continue
+            
+            # 标准规范文档（通过关键词识别）
+            contains_standard_keyword = any(keyword in name for keyword in standard_spec_keywords)
+            if contains_standard_keyword or importance in ['config', 'mandatory', 'meta']:
+                responsibility = doc_responsibilities.get(full_name, '标准规范文档')
+                if importance in ['config', 'mandatory', 'meta']:
+                    self._pass(f"✓ 发现重要标准规范文档: {full_name}")
+                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '重要',
                     'responsibility': doc_responsibilities.get(full_name, ''),
                     'action': '保留'
                 })
@@ -600,6 +664,19 @@ class SkillAuditor:
                 })
                 continue
             
+            # 检测重复文档（名称相似或内容重复）
+            is_duplicate = self._detect_duplicate_docs(doc, all_docs)
+            if is_duplicate:
+                delete_docs.append(f"- `{full_name}` - 与其他文档重复，建议删除")
+                doc_analysis.append({
+                    'name': full_name,
+                    'category': '冗余',
+                    'responsibility': '与其他文档内容重复',
+                    'action': '删除'
+                })
+                self._warn(f"发现重复文档: {full_name}")
+                continue
+            
             # 默认保留
             keep_docs.append(f"- `{full_name}` - 其他参考文档")
             doc_analysis.append({
@@ -636,6 +713,31 @@ class SkillAuditor:
         # 如果检测到错误，更新文档完整性评分项
         if has_errors:
             self.score_items["doc_integrity"]["passed"] = False
+
+    def _detect_duplicate_docs(self, current_doc, all_docs):
+        """检测文档是否与其他文档重复"""
+        current_name = current_doc.name.lower()
+        current_stem = current_doc.stem.lower()
+        
+        for doc in all_docs:
+            if doc == current_doc:
+                continue
+            
+            name = doc.name.lower()
+            stem = doc.stem.lower()
+            
+            # 检查名称是否相似（去除 common suffix）
+            if (current_stem in stem or stem in current_stem) and current_stem != stem:
+                # 检查是否是 old/backup 版本
+                if 'old' in name or 'backup' in name or 'bak' in name:
+                    return True
+                
+                # 检查是否是 reference/reference 重复
+                if (current_stem.replace('-', '') == stem.replace('-', '') or 
+                    current_stem.replace('_', '') == stem.replace('_', '')):
+                    return True
+        
+        return False
 
     def _check_skill_md_v370(self):
         """检查SKILL.md文件内容是否符合组织协议标准"""
