@@ -15,7 +15,7 @@ effective_date: 2026-04-29
 
 ## 目录
 
-1. [核心原则](#1-核心原则)
+1. [引用标准](#1-引用标准)
 2. [技术栈标准](#2-技术栈标准)
 3. [命名与归档规范](#3-命名与归档规范)
 4. [文件格式标准](#4-文件格式标准)
@@ -26,52 +26,18 @@ effective_date: 2026-04-29
 
 ---
 
-## 1. 核心原则
+## 1. 引用标准
 
-### 1.1 机制与策略分离
+核心原则详见 [README.md](./README.md)：
 
-| 层级                  | 职责      | 内容               |
-| :------------------ | :------ | :--------------- |
-| **策略层 (Policy)**    | 定义"做什么" | 标准、规范、约束         |
-| **机制层 (Mechanism)** | 定义"怎么做" | 脚本实现、Skill、Agent |
+- **机制与策略分离**：策略定义"做什么"，机制定义"怎么做"
+- **中文优先**：降低母语者认知成本
+- **单一真理（SSOT）**：严禁重复定义，必须引用
+- **PANGGOU 至上**：所有操作严格遵守 PANGGOU 标准
 
-**约束**：
-- 文档仅定义"是什么"，不包含可执行代码
-- 执行逻辑必须封装在脚本/Skill/Agent 中
-- CBS 规范文档仅提供评分标准，不包含阻断逻辑
+### 1.1 脚本与文档分离
 
-### 1.2 中文优先原则
-
-**强制**：文件内容与命名（除工程工具兼容性要求外）必须使用中文。
-
-**例外场景（可直接使用英文）**：
-
-| 场景           | 示例                                  |
-| :----------- | :---------------------------------- |
-| **工程工具强制要求** | GitHub Actions workflow 文件、CI/CD 配置 |
-| **第三方平台接口**  | GitHub API、AWS CLI、Docker Compose   |
-| **编程语言保留字**  | Python 关键字、函数名、变量名                  |
-| **协议标准**     | HTTP、TCP/IP、TLS 等标准名称               |
-| **开源项目兼容**   | 需与外部项目保持命名的文件                       |
-| **国际化场景**    | i18n/L10n 相关文件                      |
-
-**澄清**：
-- 目录名使用英文（如 `workflows/`、`skills/`），与 GitHub 生态兼容
-- 内容使用中文，注释优先中文
-- README 英文摘要允许存在，但必须有中文完整版本
-- 编程语言保留字、第三方接口、协议标准等直接使用英文
-
-### 1.3 单一真理 (SSOT)
-
-信息只在一个地方定义，其他地方通过引用获取，严禁重复定义。
-
-### 1.4 PANGGOU 至上原则
-
-**强制**：所有操作必须严格遵守 PANGGOU 体系定义的标准与约束。
-
-### 1.5 脚本与文档分离
-
-#### 1.5.1 分离原则
+#### 1.1.1 分离原则
 
 | 要求       | 说明                          |
 | :------- | :-------------------------- |
@@ -79,13 +45,13 @@ effective_date: 2026-04-29
 | **文档引用** | 文档仅以 `scripts/*.py` 格式引用脚本  |
 | **职责清晰** | 文档描述职责、输入、输出，不描述实现          |
 
-#### 1.5.2 引用规范
+#### 1.1.2 引用规范
 
-```
-正确：scripts/memory_create.py
-错误：./scripts/create_memory.py（相对路径）
-错误：create（模糊引用）
-```
+| 格式 | 状态 | 说明 |
+| :--- | :--- | :--- |
+| `scripts/memory_create.py` | ✅ 正确 | 使用相对路径，不含 `.` 前缀 |
+| `./scripts/create_memory.py` | ❌ 错误 | 不应包含 `.` 前缀 |
+| `create` | ❌ 错误 | 模糊引用，必须包含完整路径 |
 
 ***
 
@@ -541,42 +507,9 @@ select = [
 | **提交前** | 运行 ruff check | 格式和语法检查 |
 | **合并前** | CI 检查通过 | 完整合规验证 |
 
-### 8.7 scripts/lint_check.py 参考实现
+### 8.7 合规检查脚本
 
-```python
-#!/usr/bin/env python3
-"""PANGGOU 合规检查脚本"""
-
-import sys
-from pathlib import Path
-
-def check_encoding(file_path):
-    """检查文件编码"""
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            f.read()
-        return True
-    except UnicodeDecodeError:
-        return False
-
-def check_main():
-    """主检查逻辑"""
-    issues = []
-    for md_file in Path('.').rglob('*.md'):
-        if not check_encoding(md_file):
-            issues.append(f"编码错误: {md_file}")
-    
-    if issues:
-        print("发现以下问题:")
-        for issue in issues:
-            print(f"  - {issue}")
-        return 1
-    print("✓ 所有文件编码检查通过")
-    return 0
-
-if __name__ == '__main__':
-    sys.exit(check_main())
-```
+在 `scripts/lint_check.py` 中实现编码检查功能，遍历项目中的所有 Markdown 文件，验证其编码是否为 UTF-8 without BOM。
 
 ---
 
