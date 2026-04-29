@@ -1,0 +1,7 @@
+# README Auditor Requirements
+# Dependencies for README auditing and creation
+
+# Core dependencies
+argparse
+platform
+pathlib
