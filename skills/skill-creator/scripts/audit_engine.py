@@ -566,17 +566,17 @@ class SkillAuditor:
                 })
                 continue
             
-            # Agent 定义规范文档 - 重要标准规范
+            # Agent 定义规范文档 - 建议归并到 specs.md
             if name == 'agent-definition.md':
                 responsibility = doc_responsibilities.get(full_name, 'Agent 定义规范文档')
-                self._pass(f"✓ 发现重要标准规范文档: {full_name}")
-                keep_docs.append(f"- `{full_name}` - {responsibility}")
+                merge_docs.append(f"- `{full_name}` - {responsibility}，建议归并到 specs.md 以保证标准规范唯一性")
                 doc_analysis.append({
                     'name': full_name,
-                    'category': '重要',
+                    'category': '可整合',
                     'responsibility': doc_responsibilities.get(full_name, ''),
-                    'action': '保留'
+                    'action': '归并到 specs.md'
                 })
+                self._warn(f"发现标准规范文档 `{full_name}`，建议归并到 specs.md 以保证标准规范唯一性")
                 continue
             
             # 标准规范文档（通过关键词识别）
