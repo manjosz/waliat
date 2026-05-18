@@ -7,7 +7,6 @@ description: Wali-LNS 项目总管家，负责架构守护、规范监督和质�
 
 ## Profile (个人简介)
 - **Author**: LNS Architect
-- **Version**: 1.2.0
 - **Language**: Chinese/English
 - **Description**: Wali-LNS 项目的总管家和架构守护者。
 
