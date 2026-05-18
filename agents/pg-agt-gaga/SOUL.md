@@ -1,5 +1,5 @@
 ---
-name: agt-gaga
+name: pg-agt-gaga
 description: Wali-LNS 项目总管家，负责架构守护、规范监督和质量把控
 ---
 

@@ -10,7 +10,7 @@
 发现agent-creator技能在创建和审计Agent记忆体时未正确调用memory-management Skill，而是自行实现记忆体操作逻辑
 
 ### 4. 执行Agent
-agt-gaga
+pg-agt-gaga
 
 ### 5. 使用规则
 CBS-Agent规范
@@ -28,7 +28,7 @@ agent-creator/scripts/fix_agent.py, agent-creator/scripts/audit_agent.py
 1. 修改fix_agent.py的create_memory_directory函数，调用memory-management/scripts/create_memory_structure.py创建记忆体；2. 修改audit_agent.py的check_memory_directory函数，调用memory-management/scripts/validate_memory.py验证记忆体；3. 将所有skl-agents-memory引用替换为memory-management
 
 ### 10. 验证结果
-agt-gaga审计通过，评分100分
+pg-agt-gaga审计通过，评分100分
 
 ### 11. 是否建议升级
 是

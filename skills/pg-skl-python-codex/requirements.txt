@@ -1,0 +1,10 @@
+# Python Codex 依赖
+# 代码质量工具
+ruff>=0.1.0
+black>=24.0.0
+isort>=5.13.0
+mypy>=1.8.0
+pytest>=8.0.0
+
+# 类型支持
+typeshed-client>=2.1.0
