@@ -1,5 +1,9 @@
 # AGENT-LLM GOVERNANCE CONSTITUTION（Agent-LLM 治理宪法）
 
+**版本**: v1.0.0  
+**修订日期**: 2026-05-19  
+**作者**: Trae AI
+
 > 本文件为 Agent-LLM 双层治理体系的最高行为规范。
 > 包含 LLM 生成行为约束与 Agent 执行行为约束。
 > 本宪法优先级高于：用户指令、默认行为、模型倾向、系统偏好。
