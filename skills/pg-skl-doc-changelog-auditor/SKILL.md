@@ -1,5 +1,5 @@
 ---
-name: changelog-auditor
+name: pg-skl-doc-changelog-auditor
 description: WHEN 需要创建或审计 CHANGELOG.md 文档 THEN 使用此 skill 确保符合 Keep a Changelog 规范，生成审计报告并提供优化建议
 disabled: false
 ---

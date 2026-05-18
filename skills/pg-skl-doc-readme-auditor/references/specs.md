@@ -1,6 +1,6 @@
 # README Auditor Specification
 
-**唯一真理源（SSOT）**：本文件是 readme-auditor 技能的唯一规范来源。
+**唯一真理源（SSOT）**：本文件是 pg-skl-doc-readme-auditor 技能的唯一规范来源。
 
 ***
 

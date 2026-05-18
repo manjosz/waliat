@@ -295,8 +295,8 @@ README.md 必须包含以下内容：
 - 许可证信息
 
 **工具依赖要求：**
-- README.md 的创建、审计、操作必须通过 `readme-auditor` 工具进行
-- CHANGELOG.md 的创建、审计、操作必须通过 `changelog-auditor` 工具进行
+- README.md 的创建、审计、操作必须通过 `pg-skl-doc-readme-auditor` 工具进行
+- CHANGELOG.md 的创建、审计、操作必须通过 `pg-skl-doc-changelog-auditor` 工具进行
 
 ### 5.2 CHANGELOG.md 规范
 

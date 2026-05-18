@@ -19,7 +19,7 @@ README Auditor 是用于审计和创建 README.md 文件的技能模块，确保
 ## 📦 Install
 
 ```bash
-pip install readme-auditor
+pip install pg-skl-doc-readme-auditor
 ```
 
 ## 🛠 Usage
