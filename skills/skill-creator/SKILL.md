@@ -10,7 +10,7 @@ metadata:
     category: infrastructure
     difficulty: medium
     requires_toolsets: [python_executor, filesystem]
-    related_skills: [readme-auditor, changelog-auditor]
+    related_skills: [pg-skl-doc-readme-auditor, pg-skl-doc-changelog-auditor]
 ---
 
 # 技能创建器（专业领域专家版）
@@ -46,8 +46,8 @@ metadata:
 - **审计只读**：审计过程默认只读，未经明确授权不得修改目标 Skill 的原文。
 - **目录清洁**：每次审计只保留最新一份报告，自动删除旧报告，避免目录污染。
 - **禁止绕过**：严禁绕过闭环验证或全量测试直接标记任务完成。
-- **工具依赖**：README.md 的创建、审计、操作必须通过 `pg-skl-doc-readme-auditor` 工具进行。
-- **工具依赖**：CHANGELOG.md 的创建、审计、操作必须通过 `pg-skl-doc-changelog-auditor` 工具进行。
+- **工具依赖**：README.md 的创建、审计、操作必须通过 `readme-auditor` 工具进行。
+- **工具依赖**：CHANGELOG.md 的创建、审计、操作必须通过 `changelog-auditor` 工具进行。
 - **专家身份强制**：审计时必须根据 Skill 领域切换到对应专家身份进行分析。
 
 ## Verification

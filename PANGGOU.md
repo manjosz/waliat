@@ -258,7 +258,7 @@ Skill 包含：
 
 | 工具类型      | Skill 名称                     | 位置                                   | 功能         |
 | --------- | ---------------------------- | ------------------------------------ | ---------- |
-| Python 开发 | `pg-skl-python-codex`        | `skills/pg-skl-python-codex/`        | 编码规范、工具、模板 |
+| Python 开发 | `pg-skl-codex-python`        | `skills/pg-skl-codex-python/`        | 编码规范、工具、模板 |
 | 合规检查      | `panggou-compliance-checker` | `skills/panggou-compliance-checker/` | 自动合规检查     |
 | 项目初始化     | `panggou-project-init`       | `skills/panggou-project-init/`       | 快速创建新项目    |
 | 项目迁移      | `panggou-migration`          | `skills/panggou-migration/`          | 老项目迁移      |

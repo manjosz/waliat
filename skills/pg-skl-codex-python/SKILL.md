@@ -1,5 +1,5 @@
 ---
-name: python-codex
+name: pg-skl-codex-python
 description: "WHEN 需要编写 Python 代码、检查代码质量、执行 Python 项目审计 THEN 使用此 Skill，基于 PANGGOU 体系提供完整的 Python 编码标准、代码检查工具和项目模板"
 version: 1.0.0
 license: Apache-2.0
