@@ -516,7 +516,3 @@ timestamp: "2026-02-11T12:00:00+08:00"
 2. 链接引用：HTTP 状态码 200，非 404/500
 3. 版本引用：与官方最新版本对比
 4. 章节引用：确认锚点/标题存在
-
-### 10.5 参考文档
-
-- [llm-artifact-audit-full.md](./llm-artifact-audit-full.md) - SSOT 最高审计标准
