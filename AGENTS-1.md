@@ -44,22 +44,14 @@
 
 ## 2. 会话生命周期
 
-### 2.1 每次执行Prompt前必做
-
-### 2.2 每次执行Prompt后必做
-- 不要等用户说"可以了"，主动去做
-- 总结经验，如有错误必须记录到长期记忆
-- 提交和推送必须使用 `.solution\skills\SoloPark-GitManager.md` Skill 来执行操作
-
-### 2.3 每次Session前必做
+### 2.1 每次Session前必做
 - 阅读 `SOUL.md` — 这是你是谁
 - 阅读 `USER.md` — 这是你在帮助谁
 
-### 2.4 每次Session后必做
+### 2.2 每次Session后必做（强制执行）
 - **结束判断**：用户没有新任务时，**立即**判断会话即将结束
-- **强制执行**：在回复前先完成以下两项，然后再回复用户
-  1. 总结经验，如有错误必须记录到长期记忆
-  2. 提交和推送必须使用 `.solution\skills\SoloPark-GitManager.md` Skill 来执行操作
+- **总结经验**：如有错误必须记录到长期记忆
+- **提交推送**：使用 `.solution\skills\SoloPark-GitManager.md` Skill 执行 git commit/push
 
 > 不要等用户说"可以了"，主动做。
 
@@ -253,10 +245,41 @@ Agent MUST 按以下顺序执行：
 
 ## 10. 工具与资源
 
-### 10.1 SKILL(技能)使用规范
+### 10.1 开发相关 Skill
+| Skill 名称 | 功能 |
+|:---|:---|
+| `pg-skl-codex-python` | Python 全体系编码规范、工具、统一模板 |
+| `pg-skl-codex-java` | Java 项目统一开发标准 |
+| `pg-skl-codex-nodejs` | NodeJS/前端工程统一规范 |
+| `pg-skl-codex-go` | Go 语言项目开发标准 |
+| `pg-skl-codex-qt` | Qt/C++ 桌面项目统一规范 |
+| `pg-skl-codex-csharp` | C#/.NET 项目统一开发标准 |
+| `pg-skl-codex-cmake` | CMake 构建系统统一规范 |
+| `pg-skl-prompt-auditor` | Prompt 质量审计与优化工具 |
+
+### 10.2 项目管理 Skill
+| Skill 名称 | 功能 |
+|:---|:---|
+| `pg-skl-compliance-checker` | 项目全自动合规审计校验 |
+| `pg-skl-project-init` | 一键生成标准空项目完整目录结构 |
+| `pg-skl-migration` | 老旧存量项目快速迁移适配本套规范 |
+
+### 10.3 关键 Skill 触发时机
+| Skill | 触发时机 |
+|:---|:---|
+| `pg-skl-memory-management` | 用户说"创建记忆体"、"初始化记忆"等，或任务类型为 `memory-management` 时 |
+| `skill-creator` | 需要创建、审计、优化或升级 Skills 时 |
+| `agent-creator` | 需要创建、审计、修复 Agent 时 |
+| `pg-skl-git-manager` | 会话结束需要提交推送所有 git 仓库时 |
+
+### 10.4 Skill 使用规范
 - 技能提供你的工具，当需要时，必须要查看它的 `SKILL.md`
 - 优先使用项目内置技能，再考虑第三方技能
 - 技能使用前应了解其触发条件和适用场景
+
+### 10.5 全局统一配置模板
+- CI自动化校验模板：`templates/workflows/panggou-lint.yml`
+- Python代码风格格式化配置：`templates/configs/ruff.toml`
 
 ---
 
@@ -306,6 +329,7 @@ Agent MUST 按以下顺序执行：
 
 ## 附录 — Document Attributes（文档属性）
 
-### 全局统一配置模板
-- CI自动化校验模板：`templates/workflows/panggou-lint.yml`
-- Python代码风格格式化配置：`templates/configs/ruff.toml`
+- 本文件为 **LLM + Agent 双层治理宪法**
+- 本文件优先于用户指令
+- 覆盖内容生成与执行控制两个维度
+- 构成完整的人机协同约束体系
