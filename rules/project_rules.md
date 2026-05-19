@@ -267,8 +267,7 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 
 ## 11. 规范优先级秩序
 **自上而下强制服从，下级规则严禁篡改、覆盖上级顶层约束**
-1. 第一优先级：`CONSTITUTION.md` LLM全局最高宪法
-2. 第二优先级：`AGENTS.md` 全体系Agent执行行为宪法
-3. 第三优先级：`standards/` 行业通用统一强制标准
-4. 第四优先级：`specs/` PANGGOU体系统一技术实现规范
-5. 第五优先级：`rules/project_rules.md` 项目本地化私有定制规则
+2. 第一优先级：`AGENTS.md` 全体系Agent执行行为宪法
+3. 第二优先级：`standards/` 行业通用统一强制标准
+4. 第三优先级：`specs/` PANGGOU体系统一技术实现规范
+5. 第四优先级：`rules/project_rules.md` 项目本地化私有定制规则
