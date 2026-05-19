@@ -1,5 +1,5 @@
 ---
-name: cpp14-programming-standard
+name: cpp14-coding-standard
 description: Generate and audit C++14 code (生成与审计C++14代码) to enforce C++14 best practices (强制执行C++14最佳实践). Use when reviewing C++14 codebases (审查C++14代码库时).
 ---
 

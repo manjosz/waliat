@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-architectural-design-document
+name: doc-ssrd-架构设计文档
 description: Generate, audit, and optimize Architectural Design Documents (生成、审计与优化架构设计文档) to enforce SSRD standards (强制执行SSRD标准). Use when designing system architecture and technical solutions (设计系统架构与技术方案时).
 ---
 

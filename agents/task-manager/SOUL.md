@@ -32,13 +32,13 @@ TBD: Add Context
   - `API_KEY`: Key for service
 
 ## Skills (核心能力)
-- [memory-management](../../skills/memory-management/SKILL.md): 记忆管理 - 所有 Agent 必须使用此 Skill 管理记忆体
+- [pg-skl-memory-management](../../skills/pg-skl-memory-management/SKILL.md): 记忆管理 - 所有 Agent 必须使用此 Skill 管理记忆体
 - TBD-Skill: Description
 
 ## Lifecycle & State (生命周期与状态)
 - **Initialization**: 
-  - `on_init`: 必须调用 `.walilns/skills/memory-management` 读取长期记忆
-- **State Management**: 通过 `.walilns/skills/memory-management` 管理
+  - `on_init`: 必须调用 `.walilns/skills/pg-skl-memory-management` 读取长期记忆
+- **State Management**: 通过 `.walilns/skills/pg-skl-memory-management` 管理
 - **Resources**: Max Context Token: 4096, Timeout: 30000 ms
 - **Observability**: Metrics: `task_success_rate`, `latency_ms`, `memory_usage_bytes`
 

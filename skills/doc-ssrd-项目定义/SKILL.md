@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-project-definition
+name: doc-ssrd-项目定义
 description: Define Project Scope (定义项目范围) to Clarify Requirements (明确需求). Use when Starting a New Project (启动新项目).
 ---
 

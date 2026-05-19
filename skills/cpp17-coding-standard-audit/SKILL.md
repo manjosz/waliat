@@ -1,5 +1,5 @@
 ---
-name: cpp17-programming-audit
+name: cpp17-coding-standard-audit
 description: Audit C++17 programming standards (审计C++17编程规范) to enforce C++17 best practices (强制执行C++17最佳实践). Use when reviewing C++17 codebases (审查C++17代码库时).
 ---
 # Role: C++17编程规范审计

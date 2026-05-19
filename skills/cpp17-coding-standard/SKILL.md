@@ -1,5 +1,5 @@
 ---
-name: cpp17-programming-standard
+name: cpp17-coding-standard
 description: Generate and audit C++17 code (生成与审计C++17代码) to enforce C++17 best practices (强制执行C++17最佳实践). Use when reviewing C++17 codebases (审查C++17代码库时).
 ---
 

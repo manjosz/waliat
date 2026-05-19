@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-test-case-document
+name: doc-ssrd-测试用例文档
 description: Generate, audit, and optimize Test Case Documents (生成、审计与优化测试用例文档) to enforce SSRD standards (强制执行SSRD标准). Use when creating detailed test scenarios and validation steps (创建详细测试场景和验证步骤时).
 ---
 

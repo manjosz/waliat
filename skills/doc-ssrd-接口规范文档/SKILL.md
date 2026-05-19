@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-interface-specification-document
+name: doc-ssrd-接口规范文档
 description: Generate, audit, and optimize Interface Specification Documents (生成、审计与优化接口规范文档) to enforce SSRD standards (强制执行SSRD标准). Use when defining API contracts and communication protocols (定义API契约和通信协议时).
 ---
 

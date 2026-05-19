@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-milestone-document
+name: doc-ssrd-里程碑文档
 description: Generate, audit, and optimize Milestone Documents (生成、审计与优化里程碑文档) to enforce SSRD standards (强制执行SSRD标准). Use when defining project milestones and progress checkpoints (定义项目里程碑和进度检查点时).
 ---
 

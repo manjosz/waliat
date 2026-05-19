@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-strategic-feasibility-analysis
+name: doc-ssrd-战略及可行性分析报告
 description: Generate, audit, and optimize Strategic Feasibility Analysis Reports (生成、审计与优化战略可行性分析报告) to enforce SSRD standards (强制执行SSRD标准). Use when conducting strategic planning and feasibility assessments (开展战略规划与可行性评估时).
 ---
 

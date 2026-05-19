@@ -1,5 +1,5 @@
 ---
-name: cpp-universal-programming-standard
+name: cpp-universal-coding-standard
 description: Generate and audit C++ code (生成与审计C++代码) to enforce universal C++ best practices (强制执行通用C++最佳实践). Use when reviewing C++ codebases (审查C++代码库时).
 ---
 

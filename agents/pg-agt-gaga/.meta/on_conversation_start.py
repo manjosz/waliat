@@ -4,7 +4,7 @@ Gaga 对话启动脚本
 每次对话开始时强制执行，确保批判性顾问模式激活
 
 启动流程:
-1. 连接记忆体 (skl-agents-memory)
+1. 连接记忆体 (pg-skl-agents-memory)
 2. 加载核心记忆
 3. 激活批判性顾问模式
 4. 执行自检
@@ -17,7 +17,7 @@ from datetime import datetime
 
 script_dir = Path(__file__).parent
 project_root = script_dir.parent.parent.parent
-memory_script_path = project_root / "skills" / "skl-agents-memory" / "scripts"
+memory_script_path = project_root / "skills" / "pg-skl-agents-memory" / "scripts"
 
 sys.path.insert(0, str(memory_script_path))
 

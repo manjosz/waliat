@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-performance-metrics-document
+name: doc-ssrd-性能指标文档
 description: Generate, audit, and optimize Performance Metrics Documents (生成、审计与优化性能指标文档) to enforce SSRD standards (强制执行SSRD标准). Use when defining performance benchmarks and measurement criteria (定义性能基准和测量标准时).
 ---
 

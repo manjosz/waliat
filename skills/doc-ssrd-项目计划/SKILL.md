@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-project-plan
+name: doc-ssrd-项目计划
 description: Generate, audit, and optimize Project Plans (生成、审计与优化项目计划) to enforce SSRD standards (强制执行SSRD标准). Use when planning project timelines and resource allocation (制定项目时间线和资源分配时).
 ---
 

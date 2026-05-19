@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-test-report
+name: doc-ssrd-测试报告
 description: Generate, audit, and optimize Test Reports (生成、审计与优化测试报告) to enforce SSRD standards (强制执行SSRD标准). Use when documenting test results and quality assessment (记录测试结果和质量评估时).
 ---
 

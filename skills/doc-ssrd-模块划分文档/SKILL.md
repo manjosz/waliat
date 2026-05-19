@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-module-division-document
+name: doc-ssrd-模块划分文档
 description: Generate, audit, and optimize Module Division Documents (生成、审计与优化模块划分文档) to enforce SSRD standards (强制执行SSRD标准). Use when dividing system into modules and defining boundaries (将系统划分为模块并定义边界时).
 ---
 

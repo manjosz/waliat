@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-risk-register
+name: doc-ssrd-风险登记册
 description: Generate, audit, and optimize Risk Registers (生成、审计与优化风险登记册) to enforce SSRD standards (强制执行SSRD标准). Use when documenting and tracking project risks (记录和跟踪项目风险时).
 ---
 

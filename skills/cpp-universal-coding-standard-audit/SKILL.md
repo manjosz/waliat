@@ -1,5 +1,5 @@
 ---
-name: cpp-universal-programming-audit
+name: cpp-universal-coding-standard-audit
 description: Audit C++ programming standards (审计C++通用编程规范) to enforce modern C++ best practices (强制执行现代C++最佳实践). Use when reviewing C++11+ codebases (审查C++11及以上版本的代码库时).
 ---
 

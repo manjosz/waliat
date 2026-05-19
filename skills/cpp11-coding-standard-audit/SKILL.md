@@ -1,5 +1,5 @@
 ---
-name: cpp11-programming-audit
+name: cpp11-coding-standard-audit
 description: Audit C++11 programming standards (审计C++11编程规范) to enforce C++11 best practices (强制执行C++11最佳实践). Use when reviewing C++11 codebases (审查C++11代码库时).
 ---
 

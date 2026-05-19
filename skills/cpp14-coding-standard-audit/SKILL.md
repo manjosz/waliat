@@ -1,5 +1,5 @@
 ---
-name: cpp14-programming-audit
+name: cpp14-coding-standard-audit
 description: Audit C++14 programming standards and code (审计C++14编程规范与代码) to enforce compliance and quality (确保合规性与质量). Use when reviewing C++14 codebases or the standard itself (审查C++14代码库或规范本身时).
 ---
 

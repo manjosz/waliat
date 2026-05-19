@@ -1,5 +1,5 @@
 ---
-name: cpp11-programming-guidelines
+name: cpp11-coding-standard
 description: C++11编程规范，涵盖C++11标准引入的核心特性与最佳实践，包括auto、lambda、智能指针、右值引用、移动语义等。
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-technical-risk-assessment
+name: doc-ssrd-技术风险评估
 description: Generate, audit, and optimize Technical Risk Assessments (生成、审计与优化技术风险评估) to enforce SSRD standards (强制执行SSRD标准). Use when evaluating technical risks and mitigation strategies (评估技术风险和制定缓解策略时).
 ---
 

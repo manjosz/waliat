@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-test-plan-document
+name: doc-ssrd-测试计划文档
 description: Generate, audit, and optimize Test Plan Documents (生成、审计与优化测试计划文档) to enforce SSRD standards (强制执行SSRD标准). Use when planning testing strategies and methodologies (制定测试策略和方法时).
 ---
 

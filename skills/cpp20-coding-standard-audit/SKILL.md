@@ -1,5 +1,5 @@
 ---
-name: cpp20-audit-expert
+name: cpp20-coding-standard-audit
 description: 专用于审计《C++20编程规范》SKILL中 standards 目录下的所有内容。主要职责是评审规范内容是否符合 LNS v3.0 标准，生成详细的评审报告，并根据报告自动优化 standards 内容，实现规范的自我迭代与完善。
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: doc-ssrd-prd
+name: doc-ssrd-PRD
 description: Generate, audit, and optimize Product Requirements Documents (生成、审计与优化产品需求文档) to enforce SSRD standards (强制执行SSRD标准). Use when defining product requirements and specifications (定义产品需求与规格时).
 ---
 
