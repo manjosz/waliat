@@ -312,6 +312,17 @@ Agent MUST 按以下顺序执行：
 
 ---
 
+## 15. 审计报告规范（强制）
+
+| 规则 | 要求 |
+|------|------|
+| **存放位置** | 审计报告必须存放在 `.walilns/records/audit_reports/` 目录下 |
+| **唯一性** | 每个产物只能存在一份审计报告，若已存在则覆盖旧报告 |
+| **命名规则** | `audit-report-{产物名称}.md`，产物名称使用小写字母和连字符 |
+| **内容要求** | 必须包含审计时间、审计对象、审计结果、问题清单、修复建议 |
+
+---
+
 ## 附录 — Document Attributes（文档属性）
 - CI自动化校验模板：`templates/workflows/panggou-lint.yml`
 - Python代码风格格式化配置：`templates/configs/ruff.toml`
