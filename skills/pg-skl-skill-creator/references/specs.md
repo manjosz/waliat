@@ -109,7 +109,7 @@
 | 检查项 | 通过标准 | 说明 |
 |--------|----------|------|
 | 标准规范文档完整 | ✅ specs.md 存在且内容完整 | 必须包含技能概述、边界约束、规范要求 |
-| 结构符合 Specification | ✅ 目录结构符合规范 | scripts/、references/、tests/、assets/ 必须存在 |
+| 结构符合 Specification | ✅ 目录结构符合规范 | references/ 及核心文件必须存在，scripts/tests/assets 按需创建 |
 | 字段齐全 | ✅ Frontmatter 字段完整 | name、description、version 必须存在 |
 | 描述精确 | ✅ description 符合 WHEN...THEN 格式 | 包含明确触发场景和核心动作 |
 | 边界约束明确 | ✅ 包含 Constraints & Boundaries 章节 | 明确列出 MUST/MUST NOT/SHOULD 规则 |
@@ -200,9 +200,9 @@
 
 ***
 
-## 4. Skill 目录结构（强制）
+## 4. Skill 目录结构（按需创建）
 
-每个 Skill 必须遵循以下结构：
+每个 Skill 按需创建以下结构：
 
 ```
 skill-name/
@@ -237,20 +237,20 @@ skill-name/
 | `README.md` | 项目说明文档，介绍技能功能和使用方式 | **必须** |
 | `CHANGELOG.md` | 版本变更记录 | **必须** |
 | `SKILL.md` | 元数据 + 触发条件 + 核心流程 + 验证标准 | **必须** |
-| `requirements.txt` | Python 依赖项声明（如有第三方依赖） | 按需 |
-| `scripts/` | 可执行 Python 脚本，实现具体功能（仅放 *.py 文件） | **必须** |
+| `requirements.txt` | Python 依赖项声明 | **按需**（仅在有第三方依赖时） |
+| `scripts/` | 可执行 Python 脚本，实现具体功能 | **按需**（仅在用户明确要求创建脚本时） |
 | `references/` | 详细文档、架构设计、最佳实践、Schema | **必须** |
 | `references/specs.md` | 标准规范和边界约束，定义技能的核心规则（唯一真理源） | **必须** |
 | `references/specs-audit.md` | 审计报告规范与评分细则 | **必须** |
 | `references/specs-closure-checklist.md` | 闭环验证完整检查清单 | **必须** |
-| `references/script-reference.md` | 脚本参考文档，说明每个脚本的功能和用法 | **必须** |
-| `tests/` | 测试用例和测试脚本 | **必须** |
-| `tests/test_*.py` | Python 测试脚本 | **必须至少1个** |
-| `tests/test-reference.md` | 测试文档和说明 | 按需 |
-| `assets/` | 静态资源和数据文件 | **必须** |
-| `assets/data/` | 数据文件（JSON、CSV、XML 等） | **必须** |
-| `assets/data/audit_reports/` | 审计报告存放目录 | **必须** |
-| `assets/examples/` | 示例文档和演示数据 | **必须** |
+| `references/script-reference.md` | 脚本参考文档，说明每个脚本的功能和用法 | **按需**（仅在有 scripts/ 时） |
+| `tests/` | 测试用例和测试脚本 | **按需**（仅在用户明确要求创建测试时） |
+| `tests/test_*.py` | Python 测试脚本 | **按需**（仅在用户明确要求创建测试时） |
+| `tests/test-reference.md` | 测试文档和说明 | **按需** |
+| `assets/` | 静态资源和数据文件 | **按需**（仅在有用到资产数据时） |
+| `assets/data/` | 数据文件（JSON、CSV、XML 等） | **按需** |
+| `assets/data/audit_reports/` | 审计报告存放目录 | **按需** |
+| `assets/examples/` | 示例文档和演示数据 | **按需** |
 | `assets/templates/` | 模板文件 | 按需 |
 | `assets/media/` | 音视频资源（MP4、MP3、图片等） | 按需 |
 | `assets/libs/` | 动态库、可执行程序、第三方二进制依赖 | 按需 |
@@ -469,9 +469,8 @@ metadata:
 4. 每次审计只生成并保留最新一份报告，自动删除旧报告，避免目录污染。
 5. 输出报告必须包含评分（0-100）、通过项、失败项/警告、改进建议、测试结果。
 6. **专业领域分析必须完成**：根据 Skill 领域进行专家视角分析。
-7. 必须目录（scripts/、references/、tests/、assets/、assets/data/、assets/data/audit_reports/、assets/examples/）必须存在。
-8. `scripts/script-reference.md` 和 `references/specs.md` 必须存在。
-9. 如果脚本有第三方依赖，必须在根目录创建 `requirements.txt` 文件。
+7. 按需目录（scripts/、tests/、assets/、requirements.txt、script-reference.md）仅在用户明确要求时创建，references/ 及核心文件（specs.md、specs-audit.md、specs-closure-checklist.md）必须存在。
+8. 如果脚本有第三方依赖，必须在根目录创建 `requirements.txt` 文件。
 10. 所有脚本必须支持 Windows、Linux、macOS 三大平台，使用 `platform.system()` 检测平台。
 11. 脚本必须使用 UTF-8 编码，文件开头必须声明 `# -*- coding: utf-8 -*-`。
 12. 路径处理必须使用 `pathlib` 或统一正斜杠，禁止硬编码路径分隔符。
@@ -572,8 +571,7 @@ metadata:
 
 ### 10.2 测试要求
 
-- 必须包含 `tests/` 目录。
-- 每个主要功能需有对应测试用例。
+- 测试目录和用例仅在用户明确要求创建测试时添加。
 - 测试脚本命名规范：`test_*.py`。
 
 ### 10.3 引用要求
