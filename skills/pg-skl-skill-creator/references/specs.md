@@ -112,7 +112,7 @@
 | 结构符合 Specification | ✅ 目录结构符合规范 | references/ 及核心文件必须存在，scripts/tests/assets 按需创建 |
 | 字段齐全 | ✅ Frontmatter 字段完整 | name、description、version 必须存在 |
 | 描述精确 | ✅ description 符合 WHEN...THEN 格式 | 包含明确触发场景和核心动作 |
-| 边界约束明确 | ✅ 包含 Constraints & Boundaries 章节 | 明确列出 MUST/MUST NOT/SHOULD 规则 |
+| 边界约束明确 | ✅ 包含 Constraints &amp; Boundaries 章节 | 明确列出 MUST/MUST NOT/SHOULD 规则 |
 | 无缺失或冗余 | ✅ 无缺失文件，无冗余文档 | 文件放置正确，无重复内容 |
 | 功能可重复触发 | ✅ 触发条件明确且可测试 | 关键词清晰，可被可靠识别 |
 | 错误处理充分 | ✅ 脚本包含异常处理和错误返回 | 处理异常情况，返回正确退出码 |
@@ -121,7 +121,7 @@
 | 可维护性 | ✅ 代码结构清晰，文档完整 | 便于理解和维护 |
 | 可复用性 | ✅ 设计考虑复用场景 | 可被其他 Skill 调用 |
 
-### 3.2 专业领域特定检查项
+### 4.2 专业领域特定检查项
 
 #### 软件开发领域检查项
 
@@ -200,7 +200,7 @@
 
 ***
 
-## 4. Skill 目录结构（按需创建）
+## 5. Skill 目录结构（按需创建）
 
 每个 Skill 按需创建以下结构：
 
@@ -209,28 +209,27 @@ skill-name/
 ├── README.md                    # 必须：项目说明文档
 ├── CHANGELOG.md                 # 必须：版本变更记录
 ├── SKILL.md                     # 必须：元数据 + 执行指令
-├── requirements.txt             # 按需：Python 依赖项声明
-├── scripts/                     # 必须：可执行脚本（仅放 *.py 文件）
+├── requirements.txt             # 按需：Python 依赖项（仅在有第三方依赖时）
+├── scripts/                     # 按需：可执行脚本（仅在用户明确要求创建脚本时）
 ├── references/                  # 必须：长文档、检查清单、schema、矩阵等
 │   ├── specs.md                 # 必须：标准规范和边界约束（唯一真理源）
 │   ├── specs-audit.md           # 必须：审计报告规范与评分细则
 │   ├── specs-closure-checklist.md # 必须：闭环验证完整检查清单
-│   └── script-reference.md      # 必须：脚本参考文档
-├── tests/                       # 必须：测试用例和测试脚本
-│   ├── test_*.py                # 测试脚本
-│   └── test-reference.md        # 可选：测试文档
-└── assets/                      # 必须：静态资源
-    ├── data/                    # 必须：数据文件
-    │   ├── audit_reports/       # 必须：审计报告
+│   └── script-reference.md      # 按需：脚本参考文档（仅在有 scripts/ 时）
+├── tests/                       # 按需：测试用例（仅在用户明确要求创建测试时）
+│   └── test_*.py                # 测试脚本
+└── assets/                      # 按需：静态资源（仅在有用到资产数据时）
+    ├── data/                    # 按需：数据文件
+    │   ├── audit_reports/       # 按需：审计报告
     │   └── *.json/csv/xml/...   # 其他数据文件
-    ├── examples/                # 必须：示例文档
+    ├── examples/                # 按需：示例文档
     ├── templates/               # 按需：模板文件
     ├── media/                   # 按需：音视频资源
     ├── libs/                    # 按需：动态库和第三方依赖
     └── bin/                     # 按需：可执行二进制程序
 ```
 
-### 4.1 目录职责说明
+### 5.1 目录职责说明
 
 | 目录/文件 | 职责 | 状态 |
 |-----------|------|------|
@@ -256,7 +255,7 @@ skill-name/
 | `assets/libs/` | 动态库、可执行程序、第三方二进制依赖 | 按需 |
 | `assets/bin/` | 可执行二进制程序、编译后的可执行文件 | 按需 |
 
-### 4.2 文件放置规则（强制）
+### 5.2 文件放置规则（强制）
 
 **禁止行为：**
 - ❌ 脚本文件（.py）不得放在 `references/` 目录
@@ -283,9 +282,9 @@ skill-name/
 
 ***
 
-## 5. 根目录文件规范
+## 6. 根目录文件规范
 
-### 5.1 README.md 规范
+### 6.1 README.md 规范
 
 README.md 必须包含以下内容：
 - 技能名称和简介
@@ -298,23 +297,23 @@ README.md 必须包含以下内容：
 - README.md 的创建、审计、操作必须通过 `pg-skl-doc-readme-auditor` 工具进行
 - CHANGELOG.md 的创建、审计、操作必须通过 `pg-skl-doc-changelog-auditor` 工具进行
 
-### 5.2 CHANGELOG.md 规范
+### 6.2 CHANGELOG.md 规范
 
 CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 格式，包含：
 - `[Unreleased]` 部分记录待发布的变更
 - 版本号使用 SemVer 格式（x.y.z）
 - 每个版本包含 Added、Changed、Deprecated、Removed、Fixed、Security 等分类
 
-### 5.3 版本号规范（强制）
+### 6.3 版本号规范（强制）
 
 - **允许**：版本号只能出现在 `SKILL.md`（Frontmatter 的 version 字段）和 `CHANGELOG.md`（版本记录）中
 - **禁止**：其他文件（如 README.md、references/ 目录下的文档等）不允许出现版本号
 
 ***
 
-## 6. references/ 目录文档规范
+## 7. references/ 目录文档规范
 
-### 6.1 文档职责分离原则（强制）
+### 7.1 文档职责分离原则（强制）
 
 **正确分工：**
 - ✅ `specs.md`：定义技能的**标准规范**和**边界约束**（唯一真理源）
@@ -326,7 +325,7 @@ CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0
 - ⚠️ 如需引用其他文档内容，应使用链接而非复制
 - ⚠️ 保持各文档职责单一，避免内容混杂
 
-### 6.2 标准规范唯一性原则（强制）
+### 7.2 标准规范唯一性原则（强制）
 
 **核心原则**：每个 Skill 的标准规范必须保证唯一性，所有核心规范应集中在 `specs.md` 中，避免分散在多个文件中。
 
@@ -343,7 +342,7 @@ CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0
 - ❌ 禁止重复定义相同的规范内容
 - ❌ 禁止使用不同文件名定义相同的规范
 
-### 6.3 文档分类规则（强制）
+### 7.3 文档分类规则（强制）
 
 **文档分类决策表**：
 
@@ -370,7 +369,7 @@ CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0
 2. 内容重复或高度相似的文档
 3. 旧版本备份文档（文件名包含 old、backup、bak 等）
 
-### 6.4 内容映射表
+### 7.4 内容映射表
 
 | 内容类型 | 推荐存放位置 |
 |----------|--------------|
@@ -391,7 +390,7 @@ CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0
 | 脚本列表和功能说明 | `script-reference.md` |
 | 参数说明和示例命令 | `script-reference.md` |
 
-### 6.5 references 目录标准化检查清单
+### 7.5 references 目录标准化检查清单
 
 审计时必须检查以下项：
 
@@ -406,9 +405,9 @@ CHANGELOG.md 必须遵循 [Keep a Changelog](https://keepachangelog.com/en/1.0.0
 
 ***
 
-## 7. SKILL.md 标准格式（强制）
+## 8. SKILL.md 标准格式（强制）
 
-### 7.1 YAML Frontmatter（必须位于文件最顶部）
+### 8.1 YAML Frontmatter（必须位于文件最顶部）
 
 ```yaml
 ---
@@ -422,7 +421,7 @@ metadata:
 ---
 ```
 
-### 7.2 元数据字段规范
+### 8.2 元数据字段规范
 
 | 字段 | 要求 | 说明 |
 |------|------|------|
@@ -433,7 +432,7 @@ metadata:
 | `metadata.requires_toolsets` | 推荐 | 依赖的工具集列表 |
 | `metadata.tags` | 推荐 | 分类标签，用于领域识别 |
 
-### 7.3 Markdown 正文章节（推荐严格遵循以下顺序）
+### 8.3 Markdown 正文章节（推荐严格遵循以下顺序）
 
 ```markdown
 # Skill Name（人类可读标题）
@@ -459,9 +458,9 @@ metadata:
 
 ***
 
-## 8. 严格约束边界（所有 Skill 必须遵守）
+## 9. 严格约束边界（所有 Skill 必须遵守）
 
-### 8.1 必须（MUST）
+### 9.1 必须（MUST）
 
 1. SKILL.md 必须包含 **When to Use**、**Step-by-Step Instructions**、**⚠️ CRITICAL: Constraints & Boundaries**、**Verification** 四个核心章节。
 2. 所有长内容（详细流程、检查清单、schema、矩阵、复杂判断）必须移至 `references/`，仅在 SKILL.md 中保留链接。
@@ -471,13 +470,13 @@ metadata:
 6. **专业领域分析必须完成**：根据 Skill 领域进行专家视角分析。
 7. 按需目录（scripts/、tests/、assets/、requirements.txt、script-reference.md）仅在用户明确要求时创建，references/ 及核心文件（specs.md、specs-audit.md、specs-closure-checklist.md）必须存在。
 8. 如果脚本有第三方依赖，必须在根目录创建 `requirements.txt` 文件。
-10. 所有脚本必须支持 Windows、Linux、macOS 三大平台，使用 `platform.system()` 检测平台。
-11. 脚本必须使用 UTF-8 编码，文件开头必须声明 `# -*- coding: utf-8 -*-`。
-12. 路径处理必须使用 `pathlib` 或统一正斜杠，禁止硬编码路径分隔符。
-13. 输出必须使用 UTF-8 编码，必须设置 `sys.stdout.reconfigure(encoding='utf-8')`。
-14. 执行外部命令时必须指定 `encoding='utf-8'` 参数。
+9. 所有脚本必须支持 Windows、Linux、macOS 三大平台，使用 `platform.system()` 检测平台。
+10. 脚本必须使用 UTF-8 编码，文件开头必须声明 `# -*- coding: utf-8 -*-`。
+11. 路径处理必须使用 `pathlib` 或统一正斜杠，禁止硬编码路径分隔符。
+12. 输出必须使用 UTF-8 编码，必须设置 `sys.stdout.reconfigure(encoding='utf-8')`。
+13. 执行外部命令时必须指定 `encoding='utf-8'` 参数。
 
-### 8.2 禁止（MUST NOT）
+### 9.2 禁止（MUST NOT）
 
 1. 绕过闭环验证或全量测试直接标记任务完成。
 2. 在 SKILL.md 中写入过长教程、背景故事、营销内容或完整 API 细节。
@@ -490,7 +489,7 @@ metadata:
 9. 脚本存在潜在风险和 bug（如未处理异常、路径遍历漏洞等）。
 10. 使用第三方库却不提供依赖文档。
 
-### 8.3 推荐（SHOULD）
+### 9.3 推荐（SHOULD）
 
 1. Step-by-Step 步骤保持简洁，每步以动词开头。
 2. 使用 Resources 实现渐进式加载，减少 SKILL.md 的 token 消耗。
@@ -499,61 +498,17 @@ metadata:
 5. 定期更新 CHANGELOG.md 记录版本变更。
 6. 在 SKILL.md 中明确标注专业领域（如有）。
 
-### 8.4 标准规范唯一性原则（强制）
-
-**核心原则**：每个 Skill 的标准规范必须保证唯一性，所有核心规范应集中在 `specs.md` 中，避免分散在多个文件中。
-
-| 文档类型 | 处理方式 | 说明 |
-|----------|----------|------|
-| `specs.md` | **唯一规范源** | 所有核心规范必须集中在此文件 |
-| `*-definition.md` | **应归并** | 如 `agent-definition.md`，应归并到 `specs.md` |
-| `*-specification.md` | **应归并** | 如 `skill-specification.md`，应归并到 `specs.md` |
-| `*-protocol.md` | **应归并** | 如 `agent-protocol.md`，应归并到 `specs.md` |
-| `*-standard.md` | **应归并** | 如 `data-standard.md`，应归并到 `specs.md` |
-
-**禁止行为**：
-- ❌ 禁止在 `references/` 目录下创建多个包含规范定义的文档
-- ❌ 禁止重复定义相同的规范内容
-- ❌ 禁止使用不同文件名定义相同的规范
-
-### 8.5 文档分类规则（强制）
-
-**文档分类决策表**：
-
-| 文档名称模式 | 分类 | 处理建议 |
-|--------------|------|----------|
-| `specs.md` | 核心规范 | 必须保留 |
-| `specs-audit.md` | 审计规范 | 必须保留 |
-| `specs-closure-checklist.md` | 验证清单 | 必须保留 |
-| `script-reference.md` | 脚本参考 | 必须保留 |
-| `*-definition.md` | 可整合 | 建议归并到 specs.md |
-| `*-specification.md` | 可整合 | 建议归并到 specs.md |
-| `*-protocol.md` | 可整合 | 建议归并到 specs.md |
-| `*-standard.md` | 可整合 | 建议归并到 specs.md |
-| `*-architecture.md` | 架构设计 | 可保留 |
-| `*-design.md` | 设计文档 | 可保留 |
-| `*-schema.json` | 数据结构 | 可保留 |
-| `*-best-practices.md` | 最佳实践 | 建议归并到 specs.md |
-| `*-guide.md` | 操作指南 | 建议归并到 script-reference.md |
-| `*-old.md` / `*-backup.md` | 冗余备份 | 建议删除 |
-| `README.md`（子目录） | 冗余 | 必须删除 |
-
-**重复文档检测规则**：
-1. 名称相似的文档（如 `script-reference.md` 和 `scripts-reference-old.md`）
-2. 内容重复或高度相似的文档
-3. 旧版本备份文档（文件名包含 old、backup、bak 等）
-
 ***
 
-## 9. 闭环验证与质量要求（强制）
+## 10. 闭环验证与质量要求（强制）
 
-### 9.1 闭环验证流程
+### 10.1 闭环验证流程
 
 **闭环验证流程详见**：[闭环验证完整检查清单](specs-closure-checklist.md)
 
 **评分细则详见**：[审计报告规范与评分细则](specs-audit.md)
 
-### 9.2 专业领域分析流程
+### 10.2 专业领域分析流程
 
 ```
 识别 Skill 领域 → 切换专家身份 → 执行专业检查 → 生成专业分析报告 → 整合到审计报告
@@ -561,27 +516,27 @@ metadata:
 
 ***
 
-## 10. 治理要求
+## 11. 治理要求
 
-### 10.1 版本管理
+### 11.1 版本管理
 
 - 使用 SemVer 版本规范（x.y.z）。
 - 升级操作必须通过闭环验证。
 - 建议维护 CHANGELOG.md 记录版本变更。
 
-### 10.2 测试要求
+### 11.2 测试要求
 
 - 测试目录和用例仅在用户明确要求创建测试时添加。
 - 测试脚本命名规范：`test_*.py`。
 
-### 10.3 引用要求
+### 11.3 引用要求
 
 - 所有 SKILL.md 的 Resources 部分必须包含以下链接：
   ```markdown
   - [技能规范（唯一真理源）](references/specs.md)
   ```
 
-### 10.4 专业领域分析要求
+### 11.4 专业领域分析要求
 
 - 审计时必须进行专业领域分析
 - 分析结果必须包含在审计报告中
@@ -589,9 +544,9 @@ metadata:
 
 ***
 
-## 11. 审计引擎规范
+## 12. 审计引擎规范
 
-### 11.1 审计范围
+### 12.1 审计范围
 
 1. **结构检查**：目录和文件是否符合规范。
 2. **内容检查**：SKILL.md 是否符合格式要求。
@@ -603,7 +558,7 @@ metadata:
 8. **文件放置检查**：不同类型文件是否放在正确位置。
 9. **脚本质量检查**：脚本是否存在潜在风险和 bug。
 
-### 11.2 报告规范
+### 12.2 报告规范
 
 - 报告格式：Markdown
 - 报告位置：`assets/data/audit_reports/`
@@ -612,9 +567,9 @@ metadata:
 
 ***
 
-## 12. 附录
+## 13. 附录
 
-### 12.1 关键词词汇表
+### 13.1 关键词词汇表
 
 | 术语 | 定义 |
 |------|------|
@@ -626,11 +581,11 @@ metadata:
 | 按需目录 | 根据实际需求创建的目录 |
 | 专业领域专家分析 | 根据 Skill 领域自动切换专家身份进行的深度分析 |
 
-### 12.2 常用动词列表（用于 Step-by-Step）
+### 13.2 常用动词列表（用于 Step-by-Step）
 
 读取、解析、验证、执行、检查、创建、更新、删除、生成、调用、获取、设置、写入、识别、分析、切换
 
-### 12.3 文件命名规范
+### 13.3 文件命名规范
 
 | 文件类型 | 命名规则 | 示例 |
 |----------|----------|------|
