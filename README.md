@@ -133,3 +133,13 @@ PANGGOU 预设一套成熟通用标准化项目目录架构，覆盖智能体定
 5. 浏览 `CHANGELOG.md`，了解项目过往迭代历史与最新动态
 6. 依托现有体系架构直接开展项目搭建与日常开发工作
 7. 在实际使用过程中结合业务需求，灵活优化适配使用方式
+
+## 安装
+1. 在IDE当中输入，将 SKILL `.walilns\skills\pg-skl-git` 注册到系统 skill 列表中
+1. 在IDE当中输入，将 Agent `.walilns\agents\pg-agt-gaga` 注册到系统 agent 列表中
+
+---
+
+## 附录 — Document Attributes（文档属性）
+- CI自动化校验模板：`templates/workflows/panggou-lint.yml`
+- Python代码风格格式化配置：`templates/configs/ruff.toml`
