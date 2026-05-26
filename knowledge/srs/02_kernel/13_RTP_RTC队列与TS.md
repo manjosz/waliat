@@ -115,9 +115,9 @@ ISrsCodec
 - **RTCP复合包**：`SrsRtcpCompound`支持将多个RTCP报文打包发送（标准要求）
 - **TWCC内置支持**：RTP扩展和RTCP Feedback都包含TWCC实现，支持基于发送端的拥塞控制
 
-## 5. PANGGOU参考
+## 5. 工程参考
 
-- **Payload策略模式**值得借鉴，PANGGOU可设计统一的Payload接口支持多种分片策略
+- **Payload策略模式**值得借鉴，可设计统一的Payload接口支持多种分片策略
 - **H.264/H.265双栈**的代码结构可作为参考，但建议用模板减少重复代码
 - 新旧版本共存的问题说明应尽早规划好接口，避免后期兼容性负担
 
@@ -259,11 +259,11 @@ SrsTsContext（管理PAT/PMT表和通道映射）
 - **完整的TS协议栈**：PAT→PMT→PES的三层解析，支持HLS和MPEG-TS UDP推流
 - **PS与TS复用**：PS模块（`srs_kernel_ps.hpp`）复用TS模块的类型定义，统一了流类型体系
 
-## 5. PANGGOU参考
+## 5. 工程参考
 
-- **Ring Buffer + NACK**是WebRTC接收端的经典实现，PANGGOU可直接参考
+- **Ring Buffer + NACK**是WebRTC接收端的经典实现，可直接参考
 - **NACK策略参数化**设计使得线上调优更加灵活
-- **TS转封装**是HLS录制和MPEG-TS输出的核心，PANGGOU应实现类似功能
+- **TS转封装**是HLS录制和MPEG-TS输出的核心，应实现类似功能
 
 ---
 

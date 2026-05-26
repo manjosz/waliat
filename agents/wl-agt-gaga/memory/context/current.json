@@ -1,0 +1,12 @@
+{
+  "agent_name": "wl-agt-gaga",
+  "task_id": "task_20260429_155529",
+  "session_id": "session_20260429_155529",
+  "version": "2.0.0",
+  "created_at": "2026-04-29T15:55:29.545036",
+  "updated_at": "2026-04-29T15:55:29.545038",
+  "current_task_ref": "current_task/README.md",
+  "related_agents_ref": "related_agents/README.md",
+  "status": "active",
+  "completion_percentage": 0
+}

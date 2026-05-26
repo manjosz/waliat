@@ -4,7 +4,7 @@
 **状态**: [Active]  
 **适用范围**: 所有需要任务分解和决策规划的 Agent、系统模块  
 **规范类型**: 子系统规范  
-**上级规范**: [CBS-Agent.md](./CBS-Agent.md)  
+**上级规范**: 遵循 AGENTS.md 宪法约束  
 **相关规范**: [CBS-Glossary.md](./CBS-Glossary.md)
 
 ---

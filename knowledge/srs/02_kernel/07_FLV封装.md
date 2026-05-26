@@ -160,7 +160,7 @@ FLV封装与RTMP消息定义模块，定义了FLV格式的读写编解码器（T
 - **SrsSharedPtr\<SrsMemoryBlock\>**：`SrsRtmpCommonMessage`的payload使用共享指针管理，支持零拷贝的消息转发
 - **VOD专用解码器**：`SrsFlvVodStreamDecoder`使用`SrsFileReader*`（支持Seek）而非通用`ISrsReader*`，专门为点播场景优化，可快速跳到指定偏移量
 
-## 5. PANGGOU参考
+## 5. 工程参考
 
 - **iovec批量写入**模式值得借鉴，在HTTP-FLV/HLS等高吞吐场景下可显著减少系统调用
 - **Transmuxer职责分离**的设计清晰：协议转换器不应关心编解码

@@ -209,7 +209,7 @@ public:
 - **策略模式**：C1/S1的key/digest布局通过`SrsC1S1Strategy`抽象，Schema0和Schema1分别实现
 - **SrsC1S1策略对象**负责完整的C1/S1创建、签名、验证流程
 
-## 8. PANGGOU参考
+## 8. 工程参考
 
 - **握手降级策略**（Complex→Simple）的容错设计值得参考
 - **SrsDH的128字节公钥保证**是OpenSSL兼容性的实用细节

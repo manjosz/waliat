@@ -46,7 +46,7 @@
 
 ## 重要通知
 
-此文档的内容现已整合到《[C++通用编程规范](file:///e:/WorkSpace/VisualStudio/Kararo-2025/.qoder/skills/C++通用编程规范/standards/universal-cpp-guidelines.md)》中。请参阅通用规范的第8章“内存管理规范”获取最新的内存操作指导原则。
+此文档的内容现已整合到《C++通用编程规范》中。请参阅通用规范的第8章“内存管理规范”获取最新的内存操作指导原则。
 
 ## 内存管理规范概览
 
@@ -59,4 +59,4 @@
 
 ## 参考资料
 
-- [C++通用编程规范 - 内存管理章节](file:///e:/WorkSpace/VisualStudio/Kararo-2025/.qoder/skills/C++通用编程规范/standards/universal-cpp-guidelines.md)
+- C++通用编程规范 - 内存管理章节

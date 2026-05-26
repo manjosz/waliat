@@ -17,9 +17,9 @@ LLM 存在知识幻觉和知识截止日期。为了让 Agent 懂业务、懂特
 3.  **检索**: Agent 在需要时通过关键词或语义检索相关知识。
 
 ## 5. 使用相关示例
--   `knowledge/HTTP协议详解.md`: 供网络开发 Agent 参考。
--   `knowledge/公司财务报销制度.pdf`: 供行政 Agent 参考。
--   `knowledge/legacy-system-api-docs/`: 遗留系统接口文档。
+-   `knowledge/srs/`: SRS 源码分析知识（供流媒体开发 Agent 参考）。
+-   `knowledge/zlm/`: ZLMediaKit 相关知识文档。
+-   `knowledge/abl/`: ABL 相关知识文档。
 
 ## 6. 标准与约束 (Standards & Constraints)
 

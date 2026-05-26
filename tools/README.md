@@ -2,14 +2,14 @@
 
 **版本**: v1.0  
 **状态**: [Active]  
-**适用范围**: wali-lns 项目所有工具链组件  
-**上级规范**: [CBS-Agent-Memory.md](../rules/baselines/大模型规范/CBS-Agent-Memory.md)
+**适用范围**: 本项目所有工具链组件  
+**上级规范**: [CBS-Memory.md](../specs/大模型规范/CBS-Memory.md)
 
 ---
 
 ## 1. 设计哲学
 
-`tools/` 目录是 wali-lns 项目的**工具链基础设施目录**，用于存放项目运行所需的第三方工具、数据库、运行时环境等。
+`tools/` 目录是 本项目的**工具链基础设施目录**，用于存放项目运行所需的第三方工具、数据库、运行时环境等。
 
 **核心原则**:
 - **项目自包含**: 所有工具都在项目内部，不依赖系统环境
@@ -22,7 +22,7 @@
 ## 2. 标准目录结构
 
 ```
-wali-lns/                          # 项目根目录
+{project-root}/                   # 项目根目录
 ├── tools/                         # 工具链目录（本目录）
 │   ├── README.md                  # [必须] 本说明文件
 │   ├── postgresql/                # [可选] PostgreSQL 数据库
@@ -47,7 +47,7 @@ wali-lns/                          # 项目根目录
 
 | 项目 | 规范 | 说明 |
 |------|------|------|
-| **根目录** | `wali-lns/tools/` | 固定路径，不可更改 |
+| **根目录** | `{project}/tools/` | 项目根下的固定路径，不可更改 |
 | **子目录命名** | 小写 + 连字符 | 如 `postgresql`, `node-js` |
 | **版本标识** | 目录名包含版本号 | 如 `postgresql-16.3` |
 
@@ -103,7 +103,7 @@ tools/postgresql/stop.bat
 ```
 
 **数据位置**: `tools/postgresql/data/`  
-**配置标准**: 参见 [CBS-Agent-Memory.md](../rules/baselines/大模型规范/CBS-Agent-Memory.md)
+**配置标准**: 参见 [CBS-Memory.md](../specs/大模型规范/CBS-Memory.md)
 
 ---
 
@@ -168,7 +168,7 @@ tools/{tool-name}/stop.bat
 ## 7. 与其他规范的关系
 
 ```
-CBS-Agent-Memory.md
+CBS-Memory.md
     ↓ 引用
 tools/postgresql/  ← 必须符合本规范
     ↓ 依赖
@@ -176,7 +176,7 @@ agents/{agent-id}/  ← 使用 PostgreSQL 存储记忆
 ```
 
 **规范层级**:
-1. **CBS-Agent-Memory.md**: 定义记忆存储标准（PostgreSQL）
+1. **CBS-Memory.md**: 定义记忆存储标准（PostgreSQL）
 2. **tools/README.md**: 定义工具安装标准（本文件）
 3. **具体工具文档**: 定义单个工具的使用方法
 
@@ -190,6 +190,6 @@ agents/{agent-id}/  ← 使用 PostgreSQL 存储记忆
 
 ---
 
-**维护者**: Gaga (agt-wai-lns-gaga)  
+**维护者**: Gaga (wl-agt-gaga)  
 **最后更新**: 2026-02-12  
 **审核状态**: ✅ 已通过质量审计

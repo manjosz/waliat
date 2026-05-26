@@ -303,14 +303,16 @@ class LNSLinter:
         """
         required_dirs = [
             'agents',
-            'rules',
-            'workflows',
-            'swarms',
-            'skills',
             'knowledge',
             'records',
+            'rules',
             'scripts',
-            'templates'
+            'skills',
+            'specs',
+            'standards',
+            'swarms',
+            'templates',
+            'workflows'
         ]
         
         for d in required_dirs:

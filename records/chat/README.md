@@ -82,7 +82,7 @@ metadata:
 - 示例：
   ```
   {"message_id":"m1","session_id":"session-0007","timestamp":"2026-02-09T09:35:04+08:00","role":"user","content":"把输出目录改为…","tags":["cmake","output-dirs"],"references":[],"tools_used":[]}
-  {"message_id":"m2","session_id":"session-0007","timestamp":"2026-02-09T09:36:40+08:00","role":"assistant","content":"建议 out/<arch>-<compiler>/<config>/{bin,lib}…","tags":["cmake","msvc"],"references":[{"type":"file","uri":"file:///e:/solo-park/CMakeLists.txt","line_range":"L18-L31"}],"tools_used":["cmake"],"model":"gpt-5-medium"}
+  {"message_id":"m2","session_id":"session-0007","timestamp":"2026-02-09T09:36:40+08:00","role":"assistant","content":"建议 out/<arch>-<compiler>/<config>/{bin,lib}…","tags":["cmake","msvc"],"references":[{"type":"file","uri":"file:///path/to/CMakeLists.txt","line_range":"L18-L31"}],"tools_used":["cmake"],"model":"gpt-5-medium"}
   ```
 
 ## 受控词汇与标签
@@ -180,7 +180,7 @@ python tools/chat_logger.py log \
   --sess-dir "E:\...\2026-02\20260209-02-output-dirs" \
   --role "user" \
   --content "请查看示意图" \
-  --assets "E:\images\diagram.png" "https://example.com/spec.pdf" \
+  --assets "./images/diagram.png" "https://example.com/spec.pdf" \
   --tags "cmake" "proposal" \
   --model "gpt-5-medium"
 

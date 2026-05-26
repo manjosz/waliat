@@ -212,7 +212,7 @@ SDP层:
 - **GB28181兼容**：`parse_gb28181_ssrc()`方法专门处理GB28181国标协议的SSRC格式
 - **copy-and-swap**：`SrsSessionInfo`的赋值运算符使用copy-and-swap惯用法实现异常安全的拷贝赋值
 
-## 6. PANGGOU参考
+## 6. 工程参考
 
 - **SDP解析器的状态机设计**值得借鉴：使用简单布尔标记+行级分发，比复杂的parser combinator更易维护
 - **WebRTC SDP的ICE/DTLS双层级设计**在跨协议场景中需要特别注意一致性维护

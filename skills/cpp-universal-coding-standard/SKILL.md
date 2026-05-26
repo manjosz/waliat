@@ -79,18 +79,18 @@ description: Generate and audit C++ code (生成与审计C++代码) to enforce u
 
 | 规范文件 (The Code) | 角色与约束 (Role & Constraints) | 触发时机 (When to Apply) |
 | :--- | :--- | :--- |
-| [C++通用编程规范指南](standards/universal-cpp-guidelines.md) | **Core Law (核心法典)**<br>全量继承所有编码风格、安全约束、最佳实践及 **0/3/5 资源管理法则**。 | **Always**<br>特别是 **Step 2 (Define)** 阶段。 |
-| [大模型AI输出防幻觉规范和约束](../大模型AI输出防幻觉规范和约束/SKILL.md) | **Safety Baseline (安全底线)**<br>执行所有防幻觉检查与验证标准。 | **Step 3 (Verify)**<br>自检与输出最终结果前。 |
+| [C++通用编程规范指南](references/universal-cpp-guidelines.md) | **Core Law (核心法典)**<br>全量继承所有编码风格、安全约束、最佳实践及 **0/3/5 资源管理法则**。 | **Always**<br>特别是 **Step 2 (Define)** 阶段。 |
+| [大模型输出质量审计器](../wl-skl-llm-output-quality-auditor/SKILL.md) | **Safety Baseline (安全底线)**<br>执行所有防幻觉检查与验证标准。 | **Step 3 (Verify)**<br>自检与输出最终结果前。 |
 
 ### 4.4 工程规范
 - **目录结构**: 遵循 `{skill-name}/` 根目录下 `SKILL.md` / `references/` / `examples/` / `scripts/` / `templates/` / `data/` 的标准结构。
 - **渐进式披露**: 必须在 SKILL.md 中包含引用：`For better usage, see [references/README.md]. For examples, see [examples/README.md].`
 - **Link Standards**:
-  - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[standards/doc.md](references/doc.md)`。
+  - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[references/doc.md](references/doc.md)`。
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++ Standard](https://isocpp.org/std/the-standard)`.
 
 ## 5. 验收标准 (Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物审计](file:///e:/solo-park/third-party-lns/wali-lns/rules/baselines/CBS-大模型产物审计.md) 定义的验收标准。任何幻觉或工程违规均为 **Fatal Error**。
+> **Pass Line**: 遵循 CBS-大模型产物审计 定义的验收标准。任何幻觉或工程违规均为 **Fatal Error**。
 
 | 维度 | 权重 | 检查项 (Checklist) |
 | :--- | :--- | :--- |

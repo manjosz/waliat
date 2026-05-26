@@ -84,7 +84,7 @@ description: C++11编程规范，涵盖C++11标准引入的核心特性与最佳
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：
 
-- [1][《C++通用编程规范指南》](../C++通用编程规范/standards/universal-cpp-guidelines.md)
+- [1][《C++通用编程规范指南》](../cpp-universal-coding-standard/references/universal-cpp-guidelines.md)
 
 - [2][《C++11编码规范约束.md》](standards/coding-standards.md)
 

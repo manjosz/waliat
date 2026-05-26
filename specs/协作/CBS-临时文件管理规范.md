@@ -19,7 +19,7 @@
 ### 2.1 允许的临时文件位置
 
 ```
-wali-lns/
+本工程/
 ├── .temp/                      # ⭐ 推荐：全局临时目录
 │   ├── logs/                   # 安装/运行日志
 │   ├── cache/                  # 缓存文件
@@ -87,7 +87,7 @@ TEMP_DIR = Path(__file__).parent.parent / ".temp"
 LOG_DIR = TEMP_DIR / "logs"
 
 # ❌ 错误示例
-LOG_DIR = Path("C:/Users/Manjos_z/Desktop/temp")  # 硬编码路径
+LOG_DIR = Path("./temp")  # 临时日志目录，避免硬编码绝对路径
 ```
 
 ### 5.2 使用临时文件后

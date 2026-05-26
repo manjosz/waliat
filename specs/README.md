@@ -35,22 +35,34 @@
 specs/
 ├── 协作/
 │   ├── CBS-Git版本控制规范.md
-│   ├── CBS-README规范.md
-│   └── ...
+│   ├── CBS-临时文件管理规范.md
+│   ├── CBS-工程结构与命名规范.md
+│   └── CBS-标准编写规范.md
 ├── 大模型规范/
-│   ├── CBS-Agent.md
-│   ├── CBS-Agent-Skill.md
+│   ├── CBS-Glossary.md
 │   ├── CBS-Memory.md
-│   └── ...
+│   ├── CBS-Memory-Usage.md
+│   ├── CBS-Planning.md
+│   └── CHANGELOG.md
 ├── 软件工程/
 │   ├── 产品/
 │   │   ├── CBS-SSRD.md
-│   │   └── ...
+│   │   └── CBS-SSRD-*.md (14 份专项文档)
 │   ├── 语言/
+│   │   ├── CBS-C++11编程规范.md
+│   │   ├── CBS-C++14编程规范.md
+│   │   ├── CBS-C++17编程规范.md
+│   │   ├── CBS-C++20编程规范.md
+│   │   ├── CBS-C++通用编程规范.md
+│   │   ├── CBS-CSharp编程规范.md
+│   │   ├── CBS-Go编程规范.md
+│   │   ├── CBS-Java编程规范.md
 │   │   ├── CBS-Python编程规范.md
-│   │   └── ...
+│   │   └── CBS-TypeScript前端规范.md
 │   ├── 安全/
+│   │   └── README.md
 │   └── 架构/
+│       └── README.md
 └── README.md
 ```
 
@@ -79,5 +91,5 @@ specs/
 | LNS 体系总纲 | [../README.md](../README.md) |
 | Standards 规范 | [../standards](../standards) |
 | Rules 规范 | [../rules](../rules) |
-| CBS-Agent 规范 | [./大模型规范/CBS-Agent.md](./大模型规范/CBS-Agent.md) |
-| CBS-Skill 规范 | [./大模型规范/CBS-Agent-Skill.md](./大模型规范/CBS-Agent-Skill.md) |
+| CBS-Glossary 规范 | [./大模型规范/CBS-Glossary.md](./大模型规范/CBS-Glossary.md) |
+| CBS-Memory 规范 | [./大模型规范/CBS-Memory.md](./大模型规范/CBS-Memory.md) |

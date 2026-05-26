@@ -29,7 +29,7 @@
 | 术语 | 英文 | 定义 | 相关规范 |
 |------|------|------|----------|
 | **CBS** | Core Baseline Standard | 核心基线标准，系统的基础规范集合 | 全部 |
-| **PANGGOU** | PANGGOU | 本项目的代号/品牌名 | 全部 |
+| **本工程** | 本工程 | 本项目的代号/品牌名 | 全部 |
 | **机制** | Mechanism | "如何做"，具体的执行实现 | CBS-Agent.md |
 | **策略** | Policy | "要做什么"，决策和规划逻辑 | CBS-Agent.md |
 
@@ -105,7 +105,7 @@
 |------|------|------|
 | **Core Skill** | 核心能力 Skill，提供基础功能 | `file-reader`, `shell-executor` |
 | **Domain Skill** | 领域特定 Skill，解决特定问题 | `python-linter`, `doc-generator` |
-| **Memory Skill** | 记忆体 Skill，提供存储能力 | `PANGGOU-AgentMemory` |
+| **Memory Skill** | 记忆体 Skill，提供存储能力 | `project-AgentMemory` |
 | **Integration Skill** | 集成 Skill，连接外部系统 | `slack-notifier`, `jira-client` |
 
 ---
@@ -296,10 +296,9 @@
 
 | 规范 | 说明 |
 |------|------|
-| [CBS-Agent.md](./CBS-Agent.md) | Agent 定义规范 |
-| [CBS-Agent-Skill.md](./CBS-Agent-Skill.md) | Skill 开发规范 |
-| [CBS-Agent-Memory.md](./CBS-Agent-Memory.md) | 记忆体子系统规范 |
-| [CBS-大模型产物审计.md](./CBS-大模型产物审计.md) | 合规审计规范 |
+| [CBS-Memory.md](./CBS-Memory.md) | 记忆体子系统规范 |
+| [CBS-Memory-Usage.md](./CBS-Memory-Usage.md) | 记忆体使用规范 |
+| [CBS-Planning.md](./CBS-Planning.md) | Agent 规划规范 |
 
 ---
 

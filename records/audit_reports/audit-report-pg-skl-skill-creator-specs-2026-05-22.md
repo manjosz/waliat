@@ -1,7 +1,7 @@
 # 审计报告：pg-skl-skill-creator specs.md
 
 **审计时间**：2026-05-22  
-**审计对象**：`.walilns/skills/pg-skl-skill-creator/references/specs.md`  
+**审计对象**：`skills/pg-skl-skill-creator/references/specs.md`  
 **文件规模**：601 行  
 **审计评分**：72/100  
 

@@ -191,9 +191,9 @@ RTSP层:
 - **模板方法模式**：`SrsRtspResponse::encode()`调用虚函数`encode_header()`，子类只需覆写头部编码逻辑
 - **RTCP交织帧消费**：`try_consume_rtcp_frame()`支持在RTSP交织传输中检测和消费RTCP帧
 
-## 7. PANGGOU参考
+## 7. 工程参考
 
-- **RTSP位掩码方法枚举**是协议实现的经典模式，PANGGOU若支持RTSP可采用类似设计
+- **RTSP位掩码方法枚举**是协议实现的经典模式，若支持RTSP可采用类似设计
 - **模板方法模式**在响应编码中的应用非常优雅，避免大量if-else分支
 - **RTCP交织帧的检测与消费**是RTSP over TCP传输的关键细节
 

@@ -36,7 +36,7 @@ metadata:
     - ✅ `CBS-Python编程规范.md`
     - ✅ `CBS-SSRD-产品需求文档.md`
     - ❌ `python_guide.md` (非 CBS 前缀)
-- **存放位置**: 必须位于 `rules/baselines/{领域}/` 目录下。
+- **存放位置**: 必须位于 `specs/{领域}/` 目录下。
 
 ### 4.2 YAML Frontmatter (元数据)
 所有 CBS 文档必须包含以下 YAML 头：
@@ -82,7 +82,7 @@ metadata:
 ---
 
 ## 5. 验收标准 (Verification Scorecard)
-> **Pass Line**: 遵循 [CBS-大模型产物审计](../../rules/baselines/协作/CBS-大模型产物审计.md)。
+> **Pass Line**: 遵循 [大模型输出合规与反幻觉审计标准](../../templates/大模型输出合规与反幻觉审计标准.md)。
 
 | 维度 | 权重 | 检查项 (Checklist) | 致命伤 (Fatal Errors) |
 | :--- | :--- | :--- | :--- |

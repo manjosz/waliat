@@ -69,13 +69,13 @@ metadata:
 
 ```bash
 # 测试代码分析
-python scripts/code_analyzer.py --source-dir "e:\solo-park\reference\open_source\srs" --language "C++" --output "analysis_result.json"
+python scripts/code_analyzer.py --source-dir "./source" --language "C++" --output "analysis_result.json"
 
 # 测试文档生成
-python scripts/doc_generator.py --analysis-file "analysis_result.json" --output-dir "e:\solo-park\reference\analysis\srs"
+python scripts/doc_generator.py --analysis-file "analysis_result.json" --output-dir "./output/analysis"
 
 # 测试文档覆盖率检查
-python scripts/doc_coverage_checker.py --source-dir "e:\solo-park\reference\open_source\srs" --doc-dir "e:\solo-park\reference\analysis\srs"
+python scripts/doc_coverage_checker.py --source-dir "./source" --doc-dir "./output/analysis"
 ```
 
 预期输出：
@@ -90,9 +90,9 @@ python scripts/doc_coverage_checker.py --source-dir "e:\solo-park\reference\open
 
 ```json
 {
-  "source_dir": "e:\solo-park\reference\open_source\srs",
+  "source_dir": "./source",
   "language": "C++",
-  "output_dir": "e:\solo-park\reference\analysis\srs",
+  "output_dir": "./output/analysis",
   "config": {
     "analysis_depth": 3,
     "include_patterns": true
@@ -106,7 +106,7 @@ python scripts/doc_coverage_checker.py --source-dir "e:\solo-park\reference\open
 {
   "status": "success",
   "message": "文档生成成功",
-  "output_dir": "e:\solo-park\reference\analysis\srs",
+  "output_dir": "./output/analysis",
   "files_generated": 42,
   "coverage": "100%"
 }

@@ -141,7 +141,7 @@ public:
 - **SrsSrtSocket的协程适配**：通过条件变量（`read_cond_`/`write_cond_`）实现ST协程的让出/恢复
 - **ISrsSrtPoller事件轮询**：类似epoll的事件驱动模型，`wait(0)` + 协程切换实现非阻塞事件等待
 
-## 10. PANGGOU参考
+## 10. 工程参考
 
 - **SrsSrtSocket的协程适配模式**是SRT-over-coroutine的经典实现
 - **32个Set/Get函数的C风格API**虽然不够优雅，但零开销，适合底层协议封装

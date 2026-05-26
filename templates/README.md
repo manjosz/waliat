@@ -28,7 +28,6 @@ LLM 的输出格式往往不稳定，容易缺项漏项。提供 One-Shot 或 Fe
 
 ## 5. 使用相关示例
 -   `templates/PRD模板.md`: 产品需求文档模板。
--   `templates/Agent定义模板.md`: 新建 Agent 时的参考模板。
 -   `templates/架构设计模板.md`: 技术方案设计模板。
 
 ## 6. 标准与约束

@@ -75,7 +75,7 @@ public:
 - **工厂方法模式**：`SrsJsonAny`通过静态工厂方法创建不同类型的JSON值，构造函数为protected
 - **to_amf0互转**：JSON对象可转换为AMF0对象，支持HTTP API和RTMP协议间的数据互通
 
-## 6. PANGGOU参考
+## 6. 工程参考
 
 - **JSON↔AMF0互转**在混合协议场景中非常实用
 

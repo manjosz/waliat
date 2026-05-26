@@ -1,0 +1,203 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://solopark.solo/memory/long-term/v2.0.schema.json",
+  "title": "本工程 Agent Long-term Memory Schema v2.0",
+  "description": "长期记忆标准结构 v2.0 - 采用模块化目录结构",
+  "type": "object",
+
+  "definitions": {
+
+    "vision_document": {
+      "type": "object",
+      "description": "战略愿景文档结构",
+      "required": ["mission", "long_term_goals", "core_values", "vision_statement"],
+      "properties": {
+        "mission": {
+          "type": "string",
+          "description": "核心使命描述"
+        },
+        "long_term_goals": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "长期目标列表"
+        },
+        "core_values": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "核心价值列表"
+        },
+        "vision_statement": {
+          "type": "string",
+          "description": "愿景陈述"
+        }
+      }
+    },
+
+    "decision_record": {
+      "type": "object",
+      "description": "关键决策记录",
+      "required": ["decision_id", "date", "title", "status", "background", "decision", "rationale", "outcome"],
+      "properties": {
+        "decision_id": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{3,}$",
+          "description": "决策唯一标识，格式: DEC-XXX"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "决策日期"
+        },
+        "title": {
+          "type": "string",
+          "description": "决策标题"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["proposed", "approved", "rejected", "executed", "archived"],
+          "description": "决策状态"
+        },
+        "background": {
+          "type": "string",
+          "description": "决策背景"
+        },
+        "decision": {
+          "type": "string",
+          "description": "做出的决定"
+        },
+        "rationale": {
+          "type": "string",
+          "description": "决策理由"
+        },
+        "outcome": {
+          "type": "string",
+          "description": "执行结果"
+        },
+        "impact_scope": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "影响范围列表"
+        }
+      }
+    },
+
+    "lesson_record": {
+      "type": "object",
+      "description": "经验教训记录",
+      "required": ["lesson_id", "date", "category", "description", "solution", "experience"],
+      "properties": {
+        "lesson_id": {
+          "type": "string",
+          "pattern": "^LESSON-[0-9]{3,}$",
+          "description": "教训唯一标识，格式: LESSON-XXX"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "记录日期"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["process", "technical", "communication", "management"],
+          "description": "教训类别"
+        },
+        "description": {
+          "type": "string",
+          "description": "教训描述"
+        },
+        "solution": {
+          "type": "string",
+          "description": "解决方案"
+        },
+        "experience": {
+          "type": "string",
+          "description": "经验总结"
+        },
+        "prevention_measures": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "预防措施列表"
+        }
+      }
+    }
+
+  },
+
+  "properties": {
+
+    "agent_name": {
+      "type": "string",
+      "pattern": "^project-.+$",
+      "description": "Agent 名称"
+    },
+
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "数据结构版本号"
+    },
+
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "首次创建时间"
+    },
+
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "最后更新时间"
+    },
+
+    "summary": {
+      "type": "object",
+      "description": "记忆摘要",
+      "required": ["total_vision_statements", "total_decisions", "total_lessons", "last_active"],
+      "properties": {
+        "total_vision_statements": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "愿景陈述总数"
+        },
+        "total_decisions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "关键决策总数"
+        },
+        "total_lessons": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "经验教训总数"
+        },
+        "last_active": {
+          "type": "string",
+          "format": "date-time",
+          "description": "最后活跃时间"
+        }
+      }
+    },
+
+    "references": {
+      "type": "object",
+      "description": "子目录引用路径",
+      "required": ["vision", "key_decisions", "lessons_learned"],
+      "properties": {
+        "vision": {
+          "type": "string",
+          "description": "战略愿景文档路径"
+        },
+        "key_decisions": {
+          "type": "string",
+          "description": "关键决策文档路径"
+        },
+        "lessons_learned": {
+          "type": "string",
+          "description": "经验教训文档路径"
+        }
+      }
+    }
+
+  },
+
+  "additionalProperties": false
+}

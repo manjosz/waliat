@@ -1,5 +1,5 @@
 # 项目标准规范
-**适用范围**: PANGGOU 体系内所有项目
+**适用范围**: 本体系内所有项目
 
 ---
 
@@ -49,7 +49,7 @@
 {project}/
 ├── README.md              # 项目总介绍文档
 ├── CONSTITUTION.md        # 通用LLM输出产物标准规范和约束边界（全局宪法）
-├── AGENTS.md              # 通用Agent执行宪法准规范和约束边界（全局行为边界）
+├── AGENTS.md              # Agent 执行宪法——规范与约束边界（全局行为边界）
 ├── CHANGELOG.md           # 项目全维度版本变更记录
 ├── agents/                # Agent 定义（角色、职责、指令）
 ├── specs/                 # 技术规范（定义物理结构与逻辑实现标准）
@@ -70,7 +70,7 @@
 | 目录 | 功能说明 | 允许内容 | 禁止内容 | 使用场景 |
 |:---|:---|:---|:---|:---|
 | **agents/** | Agent 角色定义与行为约束 | Markdown 定义、`.meta/` 配置 | 可执行代码、业务数据文件 | 定义 Agent 角色、行为约束、触发条件 |
-| **specs/** | 定义结构与格式的技术规范 | CBS-*.md 规范文档、结构模板 | 可执行代码、业务业务数据 | 定义编写规范、实现标准、文档结构、代码组织 |
+| **specs/** | 定义结构与格式的技术规范 | CBS-*.md 规范文档、结构模板 | 可执行代码、业务数据 | 定义编写规范、实现标准、文档结构、代码组织 |
 | **standards/** | 由权威机构制定的行业统一准则 | 协议标准、数据格式标准、通用接口规范 | 项目私有定制规范、可执行代码 | 定义行业通用强制要求、通用协议、统一数据格式 |
 | **rules/** | 可执行的具体判断逻辑 | 验证脚本、自动检查工具、automation/ | 纯顶层通用规范文档（统一移至 specs/） | 合规判定依据、项目专属约束、自动化校验逻辑 |
 | **skills/** | Skill 技能定义与脚本 | SKILL.md、scripts/、references/、assets/ | 非合规脚本、敏感隐私数据 | 定义原子技能能力、执行流程、内置工具脚本 |
@@ -122,21 +122,21 @@
 - Python 业务脚本统一采用 **snake_case** 下划线命名
 - 禁止拼音缩写、无意义简写、大小写混合混用命名
 
-### 3.2 Panggou 项目专属命名 - Agent
-仅适用于 panggou 项目体系内的 Agent：
+### 3.2 本项目专属命名 - Agent
+仅适用于 本项目体系内的 Agent：
 | 类型 | 命名规则 | 示例 |
 |:---|:---|:---|
-| Agent 标识符 | `pg-agt-{name}` | `pg-agt-gaga` |
-| Agent 目录 | `agents/pg-agt-{name}/` | `agents/pg-agt-gaga/` |
-| 定义文件 | `SOUL.md` | `agents/pg-agt-gaga/SOUL.md` |
+| Agent 标识符 | `wl-agt-{name}` | `wl-agt-gaga` |
+| Agent 目录 | `agents/wl-agt-{name}/` | `agents/wl-agt-gaga/` |
+| 定义文件 | `SOUL.md` | `agents/wl-agt-gaga/SOUL.md` |
 
-### 3.3 Panggou 项目专属命名 - Skill
-仅适用于 panggou 项目体系内的 Skill：
+### 3.3 本项目专属命名 - Skill
+仅适用于 本项目体系内的 Skill：
 | 类型 | 命名规则 | 示例 |
 |:---|:---|:---|
-| Skill 标识符 | `pg-skl-{name}` | `pg-skl-codex-python` |
-| Skill 目录 | `skills/pg-skl-{name}/` | `skills/pg-skl-codex-python/` |
-| 定义文件 | `SKILL.md` | `skills/pg-skl-codex-python/SKILL.md` |
+| Skill 标识符 | `wl-skl-{name}` | `wl-skl-codex-python` |
+| Skill 目录 | `skills/wl-skl-{name}/` | `skills/wl-skl-codex-python/` |
+| 定义文件 | `SKILL.md` | `skills/wl-skl-codex-python/SKILL.md` |
 
 ### 3.4 团队协作配套命名
 - 功能分支：`feat-功能名称`
@@ -182,7 +182,7 @@
 **配套约束Skill**
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
-| `pg-skl-codex-python` | `skills/pg-skl-codex-python/` | 统一管控Python版本、编码规范、代码模板、格式化标准 |
+| `wl-skl-codex-python` | `skills/wl-skl-codex-python/` | 统一管控Python版本、编码规范、代码模板、格式化标准 |
 
 ### 5.2 多语言开发统一入口
 Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应专属编码Skill统一管控，本规范仅做入口定义，不重复编写细则。
@@ -206,20 +206,20 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 | 项目整体介绍与使用指引 | `README.md` | 统一对外展示项目基础信息 |
 
 ### 7.2 格式约束说明
-- `README.md` 撰写结构、排版范式、内容规范，统一由 `pg-skl-doc-readme-auditor` 全权约束
-- `CHANGELOG.md` 编写格式、迭代分类、更新规则，统一由 `pg-skl-doc-changelog-auditor` 全权约束
+- `README.md` 撰写结构、排版范式、内容规范，统一由 `wl-skl-doc-readme-auditor` 全权约束
+- `CHANGELOG.md` 编写格式、迭代分类、更新规则，统一由 `wl-skl-doc-changelog-auditor` 全权约束
 - 本规范仅规定文件存放位置与使用定位，**不再重复设计文档内部格式**
 
 **配套约束Skill**
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
-| `pg-skl-doc-changelog-auditor` | `skills/pg-skl-doc-changelog-auditor/` | 统一约束CHANGELOG编写规范、迭代格式、审核标准 |
-| `pg-skl-doc-readme-auditor` | `skills/pg-skl-doc-readme-auditor/` | 统一约束README编写结构、内容模板、排版标准 |
+| `wl-skl-doc-changelog-auditor` | `skills/wl-skl-doc-changelog-auditor/` | 统一约束CHANGELOG编写规范、迭代格式、审核标准 |
+| `wl-skl-doc-readme-auditor` | `skills/wl-skl-doc-readme-auditor/` | 统一约束README编写结构、内容模板、排版标准 |
 
 ---
 
 ## 8. 合规检查
-全体系统一使用 `pg-skl-compliance-checker` 完成全维度合规校验，详细规则查阅对应Skill内部文档。
+全体系统一使用 `wl-skl-compliance-checker` 完成全维度合规校验，详细规则查阅对应Skill内部文档。
 
 ### 检查覆盖范围
 - Python脚本合规性、编码规范、目录存放校验
@@ -246,31 +246,31 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 ### 10.1 开发相关 Skill
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
-| `pg-skl-codex-python` | `skills/pg-skl-codex-python/` | Python 全体系编码规范、工具、统一模板 |
-| `pg-skl-codex-java` | `skills/pg-skl-codex-java/` | Java 项目统一开发标准 |
-| `pg-skl-codex-nodejs` | `skills/pg-skl-codex-nodejs/` | NodeJS/前端工程统一规范 |
-| `pg-skl-codex-go` | `skills/pg-skl-codex-go/` | Go 语言项目开发标准 |
-| `pg-skl-codex-qt` | `skills/pg-skl-codex-qt/` | Qt/C++ 桌面项目统一规范 |
+| `wl-skl-codex-python` | `skills/wl-skl-codex-python/` | Python 全体系编码规范、工具、统一模板 |
+| `wl-skl-codex-java` | `skills/wl-skl-codex-java/` | Java 项目统一开发标准 |
+| `wl-skl-codex-nodejs` | `skills/wl-skl-codex-nodejs/` | NodeJS/前端工程统一规范 |
+| `wl-skl-codex-go` | `skills/wl-skl-codex-go/` | Go 语言项目开发标准 |
+| `wl-skl-codex-qt` | `skills/wl-skl-codex-qt/` | Qt/C++ 桌面项目统一规范 |
 
 ### 10.2 项目管理 Skill
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
-| `pg-skl-compliance-checker` | `skills/pg-skl-compliance-checker/` | 项目全自动合规审计校验 |
-| `pg-skl-project-init` | `skills/pg-skl-project-init/` | 一键生成标准空项目完整目录结构 |
-| `pg-skl-migration` | `skills/pg-skl-migration/` | 老旧存量项目快速迁移适配本套规范 |
+| `wl-skl-compliance-checker` | `skills/wl-skl-compliance-checker/` | 项目全自动合规审计校验 |
+| `wl-skl-project-init` | `skills/wl-skl-project-init/` | 一键生成标准空项目完整目录结构 |
+| `wl-skl-migration` | `skills/wl-skl-migration/` | 老旧存量项目快速迁移适配本套规范 |
 
 ### 10.3 全局统一配置模板
-- CI自动化校验模板：`templates/workflows/panggou-lint.yml`
+- CI自动化校验模板：`templates/workflows/project-lint.yml`
 - Python代码风格格式化配置：`templates/configs/ruff.toml`
 
 ---
 
 ## 11. 规范优先级秩序
 **自上而下强制服从，下级规则严禁篡改、覆盖上级顶层约束**
-2. 第一优先级：`AGENTS.md` 全体系Agent执行行为宪法
-3. 第二优先级：`standards/` 行业通用统一强制标准
-4. 第三优先级：`specs/` PANGGOU体系统一技术实现规范
-5. 第四优先级：`rules/project_rules.md` 项目本地化私有定制规则
+1. 第一优先级：`AGENTS.md` + `CONSTITUTION.md` 全体系宪法约束
+2. 第二优先级：`standards/` 行业通用统一强制标准
+3. 第三优先级：`specs/` 统一技术实现规范
+4. 第四优先级：`rules/project_rules.md` 项目本地化私有定制规则
 
 ---
 
@@ -283,8 +283,8 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 **执行流程**：
 1. **任务解析**：目标是优化代码风格，范围是指定文件，成功标准是代码符合规范
 2. **范围确认**：用户已指定文件，无歧义
-3. **执行规划**：使用 `pg-skl-codex-python` 技能，验证方式是运行 `ruff check`
-4. **技能选择**：使用 `pg-skl-codex-python`
+3. **执行规划**：使用 `wl-skl-codex-python` 技能，验证方式是运行 `ruff check`
+4. **技能选择**：使用 `wl-skl-codex-python`
 5. **调用 LLM**：仅在需要判断优化方案时调用
 6. **执行修改**：使用 `ruff format` 进行格式化
 7. **结果验证**：运行 `ruff check` 确认无警告
@@ -303,9 +303,3 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 6. **执行修改**：使用 `trash` 而非 `rm` 进行删除
 7. **结果验证**：确认文件已移至回收站
 8. **输出审计记录**：记录删除的文件列表
-
----
-
-## 附录 — Document Attributes（文档属性）
-- CI自动化校验模板：`templates/workflows/panggou-lint.yml`
-- Python代码风格格式化配置：`templates/configs/ruff.toml`

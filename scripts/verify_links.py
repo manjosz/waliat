@@ -67,7 +67,7 @@ def check_structure(root_dir: Path) -> list[str]:
     Rationale:
         [实现原理] 确保仓库遵守“LNS 标准目录结构”记忆。
     """
-    required_dirs = ["agents", "baselines", "knowledge", "scripts"]
+    required_dirs = ["agents", "knowledge", "rules", "scripts", "skills", "specs", "standards"]
     missing = []
     for d in required_dirs:
         if not (root_dir / d).is_dir():
