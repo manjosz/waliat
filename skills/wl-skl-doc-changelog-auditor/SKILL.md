@@ -6,6 +6,12 @@ disabled: false
 
 # CHANGELOG 文档审计器
 
+
+## When to Use
+- 需要审计或优化 wl-skl-doc-changelog-auditor 时
+- 需要创建标准格式的 wl-skl-doc-changelog-auditor 时
+- **不适用**：非 wl-skl-doc-changelog-auditor 类型的文档或任务
+
 ## Overview
 
 提供 CHANGELOG.md 文档的创建和审计能力，确保文档符合 [Keep a Changelog](https://keepachangelog.com/) 规范，帮助用户创建清晰、结构化的版本变更记录。
@@ -31,6 +37,16 @@ disabled: false
 - **Scripts**: [项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
 - **标准规范**: [changelog-specification.md](references/changelog-specification.md)
 - **示例**: [assets/examples/CHANGELOG.md](assets/examples/CHANGELOG.md)
+
+
+
+## Step-by-Step Instructions
+1. **明确目标**：确定需要执行的 wl-skl-doc-changelog-auditor 操作类型
+2. **参考规范**：阅读 SKILL.md 和相关参考文档
+3. **执行操作**：按规范逐项执行
+4. **验证结果**：对照 Verification 标准确认结果
+5. **输出交付**：生成最终交付物
+
 
 ## Verification
 

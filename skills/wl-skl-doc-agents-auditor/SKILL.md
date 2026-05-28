@@ -6,6 +6,12 @@ disabled: false
 
 # AGENTS.md 审计器
 
+
+## When to Use
+- 需要审计或优化 wl-skl-doc-agents-auditor 时
+- 需要创建标准格式的 wl-skl-doc-agents-auditor 时
+- **不适用**：非 wl-skl-doc-agents-auditor 类型的文档或任务
+
 ## Overview
 
 提供 AGENTS.md 文档的审计和优化能力，确保 Agent 宪法文档结构清晰、内容完整、符合标准规范。
@@ -28,6 +34,16 @@ disabled: false
 - **Scripts** | `../../rules/project_rules.md`
 - **标准规范** | `references/agents-specification.md`
 - **示例** | `assets/examples/sample.md`
+
+
+
+## Step-by-Step Instructions
+1. **明确目标**：确定需要执行的 wl-skl-doc-agents-auditor 操作类型
+2. **参考规范**：阅读 SKILL.md 和相关参考文档
+3. **执行操作**：按规范逐项执行
+4. **验证结果**：对照 Verification 标准确认结果
+5. **输出交付**：生成最终交付物
+
 
 ## Verification
 

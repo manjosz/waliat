@@ -52,4 +52,4 @@ metadata:
 
 ## Resources
 - [本项目标准规范](../../本工程.md)
-- [project-compliance-checker](../project-compliance-checker/)
+- [wl-skl-compliance-checker](../wl-skl-compliance-checker/)

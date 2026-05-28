@@ -12,6 +12,12 @@ metadata:
 
 # 定时器技能
 
+
+## When to Use
+- 需要审计或优化 wl-skl-timer 时
+- 需要创建标准格式的 wl-skl-timer 时
+- **不适用**：非 wl-skl-timer 类型的文档或任务
+
 ## Overview
 
 提供定时任务管理能力，支持创建、管理和取消多个定时任务，支持毫秒级精度的任务调度。
@@ -70,6 +76,16 @@ python scripts/timer_clear.py
 
 - **Scripts**: [项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
 - **Standards**: [项目规范](../../rules/project_rules.md#26-目录核心管理规范)
+
+
+
+## Step-by-Step Instructions
+1. **明确目标**：确定需要执行的 wl-skl-timer 操作类型
+2. **参考规范**：阅读 SKILL.md 和相关参考文档
+3. **执行操作**：按规范逐项执行
+4. **验证结果**：对照 Verification 标准确认结果
+5. **输出交付**：生成最终交付物
+
 
 ## Verification
 

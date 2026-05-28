@@ -10,7 +10,7 @@ metadata:
     category: infrastructure
     difficulty: medium
     requires_toolsets: [python_executor, filesystem]
-    related_skills: [project-compliance-checker]
+    related_skills: [wl-skl-compliance-checker]
 ---
 
 # Python Codex
