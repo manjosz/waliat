@@ -110,4 +110,3 @@ cp python-codex/templates/module_template.py your_module.py
 ## 相关 Skill
 
 - [本工程-compliance-checker](../本工程-compliance-checker/) - 本工程 合规检查
-- [cpp-universal-coding-standard](../cpp-universal-coding-standard/) - C++ 编码标准

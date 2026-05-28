@@ -1,1 +1,0 @@
-This directory contains templates for generating C++ code and reports.

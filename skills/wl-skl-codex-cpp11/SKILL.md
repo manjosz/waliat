@@ -84,9 +84,7 @@ description: "WHEN 需要编写或审查 C++11 标准代码 THEN 使用此 Skill
 ## 参考依据
 本SKILL严格依据以下LNS v3.0规范：
 
-- [1][《C++通用编程规范指南》](../cpp-universal-coding-standard/references/universal-cpp-guidelines.md)
-
-- [2][《C++11编码规范约束.md》](standards/coding-standards.md)
+- [1][《C++11编码规范约束》](standards/coding-standards.md)
 
 - [3][《大模型AI输出防幻觉规范和约束》](../大模型AI输出防幻觉规范和约束/SKILL.md)
 

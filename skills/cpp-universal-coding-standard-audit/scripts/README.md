@@ -1,1 +1,0 @@
-This directory contains scripts for automating audit tasks.

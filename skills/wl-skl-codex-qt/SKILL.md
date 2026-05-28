@@ -10,7 +10,7 @@ metadata:
     category: infrastructure
     difficulty: medium
     requires_toolsets: [filesystem]
-    related_skills: [project-compliance-checker, wl-skl-codex-python, cpp-universal-coding-standard]
+    related_skills: [project-compliance-checker, wl-skl-codex-python]
 ---
 
 # Qt Codex
