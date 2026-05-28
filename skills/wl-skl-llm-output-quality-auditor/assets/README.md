@@ -10,4 +10,4 @@
 
 ## SSOT
 
-审计标准参考：[CBS-大模型输出质量审计标准](../../rules/baselines/大模型规范/CBS-大模型输出质量审计标准.md)
+审计标准参考本 SKILL.md 自身提供的评分细则和 AGENTS.md §4 行为准则。

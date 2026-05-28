@@ -54,7 +54,7 @@ TBD
 
 ## Skills (核心能力)
 
-- [wl-skl-memory-management](../../skills/wl-skl-memory-management/SKILL.md): 记忆管理
+- [wl-skl-memory-management](../../skills/00-wl-skl-memory-management/SKILL.md): 记忆管理
 """
         agt_file.write_text(content, encoding='utf-8')
         created.append("AGENTS.md")

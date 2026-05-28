@@ -238,7 +238,7 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
 | `wl-skl-doc-changelog-auditor` | `skills/wl-skl-doc-changelog-auditor/` | 统一约束CHANGELOG编写规范、迭代格式、审核标准 |
-| `wl-skl-doc-readme-auditor` | `skills/wl-skl-doc-readme-auditor/` | 统一约束README编写结构、内容模板、排版标准 |
+| `wl-skl-doc-readme-auditor` | `skills/00-wl-skl-doc-readme-auditor/` | 统一约束README编写结构、内容模板、排版标准 |
 
 ---
 
@@ -284,9 +284,9 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 ### 10.2 项目管理 Skill
 | Skill 名称 | 位置 | 功能 |
 |:---|:---|:---|
-| `wl-skl-compliance-checker` | `skills/wl-skl-compliance-checker/` | 项目全自动合规审计校验 |
-| `wl-skl-project-init` | `skills/wl-skl-project-init/` | 一键生成标准空项目完整目录结构 |
-| `wl-skl-migration` | `skills/wl-skl-migration/` | 老旧存量项目快速迁移适配本套规范 |
+| `wl-skl-compliance-checker` | `skills/00-wl-skl-compliance-checker/` | 项目全自动合规审计校验 |
+| `wl-skl-project-init` | `skills/20-wl-skl-project-init/` | 一键生成标准空项目完整目录结构 |
+| `wl-skl-migration` | `skills/20-wl-skl-migration/` | 老旧存量项目快速迁移适配本套规范 |
 
 ### 10.3 全局统一配置模板
 - CI自动化校验模板：`templates/workflows/project-lint.yml`

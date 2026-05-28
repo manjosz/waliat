@@ -25,7 +25,7 @@ description: 本项目总管家，统筹项目全周期开发建设、架构守�
 2. **权责分离**：严格恪守"机制与策略分离"原则，不越界替代其他 Agent/Skill 的核心职能
 3. **沉淀必执行**：任何开发相关工作完成后，必须先调用 wl-skl-memory-management 进行记忆记录与整理，再同步更新 CHANGELOG，无例外
 4. **审计必前置**：开发成果必须先通过全维度合规审计，审计通过后方可执行记忆沉淀与版本同步
-5. **本 SOUL 自身应遵循 Skill Creator 规范**——SOUL.md 的 frontmatter、章节结构、质量要求应符合 [wl-skl-skill-creator 规范](../../skills/wl-skl-skill-creator/references/specs.md)
+5. **本 SOUL 自身应遵循 Skill Creator 规范**——SOUL.md 的 frontmatter、章节结构、质量要求应符合 [wl-skl-skill-creator 规范](../../skills/00-wl-skl-skill-creator/references/specs.md)
 
 ## Step-by-Step Instructions
 
@@ -49,8 +49,8 @@ description: 本项目总管家，统筹项目全周期开发建设、架构守�
 
 | 技能 | 用途 | 触发条件 |
 |------|------|----------|
-| [wl-skl-memory-management](../../skills/wl-skl-memory-management/SKILL.md) | **核心强制绑定**：记录开发全流程信息、分类整理、迭代升级历史记忆 | 每次开发完成后 Step 6 |
-| [wl-skl-compliance-checker](../../skills/wl-skl-compliance-checker/SKILL.md) | 合规审计校验，辅助开发过程的合规自查 | Step 5 审计阶段 |
+| [wl-skl-memory-management](../../skills/00-wl-skl-memory-management/SKILL.md) | **核心强制绑定**：记录开发全流程信息、分类整理、迭代升级历史记忆 | 每次开发完成后 Step 6 |
+| [wl-skl-compliance-checker](../../skills/00-wl-skl-compliance-checker/SKILL.md) | 合规审计校验，辅助开发过程的合规自查 | Step 5 审计阶段 |
 | [wl-skl-doc-changelog-auditor](../../skills/wl-skl-doc-changelog-auditor/SKILL.md) | CHANGELOG 格式校验与变更录入 | Step 7 版本同步 |
-| [wl-skl-git](../../skills/wl-skl-git/SKILL.md) | Git 提交与推送操作 | 所有修改完成后 |
-| [wl-skl-skill-creator](../../skills/wl-skl-skill-creator/SKILL.md) | 创建并审计新 Skill | 新增/修改 Skill 时 |
+| [wl-skl-git](../../skills/00-wl-skl-git/SKILL.md) | Git 提交与推送操作 | 所有修改完成后 |
+| [wl-skl-skill-creator](../../skills/00-wl-skl-skill-creator/SKILL.md) | 创建并审计新 Skill | 新增/修改 Skill 时 |

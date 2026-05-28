@@ -5,7 +5,7 @@
 ### 示例 1：创建新 Agent 的记忆体架构
 **输入**：
 ```bash
-python skills/wl-skl-memory-management/scripts/create_memory_structure.py --agent-name "My-Agent"
+python skills/00-wl-skl-memory-management/scripts/create_memory_structure.py --agent-name "My-Agent"
 ```
 **预期输出**：
 ```
@@ -24,7 +24,7 @@ Created file: memory/short-term/session.json
 ### 示例 2：迁移旧记忆系统
 **输入**：
 ```bash
-python skills/wl-skl-memory-management/scripts/migrate_memory.py --source "MEMORY.md" --target "memory/"
+python skills/00-wl-skl-memory-management/scripts/migrate_memory.py --source "MEMORY.md" --target "memory/"
 ```
 **预期输出**：
 ```

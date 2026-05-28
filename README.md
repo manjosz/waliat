@@ -130,7 +130,7 @@ waliat-codex 预设一套成熟通用标准化项目目录架构，覆盖智能�
 7. 在实际使用过程中结合业务需求，灵活优化适配使用方式
 
 ## 安装
-1. 在IDE当中输入，将 SKILL `skills/wl-skl-git` 注册到系统 skill 列表中
+1. 在IDE当中输入，将 SKILL `skills/00-wl-skl-git` 注册到系统 skill 列表中
 2. 在IDE当中输入，将 Agent `agents/wl-agt-gaga` 注册到系统 agent 列表中
 
 ---
