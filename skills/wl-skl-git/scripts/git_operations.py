@@ -50,18 +50,12 @@ def check_git_status():
 
 
 def git_commit(message):
-    """提交更改"""
+    """提交更改（已暂存的文件）"""
     print("=" * 60)
     print(f"提交更改: {message}")
     print("=" * 60)
     
-    # 先添加所有更改
-    code, _, stderr = run_git_command(['add', '.'])
-    if code != 0:
-        print(f"添加文件错误: {stderr}")
-        return False
-    
-    # 提交
+    # 提交已暂存的变更（不执行 git add. —— 由 Step-by-Step 要求用户手动 add 后再 commit）
     code, stdout, stderr = run_git_command(['commit', '-m', message])
     if code == 0:
         print(stdout)

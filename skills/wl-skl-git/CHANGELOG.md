@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0] - 2026-05-28
+
+### Fixed
+- SKILL.md: version 从顶层移至 metadata.version（对齐 agentskills.io 规范）
+- SKILL.md: Constraints 从全大写指令改写为"解释 why"风格（each with reasoning）
+- SKILL.md: Step-by-Step 从模糊指令改为 6 步具体流程（状态→分支→add→commit→push→verify）
+- SKILL.md: Script Reference 从表格改为含参数/示例/输出的完整文档格式
+- SKILL.md: Verification 从模糊判定改为量化标准（退出码+正则+working tree clean）
+- SKILL.md: 移除 Follow-Up 非标准章节，去除 Resources 中的重复/断裂引用
+- SKILL.md: 新增"自我遵循 Skill Creator 规范"约束
+- git_operations.py: git_commit() 移除内部的 `git add .`（与 Step-by-Step 手动 add 矛盾）
+
+### Changed
+- SKILL.md: description 补充"子模块管理"触发关键词，提升触发覆盖度
+- SKILL.md: When to Use 结构化分类（执行操作/查看规范/不适用）
+- check_git_status.py: 补全 argparse --help 和 --path 参数
+
 ## [1.0.0] - 2026-05-19
 
 ### Added
