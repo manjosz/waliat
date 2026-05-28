@@ -3,17 +3,40 @@
 Git 通用操作工具（跨平台）
 支持完整的 Git 工作流：状态检查、暂存、敏感信息扫描、提交、推送、日志等。
 仅依赖 Python 标准库，可在 Windows/Linux/macOS 上运行。
+
+跨平台特性：
+- 使用 Python subprocess 封装所有 Git 操作，避免 shell 语法差异
+- 自动检测操作系统并适配路径分隔符
+- 统一的 UTF-8 编码处理
+- 无硬编码的平台特定命令
 """
 
 import sys
 import subprocess
 import argparse
 import re
+import os
 from pathlib import Path
 
 # 设置输出编码为 UTF-8（跨平台）
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
+
+# 平台检测
+PLATFORM_WINDOWS = sys.platform.startswith('win')
+PLATFORM_LINUX = sys.platform.startswith('linux')
+PLATFORM_MAC = sys.platform.startswith('darwin')
+
+def get_platform_name():
+    """获取平台名称（用于日志和错误信息）"""
+    if PLATFORM_WINDOWS:
+        return "Windows"
+    elif PLATFORM_LINUX:
+        return "Linux"
+    elif PLATFORM_MAC:
+        return "macOS"
+    else:
+        return "Unknown"
 
 
 def run_git_command(args, cwd=None):
@@ -96,17 +119,35 @@ def cmd_suggest():
     staged = []
 
     for line in stdout.split('\n'):
-        line = line.strip()
+        line = line.rstrip('\n')
         if not line:
             continue
-        status = line[:2]
-        path = line[3:]
-        if status == '??':
+        stripped = line.lstrip()
+        indent_len = len(line) - len(stripped)
+        # 状态码后跟空格，然后是路径
+        # 如 " M file" 或 "M  file" 或 "?? file"
+        remaining = stripped
+        # 提取状态码（1-2个字符）
+        status_code = ''
+        for i, c in enumerate(remaining):
+            if c == ' ':
+                break
+            status_code += c
+        # 路径从状态码后的第一个空格开始
+        path_start = len(status_code)
+        while path_start < len(remaining) and remaining[path_start] == ' ':
+            path_start += 1
+        path = remaining[path_start:] if path_start < len(remaining) else ''
+        
+        if status_code == '??':
             untracked.append(path)
-        elif status[0] != ' ':
+        elif len(status_code) == 1 and status_code[0] != ' ':
             staged.append(path)
-        else:
-            modified.append(path)
+        elif len(status_code) == 2:
+            if status_code[0] != ' ':
+                staged.append(path)
+            if status_code[1] != ' ' and path not in staged:
+                modified.append(path)
 
     if staged:
         print(f"\n📦 已暂存（{len(staged)} 个文件）:")
@@ -370,18 +411,116 @@ def cmd_check_staged_sensitive():
         return True
 
 
+# ── 组合操作（跨平台安全）──
+def cmd_commit_all(message):
+    """自动暂存所有修改并提交（组合操作，跨平台安全）"""
+    print("=" * 60)
+    print(f"[组合操作] 自动暂存并提交: {message}")
+    print(f"运行平台: {get_platform_name()}")
+    print("=" * 60)
+
+    # 第一步：暂存所有修改
+    print("\n--- 步骤1: 暂存所有修改 ---")
+    code, _, stderr = run_git_command(['add', '.'])
+    if code != 0:
+        print(f"❌ 暂存失败: {stderr}")
+        return False
+    print("✅ 已暂存所有修改")
+
+    # 第二步：扫描敏感信息
+    print("\n--- 步骤2: 扫描敏感信息 ---")
+    code, diff_out, _ = run_git_command(['diff', '--cached'])
+    if code == 0 and diff_out:
+        findings = check_sensitive_in_diff(diff_out)
+        if findings:
+            print("\n❌ 检测到可能的敏感信息:")
+            for lineno, label, content in findings:
+                print(f"  行 {lineno} [{label}]: {content}")
+            print("\n建议: 移除敏感信息后再提交。已自动取消暂存。")
+            run_git_command(['reset'])
+            return False
+        else:
+            print("✅ 未检测到敏感信息")
+    else:
+        print("(无暂存内容可扫描)")
+
+    # 第三步：提交
+    print("\n--- 步骤3: 提交变更 ---")
+    return cmd_commit(message)
+
+
+def cmd_push_all(message):
+    """自动暂存 + 提交 + 安全推送（完整工作流，跨平台安全）"""
+    print("=" * 60)
+    print(f"[组合操作] 完整推送流程: {message}")
+    print(f"运行平台: {get_platform_name()}")
+    print("=" * 60)
+
+    # 步骤1：暂存并提交
+    if not cmd_commit_all(message):
+        print("\n❌ 提交阶段失败，终止推送流程")
+        return False
+
+    # 步骤2：安全推送
+    print("\n--- 步骤4: 安全推送 ---")
+    return cmd_push_safe()
+
+
+def cmd_init():
+    """初始化 Git 仓库（跨平台）"""
+    print("=" * 60)
+    print(f"初始化 Git 仓库")
+    print(f"运行平台: {get_platform_name()}")
+    print("=" * 60)
+
+    # 检查当前目录是否已有 .git
+    git_dir = Path('.') / '.git'
+    if git_dir.exists():
+        print(f"❌ 当前目录已是 Git 仓库")
+        return False
+
+    code, stdout, stderr = run_git_command(['init'])
+    if code == 0:
+        print("✅ Git 仓库初始化成功")
+        print(stdout)
+        
+        # 设置默认分支名为 main（跨平台统一）
+        code2, _, _ = run_git_command(['branch', '-m', 'main'])
+        if code2 == 0:
+            print("✅ 默认分支已设置为 'main'")
+        
+        return True
+    else:
+        print(f"❌ 初始化失败: {stderr}")
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(
         description='Git 通用操作工具（跨平台）',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-完整工作流示例:
+完整工作流示例（跨平台安全）:
+  # 查看状态和建议
   python scripts/git_operations.py --suggest
+  
+  # 基础操作（分步执行）
   python scripts/git_operations.py --stage file1.py file2.py
   python scripts/git_operations.py --commit "feat: 添加功能"
   python scripts/git_operations.py --push-safe
-  python scripts/git_operations.py --log
-        """)
+  
+  # 组合操作（一键完成，推荐）
+  python scripts/git_operations.py --commit-all "feat: 添加功能"  # 自动暂存+提交
+  python scripts/git_operations.py --push-all "feat: 添加功能"     # 自动暂存+提交+推送
+  
+  # 其他操作
+  python scripts/git_operations.py --init                          # 初始化仓库
+  python scripts/git_operations.py --log 5                         # 查看最近5次提交
+  
+运行平台: {}
+        """.format(get_platform_name()))
+    
+    # 基础操作
     parser.add_argument('--status', action='store_true', help='检查 Git 状态')
     parser.add_argument('--suggest', action='store_true', help='列出可暂存/提交的文件')
     parser.add_argument('--stage', type=str, nargs='+', metavar='FILE', help='暂存指定文件 + 自动敏感信息扫描')
@@ -393,6 +532,13 @@ def main():
     parser.add_argument('--log', type=int, nargs='?', const=3, metavar='N', help='查看最近 N 次提交（默认 3）')
     parser.add_argument('--amend', type=str, metavar='MSG', help='修改最后一次提交信息')
     parser.add_argument('--check-sensitive', action='store_true', help='扫描已暂存文件中的敏感信息')
+    parser.add_argument('--init', action='store_true', help='初始化 Git 仓库（设置默认分支为 main）')
+    
+    # 组合操作（跨平台安全，推荐）
+    parser.add_argument('--commit-all', type=str, metavar='MSG', 
+                        help='[组合操作] 自动暂存所有修改 + 敏感信息扫描 + 提交（跨平台安全）')
+    parser.add_argument('--push-all', type=str, metavar='MSG', 
+                        help='[组合操作] 自动暂存 + 敏感信息扫描 + 提交 + 安全推送（完整工作流）')
 
     args = parser.parse_args()
 
@@ -400,7 +546,8 @@ def main():
     has_action = any([
         args.status, args.suggest, args.stage, args.commit,
         args.push, args.push_safe, args.pull, args.branch,
-        args.log is not None, args.amend, args.check_sensitive
+        args.log is not None, args.amend, args.check_sensitive,
+        args.init, args.commit_all, args.push_all
     ])
     if not has_action:
         parser.print_help()
@@ -408,6 +555,7 @@ def main():
 
     success = True
 
+    # 基础操作
     if args.status:
         success = success and cmd_status()
     if args.suggest:
@@ -430,6 +578,14 @@ def main():
         success = success and cmd_log(args.log)
     if args.amend:
         success = success and cmd_amend(args.amend)
+    if args.init:
+        success = success and cmd_init()
+    
+    # 组合操作（跨平台安全）
+    if args.commit_all:
+        success = success and cmd_commit_all(args.commit_all)
+    if args.push_all:
+        success = success and cmd_push_all(args.push_all)
 
     return 0 if success else 1
 

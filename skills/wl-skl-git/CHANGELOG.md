@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0] - 2026-05-28
+
+### Added
+- git_operations.py: 新增跨平台支持，自动检测 Windows/Linux/macOS
+- git_operations.py: 新增组合操作 `--commit-all`（自动暂存+扫描+提交）
+- git_operations.py: 新增组合操作 `--push-all`（完整工作流：暂存+扫描+提交+推送）
+- git_operations.py: 新增 `--init` 命令（初始化仓库并设置默认分支为 main）
+- git_operations.py: 新增平台检测函数 `get_platform_name()`
+- README.md: 更新文档，添加跨平台特性说明和组合操作示例
+
+### Changed
+- git_operations.py: 使用 Python subprocess 封装所有 Git 操作，避免 shell 语法差异
+- git_operations.py: 添加平台检测常量（PLATFORM_WINDOWS/LINUX/MAC）
+- git_operations.py: 更新帮助信息，显示当前运行平台
+
+### Fixed
+- 修复 PowerShell 5 不支持 `&&` 分隔符的问题，通过组合操作实现跨平台兼容
+
 ## [1.2.0] - 2026-05-28
 
 ### Fixed

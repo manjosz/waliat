@@ -45,9 +45,24 @@ metadata:
 - 所有高优先级违规都被识别
 
 ## Script Reference
-| 脚本名 | 功能 |
-|--------|------|
-| `check_compliance.py` | 执行完整合规检查并生成报告 |
+
+### check_compliance.py
+
+执行完整的合规检查，包括编码检查、命名检查、脚本规范检查等，生成详细合规报告。
+
+**参数：**
+- `--target`：项目目录路径（必填）
+- `--output`：报告输出路径（可选）
+
+**示例：**
+```bash
+python scripts/check_compliance.py --target . --output compliance_report.md
+```
+
+**输出：**
+- 控制台输出合规检查结果（错误、警告、提示）
+- 可选：生成 Markdown 格式的合规报告
+- 退出码：0 = 无错误，1 = 有错误
 
 ## Resources
 - [本项目标准规范](../../本工程.md)

@@ -43,9 +43,25 @@ metadata:
 - 生成的文件符合 UTF-8 without BOM 编码
 
 ## Script Reference
-| 脚本名 | 功能 |
-|--------|------|
-| `init_project.py` | 初始化符合 工程规范的项目 |
+
+### init_project.py
+
+初始化符合工程规范的新项目，创建标准目录结构和模板文件。
+
+**参数：**
+- `--target`：项目目标路径（必填）
+- `--name`：项目名称（必填）
+- `--description`：项目描述（可选，默认："一个符合工程规范的项目"）
+
+**示例：**
+```bash
+python scripts/init_project.py --target ../new-project --name my-project --description "我的新项目"
+```
+
+**输出：**
+- 创建标准目录：agents/, specs/, rules/, skills/, scripts/, tests/, docs/, assets/, third-party/
+- 创建模板文件：README.md, requirements.txt, .gitignore
+- 控制台输出创建结果
 
 ## Resources
 - [本项目标准规范](../../本工程.md)

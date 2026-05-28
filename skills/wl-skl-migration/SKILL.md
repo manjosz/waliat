@@ -45,10 +45,43 @@ metadata:
 - CI 检查完整通过
 
 ## Script Reference
-| 脚本名 | 功能 |
-|--------|------|
-| `audit_project.py` | 审计项目并生成违规报告 |
-| `plan_migration.py` | 生成迁移计划 |
+
+### audit_project.py
+
+审计项目是否符合工程规范，生成违规报告。
+
+**参数：**
+- `--target`：项目目录路径（必填）
+- `--output`：报告输出路径（可选）
+
+**示例：**
+```bash
+python scripts/audit_project.py --target . --output audit_report.md
+```
+
+**输出：**
+- 控制台输出审计结果
+- 可选：生成 Markdown 格式的审计报告
+
+---
+
+### plan_migration.py
+
+根据审计报告生成分批迁移计划。
+
+**参数：**
+- `--report`：审计报告路径（必填）
+- `--batch-size`：每批处理的违规数量（可选，默认：5）
+- `--output`：计划输出路径（可选）
+
+**示例：**
+```bash
+python scripts/plan_migration.py --report audit_report.md --batch-size 5 --output migration_plan.json
+```
+
+**输出：**
+- 控制台输出迁移计划
+- 可选：生成 JSON 格式的迁移计划文件
 
 ## Resources
 - [本项目标准规范](../../本工程.md)
