@@ -1,10 +1,10 @@
 ---
 name: wl-skl-compliance-checker
 description: "WHEN 需要检查项目是否符合 工程规范 THEN 使用此 Skill，自动进行编码检查、命名检查、脚本规范检查、文件编码检查等，生成详细合规报告"
-version: 1.0.0
 license: Apache-2.0
 platforms: [windows, linux, macos]
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [quality, audit, compliance, 本工程]
     category: infrastructure

@@ -1,7 +1,8 @@
 ---
 name: communication-protocol-streaming-media-standard-expert
 description: Design and audit communication protocols (设计与审计通信协议) to enforce standardization and interoperability (强制执行标准化和互操作性). Use when developing protocol standards or streaming media specifications (开发协议标准或流媒体规范时).
-version: 1.0.0
+metadata:
+  version: "1.0.0"
 ---
 
 # Role: 通信协议标准与流媒体标准规范专家 (Communication Protocol & Streaming Media Standard Expert)

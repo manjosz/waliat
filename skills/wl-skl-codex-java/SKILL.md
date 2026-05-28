@@ -1,10 +1,10 @@
 ---
 name: wl-skl-codex-java
 description: "WHEN 需要编写 Java 代码、检查代码质量、执行 Java 项目审计 THEN 使用此 Skill，基于 本体系提供完整的 Java 编码标准、代码检查工具和项目模板"
-version: 1.0.0
 license: Apache-2.0
 platforms: [windows, linux, macos]
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [java, coding-standard, code-quality, 本工程]
     category: infrastructure

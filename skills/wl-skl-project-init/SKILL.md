@@ -1,10 +1,10 @@
 ---
 name: wl-skl-project-init
 description: "WHEN 需要初始化一个符合 工程规范的新项目 THEN 使用此 Skill，自动创建目录结构、生成模板文件、初始化配置等"
-version: 1.0.0
 license: Apache-2.0
 platforms: [windows, linux, macos]
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [project-setup, template, 本工程]
     category: infrastructure

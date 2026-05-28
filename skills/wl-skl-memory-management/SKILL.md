@@ -1,12 +1,12 @@
 ---
 name: wl-skl-memory-management
 description: "WHEN 用户说'创建记忆体'、'初始化记忆'、'建立记忆架构' OR '迁移记忆'、'导入旧记忆' OR '验证记忆'、'检查记忆完整性' OR '优化记忆'、'清理记忆' OR '记录经验'、'总结经验' OR '读取记忆'、'查询记忆'、'搜索记忆' OR '更新记忆'、'修改记忆' OR '删除记忆' THEN 执行记忆体架构的创建、迁移、验证、优化、经验记录操作"
-version: 3.0.0
 author: LNS Architect
 license: Apache-2.0
 platforms: [windows, linux, macos]
 
 metadata:
+  version: "3.0.0"
   hermes:
     tags: [memory, agent, management, crud, search]
     category: infrastructure

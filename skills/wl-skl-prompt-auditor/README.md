@@ -1,93 +1,29 @@
 # Prompt Auditor
 
-本体系下的 Prompt 审计和评估工具集。
+Prompt Auditor 是一套 Prompt **质量审计标准**，专注于**防止 LLM 幻觉**和**引导高质量输出**。
 
-## 快速开始
+## 这是什么
 
-### 安装依赖
-```bash
-# 确保已安装 Python 3.8+
-python --version
+当你在编写用于 LLM 上下文注入的 Prompt（如智能体 Skill 文件、规范文档、检查清单）时，Prompt Auditor 帮助你确保这些内容是**高信噪比**、**无矛盾信号**、**可引导 LLM 正确输出**的。
 
-# 安装依赖
-pip install -r requirements.txt
-```
+核心方法论：
+1. **LLM 全流程审计** — 从章节结构到语义一致性，全部由 LLM 根据审计维度自行判断
+2. **9 维审计体系** — 从完整性到代码质量的完整覆盖
 
-### 审计单个 Prompt
-```bash
-# 审计单个 Prompt 文件
-python scripts/audit_prompt.py your_prompt.md
+## 核心概念
 
-# 生成详细报告
-python scripts/audit_prompt.py your_prompt.md --report
+| 概念 | 说明 |
+|------|------|
+| **审计规范** | 定义 Prompt 质量评估的 9 个维度、质量标准、验证检查表。见 [specs.md](references/specs.md) |
+| **Skill 使用说明** | 如何将此标准作为 AI Skill 使用，见 [SKILL.md](SKILL.md) |
 
-# 输出 JSON 格式结果
-python scripts/audit_prompt.py your_prompt.md --json
-```
+## 谁应该使用
 
-### 批量审计
-```bash
-# 审计目录下的所有 Prompt
-python scripts/batch_audit.py prompts/
+- 正在编写 LLM 上下文注入型 Prompt 的开发者
+- 需要审计已有的 Prompt 质量并优化
+- 希望建立团队级 Prompt 质量标准
 
-# 审计并生成汇总报告
-python scripts/batch_audit.py prompts/ --report
-```
+## 快速入口
 
-## 目录结构
-
-```
-wl-skl-prompt-auditor/
-├── SKILL.md                    # 技能定义和使用说明
-├── README.md                   # 本文件
-├── requirements.txt             # Python 依赖
-├── references/
-│   └── specs.md                # Prompt 审计规范
-├── assets/
-│   ├── data/
-│   │   └── audit_reports/      # 审计报告目录
-│   └── examples/               # 示例 Prompt
-├── scripts/
-│   ├── audit_prompt.py         # 审计脚本
-│   ├── batch_audit.py          # 批量审计脚本
-│   └── evaluate_prompt.py      # 质量评估脚本
-└── tests/                      # 测试文件
-```
-
-## 核心特性
-
-- ✅ 四维审计体系：完整性、一致性、清晰度、可执行性
-- ✅ 质量评分系统：自动化评估 Prompt 质量
-- ✅ 规范检查：强制规范和推荐规范
-- ✅ 优化建议：问题诊断和改进方向
-- ✅ 批量审计：支持批量检查多个 Prompt
-- ✅ 报告生成：生成详细的审计报告
-
-## 审计维度
-
-### 1. 完整性（Completeness）
-检查 Prompt 是否包含所有必要信息：任务描述、上下文、约束条件、输出格式。
-
-### 2. 一致性（Consistency）
-检查 Prompt 内部逻辑是否自洽：指令与示例匹配、多要求无冲突、术语统一。
-
-### 3. 清晰度（Clarity）
-检查 Prompt 表达是否明确易懂：语言简洁、结构清晰、无歧义。
-
-### 4. 可执行性（Executability）
-检查 LLM 是否能正确理解和执行：指令可执行、步骤合理、可验证。
-
-## 质量评分
-
-| 评分范围 | 等级 | 说明 |
-|----------|------|------|
-| 90-100 | 优秀 | 满足所有必须条件，大部分建议条件 |
-| 70-89 | 良好 | 满足所有必须条件，部分建议条件 |
-| 60-69 | 及格 | 满足所有必须条件 |
-| <60 | 不及格 | 未满足必须条件 |
-
-## 详细文档
-
-- [SKILL.md](SKILL.md) - 技能使用说明
-- [specs.md](references/specs.md) - 完整审计规范
-- [本工程.md](../../本工程.md) - 本项目标准
+- [SKILL.md](SKILL.md) — 技能定义和使用说明
+- [specs.md](references/specs.md) — 完整审计规范（9 维度 + 风险分级 + 反向验证检查表）

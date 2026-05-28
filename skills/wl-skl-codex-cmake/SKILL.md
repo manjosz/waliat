@@ -1,11 +1,11 @@
 ---
 name: wl-skl-codex-cmake
 description: "WHEN 用户说'使用CMake Codex'、'运行CMake Codex'、'wl-skl-codex-cmake' THEN 执行CMake Codex的核心功能"
-version: 1.0.0
 license: Apache-2.0
 platforms: [windows, linux, macos]
 
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [wl-skl-codex-cmake]
     category: utility

@@ -1,10 +1,10 @@
 ---
 name: wl-skl-migration
 description: "WHEN 需要将现有项目迁移到 工程规范 THEN 使用此 Skill，包含审计评估、违规识别、分批迁移、验证等完整流程"
-version: 1.0.0
 license: Apache-2.0
 platforms: [windows, linux, macos]
 metadata:
+  version: "1.0.0"
   hermes:
     tags: [migration, refactor, 本工程]
     category: infrastructure
