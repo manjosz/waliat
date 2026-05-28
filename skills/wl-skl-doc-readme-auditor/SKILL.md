@@ -42,7 +42,7 @@ python scripts/create_readme.py <项目名称> <项目描述> [特性1] [特性2
 python scripts/audit_readme.py <README.md 文件路径>
 ```
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 
 ### 基本属性（必须遵守）
 - **必须**使用 UTF-8 编码（without BOM）

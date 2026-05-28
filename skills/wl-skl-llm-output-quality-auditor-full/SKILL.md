@@ -22,7 +22,7 @@ Trigger when user:
 - [llm-artifact-audit-full](references/llm-artifact-audit-full.md)
 - [STANDARDS.md](../../../STANDARDS.md)
 
-## ⚠️ CRITICAL: Core Principles
+## Core Principles
 
 | 指令 | 说明 |
 |:---|:---|

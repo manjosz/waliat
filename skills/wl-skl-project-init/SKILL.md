@@ -32,7 +32,7 @@ metadata:
 3. **填写配置**：根据提示填写项目元数据（名称、描述等）
 4. **验证结构**：确认目录和模板文件正确生成
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 - 必须在空目录或允许覆盖的目录中运行
 - 不会删除现有文件，仅在缺失时创建
 - 项目名称必须符合工程 命名规范

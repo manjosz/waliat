@@ -30,7 +30,7 @@ metadata:
 4. 验证执行结果
 5. 返回操作状态和结果
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 - 必须遵循输入参数格式要求
 - 禁止处理非法或恶意输入
 - 单任务执行时间不得超过 60 秒
