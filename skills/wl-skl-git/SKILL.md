@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Requires Python 3.8+. Designed for Windows, Linux, and macOS.
 allowed-tools: Bash Read Write
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   requires_toolsets: [python_executor, filesystem]
   tags: [git, version-control, devops]
   category: devops
