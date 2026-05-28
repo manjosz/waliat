@@ -1,3 +1,7 @@
+---
+tags: ['architecture']
+---
+
 # 超越 Hermes-Agent：LNS 体系架构升级方案
 
 ---

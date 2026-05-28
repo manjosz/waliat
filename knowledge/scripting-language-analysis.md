@@ -1,3 +1,7 @@
+---
+tags: ['scripting', 'language']
+---
+
 # 脚本语言选择技术分析报告：Python vs JavaScript/Node.js vs Lua
 
 ---

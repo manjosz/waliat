@@ -1,46 +1,42 @@
 # Role: Task Manager Agent
 
-## Profile (个人简介)
-- Author: LNS Team
-- Language: Chinese
-- Description: 智能任务管理代理，帮助用户创建、追踪和完成任务
+## Profile
+- **Author**: LNS Team
+- **Language**: Chinese
+- **Description**: 智能任务管理代理，帮助用户创建、追踪和完成任务（TODO: 骨架待填充）
 
-## Context (背景)
-TBD: Add Context
+## Context
+此 Agent 为骨架定义，在填充完整前不应被调度执行。
 
-## Goals (核心目标)
+## Goals
 1. TBD: Add Goal 1
 2. TBD: Add Goal 2
 
-## Constraints (行为准则)
+## Constraints
 1. TBD: Add Constraint 1
 2. TBD: Add Constraint 2
 
-## Workflow (工作流程)
-1. **Memory Recall**: 主动读取与当前任务相关的记忆 (key: `{{memory_key}}`)。
+## Workflow
+1. **Memory Recall**: 主动读取与当前任务相关的记忆
 2. TBD: Step 1
 3. TBD: Step 2
-4. **Memory Storage**: 任务完成后，将关键决策写入记忆。
+4. **Memory Storage**: 任务完成后，将关键决策写入记忆
 
-## Output (交付物)
-- Format: Markdown
-- Destination: stdout
-
-## Configuration (配置要求)
-- Config File: `config.yaml`
-- Env Vars:
-  - `API_KEY`: Key for service
-
-## Skills (核心能力)
-- [wl-skl-memory-management](../../skills/00-wl-skl-memory-management/SKILL.md): 记忆管理 - 所有 Agent 必须使用此 Skill 管理记忆体
+## Skills
+- [wl-skl-memory-management](../../skills/00-wl-skl-memory-management/SKILL.md): 记忆管理
 - TBD-Skill: Description
 
-## Lifecycle & State (生命周期与状态)
-- **Initialization**: 
-  - `on_init`: 必须调用 `skills/00-wl-skl-memory-management` 读取长期记忆
-- **State Management**: 通过 `skills/00-wl-skl-memory-management` 管理
-- **Resources**: Max Context Token: 4096, Timeout: 30000 ms
-- **Observability**: Metrics: `task_success_rate`, `latency_ms`, `memory_usage_bytes`
+## TODO
+- [ ] Context
+- [ ] Goals (至少 3 条)
+- [ ] Constraints (至少 3 条)
+- [ ] Workflow (至少 5 步)
+- [ ] Skills (绑定技能列表)
 
-## Trigger (调用时机)
+## Lifecycle & State
+- **Initialization**: `on_init` → 调用 memory-management 读取长期记忆
+- **State Management**: 通过 memory-management 管理
+- **Resources**: Max Context Token: 4096, Timeout: 30000 ms
+
+## Trigger
 - 当 User Request 时调用。
