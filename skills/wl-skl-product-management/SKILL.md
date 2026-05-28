@@ -33,8 +33,8 @@ disabled: false
 2.  **Constraint 2**: ...
 
 ## Resources
--   **Scripts**: [scripts/README.md](scripts/README.md)
--   **Standards**: [references/README.md](references/README.md)
+-   **Scripts**: [项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
+-   **Standards**: [项目规范](../../rules/project_rules.md#26-目录核心管理规范)
 -   **Templates**: [assets/template.md](assets/template.md)
 
 ## Verification

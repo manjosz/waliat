@@ -25,7 +25,7 @@ disabled: false
 
 ## Resources
 
-- **Scripts** | `scripts/README.md`
+- **Scripts** | `../../rules/project_rules.md`
 - **标准规范** | `references/agents-specification.md`
 - **示例** | `assets/examples/sample.md`
 

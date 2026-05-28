@@ -58,9 +58,9 @@ metadata:
 
 ## Resources / 资源
 
-- **脚本**：[scripts/README.md](scripts/README.md)
-- **模板**：[templates/README.md](templates/README.md)
-- **参考文档**：[references/README.md](references/README.md)
+- **脚本**：[项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
+- **模板**：[输出模板规范](../../rules/project_rules.md#265-templates-输出模板)
+- **参考文档**：[项目规范](../../rules/project_rules.md#26-目录核心管理规范)
 - **配置文件**：config/library\_descriptions.json、config/project\_config.json
 
 ## Verification / 验证
@@ -114,5 +114,5 @@ python scripts/doc_coverage_checker.py --source-dir "./source" --doc-dir "./outp
 
 ## 详细文档
 
-详细的技术文档、模板说明、配置文件格式和脚本说明请参考 [references/README.md](references/README.md)。
+详细的技术文档、模板说明、配置文件格式和脚本说明请参考 [项目规范](../../rules/project_rules.md#26-目录核心管理规范)。
 

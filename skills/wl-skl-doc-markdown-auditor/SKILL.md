@@ -26,7 +26,7 @@ disabled: false
 
 ## Resources
 
-- **Scripts**: [scripts/README.md](scripts/README.md)
+- **Scripts**: [项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
 - **标准规范**: [markdown-specification.md](references/markdown-specification.md)
 - **示例**: [assets/examples/sample.md](assets/examples/sample.md)
 

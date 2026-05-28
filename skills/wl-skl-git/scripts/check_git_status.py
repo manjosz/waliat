@@ -6,6 +6,7 @@
 
 import sys
 import subprocess
+import argparse
 from pathlib import Path
 
 # 设置输出编码为 UTF-8
@@ -33,12 +34,12 @@ def run_git_command(args, cwd=None):
         return -1, '', str(e)
 
 
-def check_current_branch():
+def check_current_branch(cwd=None):
     """检查当前分支"""
     print("=" * 60)
     print("当前分支")
     print("=" * 60)
-    code, stdout, stderr = run_git_command(['branch', '--show-current'])
+    code, stdout, stderr = run_git_command(['branch', '--show-current'], cwd=cwd)
     if code == 0:
         print(f"分支: {stdout.strip()}")
         return stdout.strip()
@@ -47,12 +48,12 @@ def check_current_branch():
         return None
 
 
-def check_uncommitted_changes():
+def check_uncommitted_changes(cwd=None):
     """检查未提交的更改"""
     print("\n" + "=" * 60)
     print("未提交的更改")
     print("=" * 60)
-    code, stdout, stderr = run_git_command(['status', '--short'])
+    code, stdout, stderr = run_git_command(['status', '--short'], cwd=cwd)
     if code == 0:
         if stdout.strip():
             print(stdout)
@@ -62,12 +63,12 @@ def check_uncommitted_changes():
         print(f"错误: {stderr}")
 
 
-def check_submodules():
+def check_submodules(cwd=None):
     """检查子模块状态"""
     print("\n" + "=" * 60)
     print("子模块状态")
     print("=" * 60)
-    code, stdout, stderr = run_git_command(['submodule', 'status'])
+    code, stdout, stderr = run_git_command(['submodule', 'status'], cwd=cwd)
     if code == 0:
         if stdout.strip():
             print(stdout)
@@ -77,12 +78,12 @@ def check_submodules():
         print(f"错误: {stderr}")
 
 
-def check_git_log():
+def check_git_log(cwd=None):
     """检查最近的提交"""
     print("\n" + "=" * 60)
     print("最近 5 次提交")
     print("=" * 60)
-    code, stdout, stderr = run_git_command(['log', '--oneline', '-5'])
+    code, stdout, stderr = run_git_command(['log', '--oneline', '-5'], cwd=cwd)
     if code == 0:
         if stdout.strip():
             print(stdout)
@@ -93,16 +94,22 @@ def check_git_log():
 
 
 def main():
+    parser = argparse.ArgumentParser(description='检查 Git 仓库状态（包括分支、未提交变更、子模块、最近提交）')
+    parser.add_argument('--path', type=str, default=None, help='目标仓库路径（可选，默认为当前目录）')
+    args = parser.parse_args()
+    
+    cwd = Path(args.path).resolve() if args.path else None
+    
     print("\n")
     print("╔" + "=" * 58 + "╗")
     print("║" + " " * 15 + "Git 仓库状态检查" + " " * 27 + "║")
     print("╚" + "=" * 58 + "╝")
     print()
     
-    check_current_branch()
-    check_uncommitted_changes()
-    check_submodules()
-    check_git_log()
+    check_current_branch(cwd)
+    check_uncommitted_changes(cwd)
+    check_submodules(cwd)
+    check_git_log(cwd)
     
     print("\n" + "=" * 60)
     print("检查完成！")

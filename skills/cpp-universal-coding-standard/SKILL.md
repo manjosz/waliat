@@ -84,7 +84,7 @@ description: Generate and audit C++ code (生成与审计C++代码) to enforce u
 
 ### 4.4 工程规范
 - **目录结构**: 遵循 `{skill-name}/` 根目录下 `SKILL.md` / `references/` / `examples/` / `scripts/` / `templates/` / `data/` 的标准结构。
-- **渐进式披露**: 必须在 SKILL.md 中包含引用：`For better usage, see [references/README.md]. For examples, see [examples/README.md].`
+- **渐进式披露**: 必须在 SKILL.md 中包含引用：`详细规范见 [project_rules.md §2.6](../../rules/project_rules.md#26-目录核心管理规范)。`
 - **Link Standards**:
   - **Internal**: 引用内部文件必须使用可点击的相对路径，例如 `[references/doc.md](references/doc.md)`。
   - **External**: 引用外部资源必须明确写出 URL，例如 `[ISO C++ Standard](https://isocpp.org/std/the-standard)`.

@@ -20,8 +20,8 @@ description: WHEN 测试提示词触发 OR 测试技能功能 OR 运行测试 TH
 2. **触发条件**: 必须使用准确的提示词才能触发功能。
 
 ## Resources
-- **Scripts**: [scripts/README.md](scripts/README.md)
-- **Standards**: [references/README.md](references/README.md)
+- **Scripts**: [项目脚本规范](../../rules/project_rules.md#263-scripts-项目脚本)
+- **Standards**: [项目规范](../../rules/project_rules.md#26-目录核心管理规范)
 
 ## Verification
 验证提示词触发是否精准，功能执行是否正确。
