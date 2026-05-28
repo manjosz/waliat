@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 416 SRS 服务器核心
 
 > 对应源码：`src/app/srs_app_server.hpp`

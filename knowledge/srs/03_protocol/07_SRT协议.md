@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server', 'protocol']
+---
+
 # 308 SRT协议
 
 > 对应源码：`src/protocol/srs_protocol_srt.hpp`（191行）

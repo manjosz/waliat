@@ -1,3 +1,7 @@
+---
+tags: ['zlm', 'media', 'streaming', 'server', 'api']
+---
+
 # 18. 服务器与 API 详解
 
 ## 18.1 模块概述

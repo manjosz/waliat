@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 60 MP4/PS封装
 
 > 对应源码：`src/kernel/srs_kernel_mp4.hpp` / `src/kernel/srs_kernel_ps.hpp`

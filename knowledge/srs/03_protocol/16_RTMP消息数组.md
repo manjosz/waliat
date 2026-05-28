@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 317 RTMP消息数组
 
 > 对应源码：`src/protocol/srs_protocol_rtmp_msg_array.hpp`

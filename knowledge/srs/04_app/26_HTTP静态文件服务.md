@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # HTTP 静态文件服务
 
 ## 概述

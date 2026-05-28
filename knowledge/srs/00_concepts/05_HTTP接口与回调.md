@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server', 'api']
+---
+
 # SRS HTTP接口与回调
 
 > **版本**: v1.0  

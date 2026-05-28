@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 319 DASH与HDS流媒体
 
 > 对应源码：`src/app/srs_app_dash.hpp`、`src/app/srs_app_hds.hpp`

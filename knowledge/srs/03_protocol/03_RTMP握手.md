@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 304 RTMP握手
 
 > 对应源码：`src/protocol/srs_protocol_rtmp_handshake.hpp`（462行）

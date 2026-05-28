@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 310 HTTP连接
 
 > 对应源码：`src/protocol/srs_protocol_http_conn.hpp`

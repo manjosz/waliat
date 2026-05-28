@@ -1,3 +1,7 @@
+---
+tags: ['zlm', 'media', 'streaming', 'server']
+---
+
 # ZLMediaKit 源码文档覆盖审计报告 v6（最终验证版）
 
 **审计日期**: 2026-04-25  

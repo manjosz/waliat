@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 34 MPEG-TS over UDP
 
 > 对应源码：`src/app/srs_app_mpegts_udp.hpp`

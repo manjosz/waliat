@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 105 SRT源
 
 > 对应源码：`src/app/srs_app_srt_source.hpp`（234行）

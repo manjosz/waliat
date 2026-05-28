@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 97 RTMP源
 
 > 对应源码：`src/app/srs_app_rtmp_source.hpp`（644行）

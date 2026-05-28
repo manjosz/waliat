@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server', 'api']
+---
+
 # HTTP API 接口
 
 ## 概述

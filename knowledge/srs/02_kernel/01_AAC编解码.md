@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 49 AAC编解码
 
 > 对应源码：`src/kernel/srs_kernel_aac.hpp` / `srs_kernel_aac.cpp`

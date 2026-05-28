@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server', 'api']
+---
+
 # 89 RTC API
 
 > 对应源码：`src/app/srs_app_rtc_api.hpp`（107行）

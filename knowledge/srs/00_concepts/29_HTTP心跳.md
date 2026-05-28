@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 31 HTTP 心跳
 
 > 对应源码：`src/app/srs_app_heartbeat.hpp`

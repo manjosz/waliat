@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # SRS HTTP客户端与静态服务
 
 > **版本**: v1.0  

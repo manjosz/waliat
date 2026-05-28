@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 90 RTC编解码
 
 > 对应源码：`src/app/srs_app_rtc_codec.hpp`（87行）

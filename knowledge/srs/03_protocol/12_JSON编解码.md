@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 313 JSON编解码
 
 > 对应源码：`src/protocol/srs_protocol_json.hpp`

@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 419 DASH 录制
 
 > 对应源码：`src/app/srs_app_dash.hpp`

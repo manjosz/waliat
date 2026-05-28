@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 95 RTC媒体源
 
 > 对应源码：`src/app/srs_app_rtc_source.hpp`（1018行）

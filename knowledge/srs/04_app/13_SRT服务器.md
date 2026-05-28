@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 104 SRT服务器
 
 > 对应源码：`src/app/srs_app_srt_server.hpp`（81行）

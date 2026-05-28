@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 56 FLV封装
 
 > 对应源码：`src/kernel/srs_kernel_flv.hpp`

@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # SRS Core层基础设施
 
 > **版本**: v1.0  

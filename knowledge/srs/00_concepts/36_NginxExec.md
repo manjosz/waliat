@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 38 Nginx Exec
 
 > 对应源码：`src/app/srs_app_ng_exec.hpp`

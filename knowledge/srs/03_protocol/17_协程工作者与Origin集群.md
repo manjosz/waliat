@@ -1,3 +1,7 @@
+---
+tags: ['srs', 'streaming', 'server']
+---
+
 # 318 协程工作者与Origin集群
 
 > 对应源码：`src/app/srs_app_coworkers.hpp`
