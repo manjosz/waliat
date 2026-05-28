@@ -4,7 +4,7 @@
 Git 是现代软件开发的协作基石。统一的分支策略和提交规范，能确保代码历史清晰可追溯，减少合并冲突，并自动化 CI/CD 流程（如根据 Commit Message 生成 Changelog）。
 
 ## 2. 解决的核心问题
-- **一致性**：统一使用 `main` 作为默认分支，废除 `master`。
+- **一致性**：统一使用项目约定的默认分支名称（如 `main`、`master`、`trunk`），禁止一个仓库内混用多种主分支命名。
 - **可追溯**：强制 Conventional Commits，使提交历史语义化。
 - **稳定性**：规范分支合并流程（PR/MR），确保主分支永远可部署。
 
@@ -20,7 +20,7 @@ Git 是现代软件开发的协作基石。统一的分支策略和提交规范�
 
 ## 5. 分支策略
 ### 5.1 主分支（Default Branch）
-- **必须**：命名为 **`main`**。
+- **命名**：遵循项目约定（如 `main`、`master`、`trunk`），一个仓库内只有一个主分支。
 - **状态**：必须受保护（Protected），禁止强制推送（Force Push），禁止直接提交。
 - **性质**：永远处于可部署状态（Deployable）。
 
@@ -57,8 +57,10 @@ Git 是现代软件开发的协作基石。统一的分支策略和提交规范�
 - ❌ `update code`
 - ❌ `fixed bug`
 
+完整工作流程示例见 [Git 工作流程示例](../assets/examples/git_workflow_example.md)。
+
 ## 7. 协作规范
-- **Rebase**：推荐在本地开发分支使用 `git rebase main` 保持历史线性，合并回 main 时推荐 `Squash and Merge`。
+- **Rebase**：推荐在本地开发分支使用 `git rebase <default-branch>` 保持历史线性，合并回主分支时推荐 `Squash and Merge`。
 - **CR**：代码合并前必须经过至少 1 人 Code Review。
 
 ## 8. 推送规范
@@ -74,7 +76,7 @@ Git 是现代软件开发的协作基石。统一的分支策略和提交规范�
 ## 10. 边界约束
 ### 10.1 必须（MUST）
 1. 使用 Conventional Commits 规范提交信息
-2. 主分支为 main，禁止直接推送
+2. 主分支（项目约定的默认分支名称）禁止直接推送
 3. 所有变更通过 Pull Request 合并
 4. 代码合并前必须经过 Code Review
 5. 使用 UTF-8 编码，文件格式统一
@@ -82,7 +84,7 @@ Git 是现代软件开发的协作基石。统一的分支策略和提交规范�
 ### 10.2 禁止（MUST NOT）
 1. 强制推送（force push）到受保护分支
 2. 提交敏感信息到 Git 仓库
-3. 直接推送到 main 分支
+3. 直接推送到主分支
 4. 使用不规范的提交信息
 
 ## 11. 子模块管理

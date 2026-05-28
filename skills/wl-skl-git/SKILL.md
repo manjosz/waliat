@@ -31,7 +31,7 @@ metadata:
 
 ## Constraints & Boundaries
 - **使用 Conventional Commits 规范写提交信息**——结构化提交信息使 CHANGELOG 可自动生成，团队协作时可快速定位变更类型（feat/fix/docs/refactor 等）
-- **主分支保护**：默认分支为 main，禁止直接推送到 main——通过 PR 合并可以触发代码审查和 CI 验证，降低引入缺陷的风险
+- **主分支保护**：遵循项目约定的主分支保护策略，禁止直接推送到受保护分支——通过 Pull Request / Merge Request 合并可以触发代码审查和 CI 验证，降低引入缺陷的风险
 - **禁止强制推送（force push）到受保护分支**——强制推送会覆盖远程历史，协作者拉取时会产生合并冲突，多人协作场景下破坏性极大
 - **禁止提交敏感信息（API Key、密码、Token 等）**——Git 历史中删除敏感信息非常困难，一旦推送几乎无法彻底清除；提交前用 `git diff --cached` 自查
 - **本 Skill 自身应遵循 Skill Creator 规范**——SKILL.md 的 frontmatter、章节结构、质量要求应符合 [Skill Creator 规范](../../wl-skl-skill-creator/references/specs.md)

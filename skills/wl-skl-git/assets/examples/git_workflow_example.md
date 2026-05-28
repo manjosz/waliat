@@ -4,7 +4,8 @@
 
 ```bash
 git init
-git checkout -b main
+# 创建并切换到默认分支，名称由项目约定（如 main、master 等）
+git checkout -b <default-branch>
 ```
 
 ## 2. 创建功能分支
@@ -21,17 +22,17 @@ git add .
 git commit -m "feat(auth): implement jwt login logic"
 ```
 
-## 4. 推送并创建 PR
+## 4. 推送并创建 Pull Request
 
 ```bash
-git push origin feat/user-login
+git push <remote-name> feat/user-login
 ```
 
 ## 5. 同步最新变更
 
 ```bash
-git checkout main
-git pull
+git checkout <default-branch>
+git pull <remote-name>
 ```
 
 ## 6. 提交信息示例
