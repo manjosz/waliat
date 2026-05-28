@@ -39,7 +39,7 @@ metadata:
 2. **逐项审计**：对列表中每个 Skill 执行步骤 2-6。
 3. **汇总报告**：输出所有 Skill 评分统计。
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 - **SSOT 原则**：所有规范必须以 [specs.md](references/specs.md) 为唯一真理源——同一内容在多处定义会导致版本不一致，修改时容易遗漏同步。
 - **闭环强制**：操作后必须执行闭环验证，未达 100 分禁止视为完成——未经审计的 Skill 可能存在合规缺陷，闭环验证是发现并修复缺陷的唯一机制。
 - **审计只读**：审计过程默认只读，未经明确授权不得修改目标 Skill 的原文——审计应是客观评估，修改原文会丧失审计独立性。
@@ -84,6 +84,3 @@ python scripts/batch_auditor.py --target ../../skills/
 ## Resources
 - [技能规范（唯一真理源）](references/specs.md)
 - [审计报告规范与评分细则](references/specs-audit.md)
-
-## Follow-Up
-任务完成后，询问用户是否需要二次审计或帮助编写使用示例和测试用例。
