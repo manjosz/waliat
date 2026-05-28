@@ -7,9 +7,9 @@ description: WHEN 测试提示词触发 OR 测试技能功能 OR 运行测试 TH
 
 
 ## When to Use
-- 需要审计或优化 wl-skl-test-prompt 时
-- 需要创建标准格式的 wl-skl-test-prompt 时
-- **不适用**：非 wl-skl-test-prompt 类型的文档或任务
+- 需要执行提示词测试时
+- 需要创建新的测试提示词时
+- **不适用**：非测试提示词类型的文档或任务
 
 ## Overview
 测试提示词技能，用于验证提示词触发功能是否正常工作。

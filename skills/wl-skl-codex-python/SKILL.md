@@ -62,6 +62,14 @@ metadata:
 - **质量工具**：ruff、mypy、pytest
 - **项目模板**：快速开始的模板和示例
 
+## Step-by-Step Instructions
+1. **新建项目**（如需）：运行 `python scripts/check_python.py --init PROJ` 初始化项目结构
+2. **编写代码**：遵循 PEP 8 规范和类型注解要求编写 Python 代码
+3. **格式化代码**：运行 `python scripts/format_code.py FILE` 自动格式化
+4. **类型检查**：运行 `python scripts/type_check.py FILE` 检查类型注解完整性
+5. **完整检查**：运行 `python scripts/full_check.py DIR` 全量合规审计
+6. **修复问题**：根据检查报告修复问题后重新验证
+
 ## References
 
 ### 详细规范文档

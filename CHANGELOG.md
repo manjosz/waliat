@@ -4,9 +4,35 @@
 
 ## 目录
 
+- [v3.0.0](#v300---2026-05-28)
 - [v2.2.0](#v220---2026-05-26)
 - [v2.1.0](#v210---2026-02-12)
 - [v2.0.0](#v200---2026-02-12)
+
+---
+
+## v3.0.0 - 2026-05-28
+
+### 重构
+- **AGENTS.md 升级为唯一宪法**：CONSTITUTION.md 内容合并入 AGENTS.md，删除原文件，全工程引用清理
+- **wl-skl-git 持续进化至 v1.4.0**：全流程脚本化、硬编码清除、自我合规约束
+- **gaga SOUL.md 全面修复**：Profile+Context合并、Verification新增、Skills表格化
+- **C++ 编码标准体系重构**：4 个 audit 删除、4 个重命名、2 个新增
+- **doc-ssrd-* → wl-doc-***：14 个 SSRD 文档技能重命名，补齐核心章节
+- **全量废弃清理**：删除 9 个废弃或空壳 Skill，绑定僵尸脚本，修复断裂引用
+- **全工程 SKILL 规范性审计**：闭环迭代至 100 分
+
+### 修复
+- 15 个 SKILL.md/SOUL.md 顶层 version 移至 metadata.version
+- 7 处 project-compliance-checker 断裂引用修复
+- 6 处 CRITICAL 大写标题改为 Constraints（解释 why）
+- 5 个 SKILL 错误 When to Use 内容修复（批量替换残留）
+- 全工程空目录清理、规范命名对齐
+
+### 删除
+- CONSTITUTION.md：内容合并入 AGENTS.md
+- 9 个废弃 SKILL：code-learning-doc、cpp-development、cpp-universal-coding-standard 等
+- 9 个二级目录 README.md：职责归并至 project_rules.md §2.6
 
 ---
 

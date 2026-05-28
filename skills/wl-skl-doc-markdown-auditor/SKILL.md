@@ -8,9 +8,9 @@ disabled: false
 
 
 ## When to Use
-- 需要审计或优化 wl-skl-doc-markdown-auditor 时
-- 需要创建标准格式的 wl-skl-doc-markdown-auditor 时
-- **不适用**：非 wl-skl-doc-markdown-auditor 类型的文档或任务
+- 需要审计或优化 Markdown 文档时
+- 需要创建标准格式的 Markdown 文档时
+- **不适用**：非 Markdown 类型的文档或任务
 
 ## Overview
 

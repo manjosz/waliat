@@ -14,9 +14,9 @@ metadata:
 
 
 ## When to Use
-- 需要审计或优化 wl-skl-timer 时
-- 需要创建标准格式的 wl-skl-timer 时
-- **不适用**：非 wl-skl-timer 类型的文档或任务
+- 需要创建或管理计时器时
+- 需要使用定时任务功能时
+- **不适用**：非计时器类型的文档或任务
 
 ## Overview
 
