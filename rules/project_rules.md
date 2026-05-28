@@ -52,11 +52,8 @@
 ├── CHANGELOG.md           # 项目全维度版本变更记录
 ├── agents/                # Agent 定义（角色、职责、指令）
 ├── specs/                 # 技术规范（定义物理结构与逻辑实现标准）
-├── standards/             # 行业标准（行业公认协议与准则）
 ├── rules/                 # 验证规则层
 │   └── project_rules.md   # 私有项目规则：针对本项目的特定约束与地方法规
-├── workflows/             # 标准工作流（Agent 协作 SOP）
-├── swarms/                # 智能体蜂群（多智能体协同配置）
 ├── knowledge/             # 领域知识（业务逻辑、白皮书、参考资料）
 ├── records/               # 运行记录（审计日志、VRS 存档、任务快照）
 ├── skills/                # 技能库（原子化能力封装与脚本）
@@ -70,39 +67,32 @@
 |:---|:---|:---|:---|:---|:---|
 | **agents/** | Agent 角色定义与行为约束 | Markdown 定义、`.meta/` 配置 | 可执行代码、业务数据文件 | `wl-agt-{name}/` 子目录 | 定义 Agent 角色、行为约束、触发条件 |
 | **specs/** | 定义结构与格式的技术规范 | CBS-*.md 规范文档、结构模板 | 可执行代码、业务数据 | 按领域分子目录 | 定义编写规范、实现标准、文档结构、代码组织 |
-| **standards/** | 由权威机构制定的行业统一准则 | 协议标准、数据格式标准、通用接口规范 | 项目私有定制规范、可执行代码 | `协议标准/`、`数据格式/`、`接口规范/` | 定义行业通用强制要求、通用协议、统一数据格式 |
 | **rules/** | 可执行的具体判断逻辑（司法层）+ project_rules（本地法） | 验证脚本、自动检查工具、project_rules.md | 纯顶层通用规范文档（统一移至 specs/）、业务执行脚本 | `automation/linters/`（合规验证器） | 合规判定依据、项目专属约束、自动化校验逻辑 |
-| **skills/** | Skill 技能定义与脚本 | SKILL.md、scripts/、references/、assets/ | 非合规脚本、敏感隐私数据 | `wl-skl-{name}/` 子目录 | 定义原子技能能力、执行流程、内置工具脚本 |
+| **skills/** | Skill 技能定义与脚本 | SKILL.md、scripts/、references/、assets/ | 非合规脚本、敏感隐私数据 | `wl-skl-{name}/`、`wl-doc-{name}/` 子目录 | 定义原子技能能力、执行流程、内置工具脚本 |
 | **scripts/** | 项目级自动化脚本（行政层） | Python 脚本 (.py)、requirements.txt | Shell/Batch/PowerShell 正式业务脚本、合规验证逻辑 | 无子目录，扁平存放 | 项目全局维护脚本、CI/CD 自动化脚本、构建部署 |
 | **knowledge/** | 领域知识与参考资料 | Markdown 文档、合规代码片段、PDF/TXT | 可执行业务脚本、线上生产真实数据、专有二进制格式 | 按领域分子目录（如 `srs/`、`zlm/`） | 沉淀领域知识、技术资料、业务参考文档，弥补 LLM 知识滞后 |
 | **records/** | 运行记录与审计报告 | 审计报告、会话日志、运行任务数据 | 可执行代码、私密配置信息、明文敏感信息 | `chat/`（会话原文）、`audit_reports/`（审计报告） | 行为审计、会话留存、任务运行快照存档 |
-| **workflows/** | 标准工作流定义 | 工作流流程 Markdown 文档 | 可执行代码、业务配置脚本 | `{flow-name}/` 子目录 | 定义跨 Agent/Skill 协同执行流程，DAG 结构 |
-| **swarms/** | 智能体蜂群配置 | 蜂群定义、集群协作规则 | 业务执行逻辑代码 | `{swarm-name}/` 子目录 | 多智能体集群组队、协同调度配置 |
 | **templates/** | 输出模板文件 | 通用模板文档、标准化配置模板 | 定制业务数据、可执行脚本 | 按类型分文件，无子目录 | 统一格式产出、新项目快速脚手架搭建 |
 | **tools/** | 工具安装与环境配置 | 第三方工具部署目录、启动/停止脚本、环境变量配置 | 核心业务代码、私密业务数据 | `{tool-name}/bin/`、`data/`、`logs/`、`config/` | 统一第三方依赖安装、项目运行环境初始化 |
 | **README.md** | 项目对外总览介绍 | 项目介绍、背景、解决问题、安装使用流程 | 全局宪法约束、底层执行规则、权限边界内容 | — | 项目入门指引、对外统一介绍文档 |
 | **AGENTS.md** | 全局唯一宪法 | Agent 执行行为约束 + LLM 思维输出准则（认知诚实、独立观点、推理透明度、防幻觉） | 业务执行流程、工具调用具体逻辑 | — | 统一约束全体系智能体执行动作与权限范围，以及 LLM 输出质量与思维过程 |
 | **rules/project_rules.md** | 项目私有专属规则约束 | 项目专属命名规范、权限规则、提交规范、安全策略 | 全局通用宪法内容、核心主执行逻辑代码 | — | 承接顶层通用规范，完成项目本地化精细化治理 |
 
-### 2.3 Specs vs Standards vs Rules 定位
+### 2.3 Specs vs Rules 定位
 | 目录 | 定义 | 描述内容 |
 |:---|:---|:---|
 | **specs/** | 技术规范 | 统一约定「应该怎么写、怎么落地实现」 |
-| **standards/** | 行业统一准则 | 强制约定「必须符合外部通用统一要求」 |
 | **rules/** | 项目规则 + 验证逻辑 | 定义项目专属约束 + 自动化判定是否符合全部标准 |
 
 ### 2.4 归档规则
 | 文件类型 | 归档位置 | 命名规则 |
 |:---|:---|:---|
 | 技术规范 | specs/{领域}/ | `{描述}.md` |
-| 行业标准 | standards/{领域}/ | `{标准名称}.md` |
 | 验证脚本 | rules/automation/linters/ | `snake_case.py` |
 | 项目脚本 | scripts/ | `snake_case.py` |
 | 领域知识 | knowledge/{领域}/ | `{主题}.md` |
 | 审计报告 | records/audit_reports/ | `审计报告_{对象}_{日期}.md` |
 | 会话日志 | records/chat/{年-月}/ | `{日期}-{序号}-{主题}/` |
-| 工作流定义 | workflows/ | `{工作流名称}.md` |
-| 蜂群配置 | swarms/{swarm-name}/ | `SWARM.md` |
 | 输出模板 | templates/ | `{中文描述}模板.md` |
 | 工具配置 | tools/{tool-name}/ | 环境安装脚本、启动/停止脚本 |
 
@@ -142,26 +132,11 @@
 - **强制性**：生成特定类型文档时，Agent 必须遵循对应模板，不得自行决定输出格式
 - **注释引导**：模板应包含注释和占位符说明，指导 LLM 正确填充关键字段
 
-#### 2.6.6 tools/ — 工具链基础设施
+#### 2.6.7 tools/ — 工具链基础设施
 - **核心原则**：项目自包含（不依赖系统环境）、版本可控（工具版本与项目绑定）、权限隔离（无需管理员权限）、便于迁移（可整体打包迁移）
 - **目录结构**：每个工具独立子目录 `tools/{tool-name}/`，含 `bin/`（可执行文件，只读）、`data/`（数据，可写）、`logs/`（日志，可写）、`config/`（配置文件）
 - **禁止事项**：禁止安装到系统目录（如 `C:\Program Files`）、禁止修改系统环境变量（仅当前会话生效）、禁止需要管理员权限的操作、禁止使用系统已有的工具实例
 - **新增流程**：评估必要性→创建目录→下载便携版（禁止安装程序）→配置环境变量→创建启动/停止脚本→更新文档→验证全链路
-
-#### 2.6.7 standards/ — 行业标准
-- **来源**：必须来自权威机构（ISO、IETF、W3C 等）或行业共识，非项目私有定制
-- **文档规范**：必须引用权威标准来源、必须注明版本号和有效日期、必须包含兼容性说明
-- **不可随意变更**：行业标准的修改权在发布机构，项目只能引用和遵循
-
-#### 2.6.8 swarms/ — 智能体蜂群
-- **命名**：`{swarm-name}/` 子目录（如 `dev-team/`）
-- **去中心化**：鼓励 Agent 间自主交互，避免单点瓶颈
-- **通信协议**：必须明确定义 Agent 间的消息格式和交接标准（Handoffs）
-
-#### 2.6.9 workflows/ — 工作流定义
-- **命名**：`{flow-name}/` 子目录
-- **确定性**：流程步骤必须清晰明确、无歧义，建议采用 DAG（有向无环图）结构
-- **闭环**：每个流程必须有明确的开始条件（Trigger）和结束条件（Definition of Done）
 
 ---
 
@@ -297,9 +272,14 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 |:---|:---|:---|
 | `wl-skl-codex-python` | `skills/wl-skl-codex-python/` | Python 全体系编码规范、工具、统一模板 |
 | `wl-skl-codex-java` | `skills/wl-skl-codex-java/` | Java 项目统一开发标准 |
+| `wl-skl-codex-csharp` | `skills/wl-skl-codex-csharp/` | C# 项目统一开发标准 |
 | `wl-skl-codex-nodejs` | `skills/wl-skl-codex-nodejs/` | NodeJS/前端工程统一规范 |
 | `wl-skl-codex-go` | `skills/wl-skl-codex-go/` | Go 语言项目开发标准 |
 | `wl-skl-codex-qt` | `skills/wl-skl-codex-qt/` | Qt/C++ 桌面项目统一规范 |
+| `wl-skl-codex-cpp11` | `skills/wl-skl-codex-cpp11/` | C++11 编码规范 |
+| `wl-skl-codex-cpp14` | `skills/wl-skl-codex-cpp14/` | C++14 编码规范 |
+| `wl-skl-codex-cpp17` | `skills/wl-skl-codex-cpp17/` | C++17 编码规范 |
+| `wl-skl-codex-cpp20` | `skills/wl-skl-codex-cpp20/` | C++20 编码规范 |
 
 ### 10.2 项目管理 Skill
 | Skill 名称 | 位置 | 功能 |
@@ -317,9 +297,8 @@ Java、NodeJS、Go、Qt/C++ 等非Python技术栈开发标准，统一由对应�
 ## 11. 规范优先级秩序
 **自上而下强制服从，下级规则严禁篡改、覆盖上级顶层约束**
 1. 第一优先级：`AGENTS.md` 全局宪法
-2. 第二优先级：`standards/` 行业通用统一强制标准
-3. 第三优先级：`specs/` 统一技术实现规范
-4. 第四优先级：`rules/project_rules.md` 项目本地化私有定制规则
+2. 第二优先级：`specs/` 统一技术实现规范
+3. 第三优先级：`rules/project_rules.md` 项目本地化私有定制规则
 
 ---
 
