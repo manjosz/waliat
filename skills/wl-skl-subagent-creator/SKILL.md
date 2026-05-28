@@ -32,42 +32,36 @@ metadata:
 
 ### 场景 A：创建 Agent
 
-1. **读取**用户提供的 Agent 名称、标题、描述、作者参数
-2. **验证**名称符合 kebab-case 规范（`^[a-z0-9]+(-[a-z0-9]+)*$`），长度 1-63 字符
-3. **确认**目标路径 `agents/{agent-name}/` 不存在，若已存在则停止并报错
-4. **创建**目录结构：`agents/{agent-name}/` + 可选子目录（`prompts/`、`assets/`）
-5. **生成**必需文件：`AGENTS.md`（含 YAML frontmatter + Profile + Context + Goals + Constraints + Workflow + Skills 章节）、`README.md`、`CHANGELOG.md`
-6. **写入** `AGENTS.md` 中 Skills 章节必须引用 wl-skl-memory-management
-7. **输出**创建统计（文件数 + 目录数）和下一步操作指引
+1. **验证名称**：运行 `python scripts/create_agent.py --validate <name>` 检查名称合规性
+2. **创建目录结构**：运行 `python scripts/create_agent.py --create <name>` 生成 Agent 目录 + 必需文件模板
+3. **LLM 填充内容**：根据用户需求填充 AGENTS.md 的业务逻辑内容
+4. **写入** AGENTS.md 中 Skills 章节必须引用 wl-skl-memory-management
+5. **输出**创建统计（文件数 + 目录数）和下一步操作指引
 
 ### 场景 B：审计 Agent
 
-1. **定位**目标 Agent 目录路径
-2. **扫描**目录结构，识别必需文件（AGENTS.md、README.md、CHANGELOG.md）是否存在
-3. **读取** AGENTS.md 内容，提取 YAML frontmatter 和章节结构
-4. **检查**命名规范、frontmatter 完整性、必需章节是否存在
-5. **检查**代码块（AGENTS.md 禁止包含代码块）、链接有效性、记忆管理 Skill 引用
-6. **检查** memory/ 目录是否存在且结构合规
-7. **根据** Agent 名称/内容匹配专业领域专家，执行专项分析
-8. **生成**审计报告（评分 + 通过项 + 失败项 + 改进建议），写入 `assets/data/audit_reports/`
+1. **定位并扫描**：运行 `python scripts/audit_agent.py --target <agent-name>` 扫描目录结构并识别缺失项
+2. **读取** AGENTS.md 内容，提取 YAML frontmatter 和章节结构
+3. **LLM 审计**：检查命名规范、frontmatter 完整性、必需章节、代码块禁止、链接有效性
+4. **根据** Agent 名称/内容匹配专业领域专家，执行专项分析
+5. **生成**审计报告（评分 + 通过项 + 失败项 + 改进建议），写入 `assets/data/audit_reports/`
 
 ### 场景 C：修复 Agent
 
 1. **读取**审计报告，提取失败项和改进建议
 2. **确认**每项修复的可行性（自动修复 / 需人工确认 / 无法自动修复）
-3. **执行**可自动修复项：创建缺失的必需文件、移除 AGENTS.md 中的代码块、归并重复主定义文件
+3. **自动修复**：运行 `python scripts/fix_agent.py --fix <agent-name> <issue-list>` 处理可自动修复项
 4. **提示**需人工确认项：禁止目录处理、内容归并、记忆体初始化
 5. **输出**修复结果摘要（已修复项 + 待人工处理项）
 
 ### 场景 D：CI/CD 批量审计
 
-1. **扫描** `agents/` 目录下所有子目录
-2. **过滤**包含 `.md` 文件的目录（识别为 Agent 目录）
-3. **逐个**执行审计流程（场景 B）
-4. **汇总**审计结果：通过数 / 失败数 / 警告数
-5. **输出**汇总报告，返回退出码（0=全部通过，1=存在失败）
+1. **批量扫描**：运行 `python scripts/ci_check.py --scan` 扫描 `agents/` 目录下所有 Agent
+2. **汇总结果**：运行 `python scripts/ci_check.py --report` 生成汇总统计
+3. **逐个**执行 LLM 审计流程（场景 B）
+4. **输出**汇总报告，返回退出码（0=全部通过，1=存在失败）
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 
 - **闭环强制**：操作完成后必须执行验证，审计报告评分 100 分才算完成
 - **SSOT**：Agent 规范的唯一来源是 `references/specs.md`，所有判断以此为准
