@@ -1,6 +1,6 @@
 ---
-name: cpp14-coding-standard
-description: Generate and audit C++14 code (生成与审计C++14代码) to enforce C++14 best practices (强制执行C++14最佳实践). Use when reviewing C++14 codebases (审查C++14代码库时).
+name: wl-skl-codex-cpp14
+description: "WHEN 需要编写或审查 C++14 标准代码 THEN 使用此 Skill，基于 C++14 标准特性提供编码规范与最佳实践"
 ---
 
 # Role: C++14 Programming Standard Expert (C++14编程规范专家)

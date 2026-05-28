@@ -1,2 +1,0 @@
-# Templates Placeholder
-Stores templates.

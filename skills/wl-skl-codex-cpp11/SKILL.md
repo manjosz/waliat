@@ -1,6 +1,6 @@
 ---
-name: cpp11-coding-standard
-description: C++11编程规范，涵盖C++11标准引入的核心特性与最佳实践，包括auto、lambda、智能指针、右值引用、移动语义等。
+name: wl-skl-codex-cpp11
+description: "WHEN 需要编写或审查 C++11 标准代码 THEN 使用此 Skill，基于 C++11 标准特性提供编码规范与最佳实践"
 ---
 
 # Role: C++11编程规范

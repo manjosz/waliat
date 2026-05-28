@@ -1,6 +1,6 @@
 ---
-name: cpp17-coding-standard
-description: Generate and audit C++17 code (生成与审计C++17代码) to enforce C++17 best practices (强制执行C++17最佳实践). Use when reviewing C++17 codebases (审查C++17代码库时).
+name: wl-skl-codex-cpp17
+description: "WHEN 需要编写或审查 C++17 标准代码 THEN 使用此 Skill，基于 C++17 标准特性提供编码规范与最佳实践"
 ---
 
 # Role: C++17编程规范
