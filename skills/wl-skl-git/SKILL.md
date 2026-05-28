@@ -22,51 +22,62 @@ metadata:
 提供完整的 Git 版本控制能力，包括 Git 操作脚本、Git 规范文档、分支策略、提交规范等，确保 Git 操作的一致性和规范性。
 
 ## Step-by-Step Instructions
-1. **检查当前状态**：运行 `python scripts/git_operations.py --status` 确认工作区状态（分支、未提交变更、最近提交）
-2. **创建/切换分支**（如需）：运行 `python scripts/git_operations.py --branch feat/xxx` 创建并切换到新分支
-3. **添加变更文件**：运行 `git add <file1> <file2>` 逐个添加需提交的文件，提交前用 `git diff --cached` 自查有无敏感信息
-4. **提交变更**：运行 `python scripts/git_operations.py --commit "feat(scope): 描述"`，提交信息遵循 Conventional Commits
-5. **推送远程**：运行 `python scripts/git_operations.py --push` 推送到远程
-6. **验证结果**：运行 `git log --oneline -3` 确认提交记录与预期一致
+1. **查看工作区状态**：运行 `python scripts/git_operations.py --status` 确认当前分支和未提交变更
+2. **列出可提交文件**（可选）：运行 `python scripts/git_operations.py --suggest` 查看哪些文件可暂存
+3. **创建/切换分支**（如需）：运行 `python scripts/git_operations.py --branch feat/xxx`
+4. **暂存文件 + 自动安全扫描**：运行 `python scripts/git_operations.py --stage file1.py file2.py`，脚本自动执行 git add 并扫描敏感信息
+5. **提交变更**：运行 `python scripts/git_operations.py --commit "feat(scope): 描述"` 提交已暂存的变更
+6. **推送远程**：运行 `python scripts/git_operations.py --push-safe` 自动推送（遇 non-fast-forward 自动 pull --rebase 后重试）
+7. **验证结果**：运行 `python scripts/git_operations.py --log 3` 确认最近提交记录
 
 ## Constraints & Boundaries
 - **使用 Conventional Commits 规范写提交信息**——结构化提交信息使 CHANGELOG 可自动生成，团队协作时可快速定位变更类型（feat/fix/docs/refactor 等）
 - **主分支保护**：遵循项目约定的主分支保护策略，禁止直接推送到受保护分支——通过 Pull Request / Merge Request 合并可以触发代码审查和 CI 验证，降低引入缺陷的风险
 - **禁止强制推送（force push）到受保护分支**——强制推送会覆盖远程历史，协作者拉取时会产生合并冲突，多人协作场景下破坏性极大
-- **禁止提交敏感信息（API Key、密码、Token 等）**——Git 历史中删除敏感信息非常困难，一旦推送几乎无法彻底清除；提交前用 `git diff --cached` 自查
+- **禁止提交敏感信息（API Key、密码、Token 等）**——Git 历史中删除敏感信息非常困难，一旦推送几乎无法彻底清除；使用 `--stage` 时会自动扫描暂存区的敏感信息（`--check-sensitive` 可单独调用）
 - **本 Skill 自身应遵循 Skill Creator 规范**——SKILL.md 的 frontmatter、章节结构、质量要求应符合 [Skill Creator 规范](../../wl-skl-skill-creator/references/specs.md)
 
 ## Verification
-- `python scripts/git_operations.py --status` 退出码为 0（基础操作成功）
-- `git log --oneline -3` 显示最近的提交记录，提交信息匹配正则：`^(feat|fix|docs|style|refactor|perf|test|chore)(\(.+\))?: .+`
-- 推送前 `git status` 显示 working tree clean（无待提交变更）
-- 无需验证远程一致性（推送失败由脚本退出码非 0 体现，不影响本地提交的正确性）
+- `python scripts/git_operations.py --log 3` 显示最近的提交记录，提交信息匹配正则：`^(feat|fix|docs|style|refactor|perf|test|chore)(\(.+\))?: .+`
+- `python scripts/git_operations.py --push-safe` 退出码为 0（推送成功）
+- `python scripts/git_operations.py --check-sensitive` 返回"未检测到敏感信息"（可选安全验证）
 
 ## Script Reference
 
 ### git_operations.py
 
-通用 Git 操作工具，支持状态检查、提交、推送、拉取、分支管理。
+完整的 Git 工作流工具，支持从状态检查到推送验证的全流程。仅依赖 Python 标准库，**跨平台**（Windows/Linux/macOS）。
 
 **参数：**
-- `--status`：检查 Git 状态（无需参数）
-- `--commit <message>`：提交已暂存的变更，需提供提交信息（必填）
-- `--push`：推送到远程（无需参数）
-- `--pull`：拉取最新变更（无需参数）
-- `--branch <name>`：创建并切换到新分支（必填）
 
-**示例：**
+| 参数 | 功能 | 链入步骤 |
+|------|------|----------|
+| `--status` | 检查 Git 状态（分支、未提交变更） | Step 1 |
+| `--suggest` | 列出可暂存/提交的文件及数量统计 | Step 2 |
+| `--branch <name>` | 创建并切换到新分支（分支已存在则仅切换） | Step 3 |
+| `--stage <file> [...file]` | 暂存指定文件 + **自动扫描敏感信息**（API Key、私钥、Token 等 12 种模式） | Step 4 |
+| `--check-sensitive` | 单独扫描已暂存文件的敏感信息（不暂存） | 安全验证 |
+| `--commit <msg>` | 提交已暂存的变更，提交前检查是否有内容，无内容时给出智能提示 | Step 5 |
+| `--push` | 推送到远程，推送失败时给出智能诊断（认证/非快进/无远程） | — |
+| `--push-safe` | **安全推送**：先尝试 push，遇到 non-fast-forward 自动 git pull --rebase 后重试 | Step 6 |
+| `--pull` | 拉取最新变更，冲突时给出解决方案提示 | — |
+| `--log [N]` | 查看最近 N 次提交（默认 3），无提交记录时友好提示 | Step 7 |
+| `--amend <msg>` | 修改最后一次提交的 commit message | 修正 |
+
+**完整工作流示例：**
 ```bash
 python scripts/git_operations.py --status
+python scripts/git_operations.py --suggest
+python scripts/git_operations.py --stage src/main.py src/utils.py
 python scripts/git_operations.py --commit "feat: 添加用户认证模块"
-python scripts/git_operations.py --push
-python scripts/git_operations.py --pull
-python scripts/git_operations.py --branch feature/user-auth
+python scripts/git_operations.py --push-safe
+python scripts/git_operations.py --log 3
 ```
 
 **输出：**
-- 控制台输出 Git 命令执行结果
-- 退出码 0 表示成功，非 0 表示失败
+- 控制台输出可读的执行过程和结果
+- 退出码 0 表示全部成功，非 0 表示有操作失败
+- 敏感信息扫描结果直接显示在 stage 输出中
 
 ### check_git_status.py
 
