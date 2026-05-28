@@ -27,19 +27,21 @@ metadata:
 提供 Agent 记忆体管理功能，包括三层记忆架构的创建、CRUD 操作、全文检索、验证、优化和经验记录。
 
 ## Step-by-Step Instructions
-1. 解析输入参数和配置
-2. 验证输入数据格式
-3. 执行对应的记忆操作（创建/读取/更新/删除/检索/验证/优化）
-4. 校验执行结果
-5. 返回操作状态和结果
+1. **创建记忆**：运行 `python scripts/create_memory.py <args>` 建立新记忆条目
+2. **读取记忆**：运行 `python scripts/read_memory.py --key <key>` 查询指定记忆
+3. **更新记忆**：运行 `python scripts/update_memory.py --key <key> <value>` 修改已有记忆
+4. **删除记忆**：运行 `python scripts/delete_memory.py --key <key>` 移除记忆
+5. **搜索记忆**：运行 `python scripts/search_memory.py --query <text>` 全文检索
+6. **验证记忆**：运行 `python scripts/validate_memory.py` 检查记忆完整性
+7. **记录经验**：运行 `python scripts/experience_record.py <content>` 沉淀开发经验
+8. **优化清理**：运行 `python scripts/optimize_memory.py` 清理过期记忆
 
-## ⚠️ CRITICAL: Constraints & Boundaries
-- **必须**包含三层记忆目录（long-term、context、short-term）
-- **必须**所有文件使用 UTF-8 编码
-- **必须**单文件不超过 100KB
-- **禁止**存储敏感信息（API Key、密码、个人数据等）
-- **约束**短期记忆保留 7 天，上下文记忆保留 30 天
-- **禁止**手动修改记忆文件，必须通过脚本操作
+## Constraints & Boundaries
+- **三层记忆目录**（long-term、context、short-term）——分层存储使记忆可分级检索，短期记忆可自动过期，长期记忆持久保留
+- **所有文件使用 UTF-8 编码**——跨平台兼容，避免编码导致的乱码和解析错误，Windows 下同样可用
+- **单文件不超过 100KB**——单文件过大会增加读写开销和检索延迟，大内容应拆分存储
+- **禁止存储敏感信息**（API Key、密码、个人数据等）——记忆文件可能被共享到版本控制，敏感信息一旦提交几乎无法彻底清除
+- **短期记忆保留 7 天，上下文记忆保留 30 天**——定期过期防止记忆膨胀，同时保留足够的历史上下文用于决策参考
 
 ## Verification
 - 操作返回码为 0（成功）

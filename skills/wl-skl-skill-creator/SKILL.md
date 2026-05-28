@@ -26,13 +26,13 @@ metadata:
 专业领域专家身份体系（8 个领域）详见 [技能规范](references/specs.md)。
 
 ## Step-by-Step Instructions
-1. **解析意图**：判断任务类型（创建、审计、优化或批量审计）。
-2. **识别领域**：分析目标 Skill 的 description、tags、metadata 确定专业领域，切换到对应专家视角。
-3. **LLM 审计**：读取目标 Skill 全部文件，按 [specs-audit.md](references/specs-audit.md) 逐项评分，生成审计报告。
-4. **创建/修复**：LLM 直接创建目录结构、SKILL.md 及配套文件（无需依赖脚本）。
-5. **闭环验证**：LLM 重新审计，确保得分 = 100/100。
-6. **迭代修复**：未达 100 分则修复后重复步骤 3-5。
-7. **生成报告**：输出包含评分和改进建议的审计报告。
+1. **扫描待审计 Skill**：运行 `python scripts/batch_auditor.py --target <dir>` 获取待审计 Skill 列表
+2. **识别领域**：分析目标 Skill 的 description、tags、metadata 确定专业领域，切换到对应专家视角
+3. **LLM 审计**：读取目标 Skill 全部文件，按 [specs-audit.md](references/specs-audit.md) 逐项评分，生成审计报告
+4. **创建/修复**：LLM 直接创建目录结构、SKILL.md 及配套文件（无需依赖脚本）
+5. **闭环验证**：LLM 重新审计，确保得分 = 100/100
+6. **迭代修复**：未达 100 分则修复后重复步骤 2-5
+7. **生成报告**：输出包含评分和改进建议的审计报告，报告写入 `records/audit_reports/`
 
 ### 批量审计模式
 1. **扫描目录**：运行 `batch_auditor.py --target <dir>` 获取待审计 Skill 列表。
@@ -51,12 +51,13 @@ metadata:
 - **解释 why**：Constraints 中不只写"禁止"，而是附带原因说明（详见 [specs.md §5.5](references/specs.md)）——LLM 理解原因比死守规则更有效，僵化的 MUST/NEVER 容易被形式化遵守而精神违背。
 - **工具依赖**：README.md 的创建/审计/操作必须通过 `readme-auditor` 工具进行。
 - **工具依赖**：CHANGELOG.md 的创建/审计/操作必须通过 `changelog-auditor` 工具进行。
+- **本 Skill 自身应遵循 Skill Creator 规范**——SKILL.md 的 frontmatter、章节结构、质量要求应符合本规范（[specs.md](references/specs.md)），不自外于规则
 
 ## Verification
-- LLM 审计得分必须等于 **100/100**。
-- 闭环验证检查项（链接正确性、触发条件精准性、内容分区、README 边界等）全部通过。
-- 输出报告必须包含评分、通过项、改进建议。
-- 最终输出明确标注 "闭环完成，得分 100/100"。
+- LLM 审计评分报告已生成，得分标注为 **100/100**
+- 闭环验证检测项全部通过：链接可达、触发关键词覆盖 When to Use 场景、内容分区正确
+- `records/audit_reports/` 下仅保留最新 1 份审计报告（旧报告已清理）
+- 本 SKILL.md 自身已通过自身审计流程，符合 specs.md 规范
 
 ## Script Reference
 

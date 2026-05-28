@@ -29,12 +29,12 @@ metadata:
 
 ## Step-by-Step Instructions
 1. **准备环境**：确保项目目录符合要求
-2. **运行检查**：执行 `check_compliance.py` 脚本
+2. **运行检查**：执行 `python scripts/check_compliance.py` 进行全维度合规扫描
 3. **查看报告**：阅读生成的合规报告
 4. **修复问题**：根据报告中的建议修复违规项
-5. **重新验证**：再次运行检查确认修复
+5. **重新验证**：再次运行 `python scripts/check_compliance.py` 确认修复
 
-## ⚠️ CRITICAL: Constraints & Boundaries
+## Constraints & Boundaries
 - 检查器是只读工具，不会自动修复违规项
 - 所有检查必须基于 本工程.md 中的规范定义
 - 报告生成后必须人工审核确认
