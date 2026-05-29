@@ -22,6 +22,40 @@ from pathlib import Path
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
 
+
+# ── 参数验证函数 ──
+def validate_branch_name(name):
+    """验证分支名称是否合法"""
+    if not name or not name.strip():
+        return False, "分支名称不能为空"
+    if '/' in name:
+        return False, "分支名称不能包含斜杠"
+    if len(name) > 255:
+        return False, "分支名称过长（最大255字符）"
+    return True, ""
+
+
+def validate_tag_name(name):
+    """验证标签名称是否合法"""
+    if not name or not name.strip():
+        return False, "标签名称不能为空"
+    if len(name) > 255:
+        return False, "标签名称过长（最大255字符）"
+    return True, ""
+
+
+def validate_file_path(path_str):
+    """验证文件路径是否安全（防止路径遍历）"""
+    if not path_str or not path_str.strip():
+        return False, "路径不能为空"
+    # 检查是否包含路径遍历字符
+    dangerous_patterns = ['..', './', '.\\']
+    for pattern in dangerous_patterns:
+        if pattern in path_str:
+            return False, f"路径包含危险字符 '{pattern}'"
+    return True, ""
+
+
 # 平台检测
 PLATFORM_WINDOWS = sys.platform.startswith('win')
 PLATFORM_LINUX = sys.platform.startswith('linux')
@@ -171,6 +205,13 @@ def cmd_stage(files):
     if not files:
         print("错误: --stage 需要指定文件路径")
         return False
+
+    # 路径安全验证
+    for f in files:
+        valid, msg = validate_file_path(f)
+        if not valid:
+            print(f"❌ 文件路径不安全: {f} - {msg}")
+            return False
 
     print("=" * 60)
     print("暂存文件...")
@@ -327,6 +368,12 @@ def cmd_pull():
 
 def cmd_branch(branch_name):
     """创建并切换到新分支"""
+    # 参数验证
+    valid, msg = validate_branch_name(branch_name)
+    if not valid:
+        print(f"❌ {msg}")
+        return False
+    
     print("=" * 60)
     print(f"创建分支: {branch_name}")
     print("=" * 60)
@@ -553,9 +600,24 @@ def cmd_reset(files=None):
 def cmd_reset_hard():
     """丢弃所有未提交变更（危险操作）"""
     print("=" * 60)
-    print("⚠️  警告: 即将丢弃所有未提交的变更！")
+    print("⚠️  ⚠️  ⚠️  危险操作警告")
+    print("=" * 60)
+    print("此操作将丢弃所有未提交的本地变更！")
+    print("已暂存和未暂存的修改都将被永久删除！")
     print("=" * 60)
     
+    # 添加确认机制
+    try:
+        confirm = input("确认要继续吗？输入 'YES' 确认: ")
+    except EOFError:
+        print("\n操作已取消")
+        return False
+    
+    if confirm.strip() != 'YES':
+        print("操作已取消")
+        return False
+    
+    print("\n正在执行重置...")
     code, stdout, stderr = run_git_command(['reset', '--hard'])
     if code == 0:
         print("✅ 已重置到最新提交状态")
@@ -614,6 +676,13 @@ def cmd_remote_list():
 # ── 标签管理 ──
 def cmd_tag(tag_name=None, message=None):
     """创建标签"""
+    # 参数验证
+    if tag_name:
+        valid, msg = validate_tag_name(tag_name)
+        if not valid:
+            print(f"❌ {msg}")
+            return False
+    
     print("=" * 60)
     if tag_name:
         print(f"创建标签: {tag_name}")
