@@ -472,6 +472,19 @@ def cmd_commit_all(message):
     if code != 0:
         print(f"❌ 暂存失败: {stderr}")
         return False
+    
+    # 检查是否有暂存内容
+    code_check, diff_out, _ = run_git_command(['diff', '--cached', '--name-only'])
+    
+    # 如果没有暂存内容，尝试强制添加（处理子模块更新等场景）
+    if not diff_out.strip():
+        print("(无暂存内容，尝试强制添加子模块变更...)")
+        code_force, _, stderr_force = run_git_command(['add', '-f', '.'])
+        if code_force != 0:
+            print(f"❌ 强制暂存失败: {stderr_force}")
+            return False
+        code_check, diff_out, _ = run_git_command(['diff', '--cached', '--name-only'])
+    
     print("✅ 已暂存所有修改")
 
     # 第二步：扫描敏感信息
