@@ -473,7 +473,6 @@ def cmd_init():
     print(f"运行平台: {get_platform_name()}")
     print("=" * 60)
 
-    # 检查当前目录是否已有 .git
     git_dir = Path('.') / '.git'
     if git_dir.exists():
         print(f"❌ 当前目录已是 Git 仓库")
@@ -483,15 +482,329 @@ def cmd_init():
     if code == 0:
         print("✅ Git 仓库初始化成功")
         print(stdout)
-        
-        # 设置默认分支名为 main（跨平台统一）
         code2, _, _ = run_git_command(['branch', '-m', 'main'])
         if code2 == 0:
             print("✅ 默认分支已设置为 'main'")
-        
         return True
     else:
         print(f"❌ 初始化失败: {stderr}")
+        return False
+
+
+# ── 差异查看 ──
+def cmd_diff():
+    """查看工作区差异"""
+    print("=" * 60)
+    print("工作区差异（未暂存的变更）")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['diff'])
+    if code == 0:
+        if stdout.strip():
+            print(stdout)
+        else:
+            print("没有未暂存的变更")
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+def cmd_diff_staged():
+    """查看已暂存的差异"""
+    print("=" * 60)
+    print("暂存区差异（已暂存待提交的变更）")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['diff', '--cached'])
+    if code == 0:
+        if stdout.strip():
+            print(stdout)
+        else:
+            print("没有已暂存的变更")
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+# ── 重置操作 ──
+def cmd_reset(files=None):
+    """取消暂存指定文件"""
+    print("=" * 60)
+    print("取消暂存")
+    print("=" * 60)
+    
+    if files:
+        for f in files:
+            code, _, stderr = run_git_command(['reset', 'HEAD', '--', f])
+            if code == 0:
+                print(f"✅ 已取消暂存: {f}")
+            else:
+                print(f"❌ 取消失败: {f} - {stderr.strip()}")
+    else:
+        code, _, stderr = run_git_command(['reset'])
+        if code == 0:
+            print("✅ 已取消所有暂存")
+        else:
+            print(f"❌ 取消失败: {stderr}")
+            return False
+    return True
+
+
+def cmd_reset_hard():
+    """丢弃所有未提交变更（危险操作）"""
+    print("=" * 60)
+    print("⚠️  警告: 即将丢弃所有未提交的变更！")
+    print("=" * 60)
+    
+    code, stdout, stderr = run_git_command(['reset', '--hard'])
+    if code == 0:
+        print("✅ 已重置到最新提交状态")
+        return True
+    else:
+        print(f"❌ 重置失败: {stderr}")
+        return False
+
+
+# ── 远程操作 ──
+def cmd_fetch():
+    """获取远程更新（不合并）"""
+    print("=" * 60)
+    print("获取远程更新...")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['fetch'])
+    if code == 0:
+        print(stdout if stdout.strip() else "✅ 已获取远程更新")
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+def cmd_remote_add(name, url):
+    """添加远程仓库"""
+    print("=" * 60)
+    print(f"添加远程仓库: {name} -> {url}")
+    print("=" * 60)
+    code, _, stderr = run_git_command(['remote', 'add', name, url])
+    if code == 0:
+        print(f"✅ 已添加远程仓库")
+        return True
+    else:
+        print(f"❌ 添加失败: {stderr}")
+        return False
+
+
+def cmd_remote_list():
+    """列出远程仓库"""
+    print("=" * 60)
+    print("远程仓库列表")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['remote', '-v'])
+    if code == 0:
+        if stdout.strip():
+            print(stdout)
+        else:
+            print("没有配置远程仓库")
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+# ── 标签管理 ──
+def cmd_tag(tag_name=None, message=None):
+    """创建标签"""
+    print("=" * 60)
+    if tag_name:
+        print(f"创建标签: {tag_name}")
+    else:
+        print("列出所有标签")
+    print("=" * 60)
+    
+    if tag_name:
+        if message:
+            code, _, stderr = run_git_command(['tag', '-a', tag_name, '-m', message])
+        else:
+            code, _, stderr = run_git_command(['tag', tag_name])
+        if code == 0:
+            print(f"✅ 标签 {tag_name} 创建成功")
+            return True
+        else:
+            print(f"❌ 创建失败: {stderr}")
+            return False
+    else:
+        code, stdout, stderr = run_git_command(['tag', '-l'])
+        if code == 0:
+            if stdout.strip():
+                print(stdout)
+            else:
+                print("没有标签")
+            return True
+        else:
+            print(f"错误: {stderr}")
+            return False
+
+
+def cmd_tag_delete(tag_name):
+    """删除标签"""
+    print("=" * 60)
+    print(f"删除标签: {tag_name}")
+    print("=" * 60)
+    code, _, stderr = run_git_command(['tag', '-d', tag_name])
+    if code == 0:
+        print(f"✅ 标签 {tag_name} 已删除")
+        return True
+    else:
+        print(f"❌ 删除失败: {stderr}")
+        return False
+
+
+# ── 暂存工作区（Stash）──
+def cmd_stash(message=None):
+    """暂存工作区变更"""
+    print("=" * 60)
+    print("暂存工作区变更")
+    print("=" * 60)
+    
+    if message:
+        code, _, stderr = run_git_command(['stash', 'push', '-m', message])
+    else:
+        code, _, stderr = run_git_command(['stash'])
+    
+    if code == 0:
+        print("✅ 工作区变更已暂存")
+        return True
+    else:
+        print(f"❌ 暂存失败: {stderr}")
+        return False
+
+
+def cmd_stash_pop():
+    """恢复暂存的变更"""
+    print("=" * 60)
+    print("恢复暂存的变更")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['stash', 'pop'])
+    if code == 0:
+        print("✅ 已恢复暂存的变更")
+        print(stdout)
+        return True
+    else:
+        print(f"❌ 恢复失败: {stderr}")
+        if "CONFLICT" in stderr.upper():
+            print("提示: 存在冲突，请手动解决")
+        return False
+
+
+def cmd_stash_list():
+    """列出暂存的变更"""
+    print("=" * 60)
+    print("暂存列表")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['stash', 'list'])
+    if code == 0:
+        if stdout.strip():
+            print(stdout)
+        else:
+            print("没有暂存的变更")
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+def cmd_stash_drop(index=None):
+    """删除暂存"""
+    print("=" * 60)
+    print("删除暂存")
+    print("=" * 60)
+    
+    if index:
+        code, _, stderr = run_git_command(['stash', 'drop', f'stash@{{{index}}}'])
+    else:
+        code, _, stderr = run_git_command(['stash', 'drop'])
+    
+    if code == 0:
+        print("✅ 暂存已删除")
+        return True
+    else:
+        print(f"❌ 删除失败: {stderr}")
+        return False
+
+
+# ── 分支合并 ──
+def cmd_merge(branch_name):
+    """合并指定分支"""
+    print("=" * 60)
+    print(f"合并分支: {branch_name}")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['merge', branch_name])
+    if code == 0:
+        print(f"✅ 分支 {branch_name} 合并成功")
+        print(stdout)
+        return True
+    else:
+        error_msg = stderr.strip()
+        print(f"❌ 合并失败: {error_msg}")
+        if "CONFLICT" in error_msg.upper():
+            print("提示: 存在合并冲突，请手动解决后执行 git add 和 git commit")
+        return False
+
+
+# ── 提交详情 ──
+def cmd_show(commit_ref=None):
+    """查看提交详情"""
+    print("=" * 60)
+    print(f"提交详情: {commit_ref or '最新提交'}")
+    print("=" * 60)
+    
+    if commit_ref:
+        code, stdout, stderr = run_git_command(['show', commit_ref])
+    else:
+        code, stdout, stderr = run_git_command(['show'])
+    
+    if code == 0:
+        print(stdout)
+        return True
+    else:
+        print(f"错误: {stderr}")
+        return False
+
+
+# ── 撤销提交 ──
+def cmd_revert(commit_ref):
+    """撤销指定提交（创建新提交）"""
+    print("=" * 60)
+    print(f"撤销提交: {commit_ref}")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['revert', '--no-edit', commit_ref])
+    if code == 0:
+        print(f"✅ 已撤销提交 {commit_ref}")
+        print(stdout)
+        return True
+    else:
+        error_msg = stderr.strip()
+        print(f"❌ 撤销失败: {error_msg}")
+        if "CONFLICT" in error_msg.upper():
+            print("提示: 存在冲突，请手动解决")
+        return False
+
+
+# ── 分支列表 ──
+def cmd_branch_list():
+    """列出所有分支"""
+    print("=" * 60)
+    print("分支列表")
+    print("=" * 60)
+    code, stdout, stderr = run_git_command(['branch', '-a'])
+    if code == 0:
+        if stdout.strip():
+            print(stdout)
+        else:
+            print("没有分支")
+        return True
+    else:
+        print(f"错误: {stderr}")
         return False
 
 
@@ -529,10 +842,46 @@ def main():
     parser.add_argument('--push-safe', action='store_true', help='安全推送（自动 pull --rebase 处理非快进拒绝）')
     parser.add_argument('--pull', action='store_true', help='拉取最新变更')
     parser.add_argument('--branch', type=str, metavar='NAME', help='创建并切换到新分支')
+    parser.add_argument('--branch-list', action='store_true', help='列出所有分支')
     parser.add_argument('--log', type=int, nargs='?', const=3, metavar='N', help='查看最近 N 次提交（默认 3）')
     parser.add_argument('--amend', type=str, metavar='MSG', help='修改最后一次提交信息')
     parser.add_argument('--check-sensitive', action='store_true', help='扫描已暂存文件中的敏感信息')
     parser.add_argument('--init', action='store_true', help='初始化 Git 仓库（设置默认分支为 main）')
+    
+    # 差异查看
+    parser.add_argument('--diff', action='store_true', help='查看工作区差异（未暂存的变更）')
+    parser.add_argument('--diff-staged', action='store_true', help='查看暂存区差异（已暂存待提交）')
+    
+    # 重置操作
+    parser.add_argument('--reset', type=str, nargs='*', metavar='FILE', help='取消暂存指定文件（无参数则取消所有）')
+    parser.add_argument('--reset-hard', action='store_true', help='⚠️ 丢弃所有未提交变更（危险操作）')
+    
+    # 远程操作
+    parser.add_argument('--fetch', action='store_true', help='获取远程更新（不合并）')
+    parser.add_argument('--remote-add', type=str, nargs=2, metavar=('NAME', 'URL'), help='添加远程仓库')
+    parser.add_argument('--remote-list', action='store_true', help='列出远程仓库')
+    
+    # 标签管理
+    parser.add_argument('--tag-list', action='store_true', help='列出所有标签')
+    parser.add_argument('--tag', type=str, metavar='NAME', help='创建标签')
+    parser.add_argument('--tag-msg', type=str, metavar='MSG', help='标签注释消息（配合 --tag 使用）')
+    parser.add_argument('--tag-delete', type=str, metavar='NAME', help='删除标签')
+    
+    # 暂存工作区（Stash）
+    parser.add_argument('--stash', action='store_true', help='暂存工作区变更')
+    parser.add_argument('--stash-msg', type=str, metavar='MSG', help='暂存消息（配合 --stash 使用）')
+    parser.add_argument('--stash-pop', action='store_true', help='恢复暂存的变更')
+    parser.add_argument('--stash-list', action='store_true', help='列出暂存的变更')
+    parser.add_argument('--stash-drop', type=int, nargs='?', const=None, metavar='N', help='删除暂存（无参数则删除最新）')
+    
+    # 分支合并
+    parser.add_argument('--merge', type=str, metavar='BRANCH', help='合并指定分支')
+    
+    # 提交详情
+    parser.add_argument('--show', type=str, nargs='?', const=None, metavar='COMMIT', help='查看提交详情（无参数则查看最新）')
+    
+    # 撤销提交
+    parser.add_argument('--revert', type=str, metavar='COMMIT', help='撤销指定提交（创建新提交）')
     
     # 组合操作（跨平台安全，推荐）
     parser.add_argument('--commit-all', type=str, metavar='MSG', 
@@ -545,9 +894,15 @@ def main():
     # 无参数 → 显示帮助
     has_action = any([
         args.status, args.suggest, args.stage, args.commit,
-        args.push, args.push_safe, args.pull, args.branch,
+        args.push, args.push_safe, args.pull, args.branch, args.branch_list,
         args.log is not None, args.amend, args.check_sensitive,
-        args.init, args.commit_all, args.push_all
+        args.init, args.commit_all, args.push_all,
+        args.diff, args.diff_staged,
+        args.reset is not None, args.reset_hard,
+        args.fetch, args.remote_add, args.remote_list,
+        args.tag, args.tag_list, args.tag_delete,
+        args.stash, args.stash_pop, args.stash_list, args.stash_drop is not None,
+        args.merge, args.show is not None, args.revert
     ])
     if not has_action:
         parser.print_help()
@@ -574,12 +929,64 @@ def main():
         success = success and cmd_pull()
     if args.branch:
         success = success and cmd_branch(args.branch)
+    if args.branch_list:
+        success = success and cmd_branch_list()
     if args.log is not None:
         success = success and cmd_log(args.log)
     if args.amend:
         success = success and cmd_amend(args.amend)
     if args.init:
         success = success and cmd_init()
+    
+    # 差异查看
+    if args.diff:
+        success = success and cmd_diff()
+    if args.diff_staged:
+        success = success and cmd_diff_staged()
+    
+    # 重置操作
+    if args.reset is not None:
+        success = success and cmd_reset(args.reset if args.reset else None)
+    if args.reset_hard:
+        success = success and cmd_reset_hard()
+    
+    # 远程操作
+    if args.fetch:
+        success = success and cmd_fetch()
+    if args.remote_add:
+        success = success and cmd_remote_add(args.remote_add[0], args.remote_add[1])
+    if args.remote_list:
+        success = success and cmd_remote_list()
+    
+    # 标签管理
+    if args.tag_list:
+        success = success and cmd_tag(None)
+    if args.tag:
+        success = success and cmd_tag(args.tag, args.tag_msg)
+    if args.tag_delete:
+        success = success and cmd_tag_delete(args.tag_delete)
+    
+    # 暂存工作区（Stash）
+    if args.stash:
+        success = success and cmd_stash(args.stash_msg)
+    if args.stash_pop:
+        success = success and cmd_stash_pop()
+    if args.stash_list:
+        success = success and cmd_stash_list()
+    if args.stash_drop is not None:
+        success = success and cmd_stash_drop(args.stash_drop)
+    
+    # 分支合并
+    if args.merge:
+        success = success and cmd_merge(args.merge)
+    
+    # 提交详情
+    if args.show is not None:
+        success = success and cmd_show(args.show)
+    
+    # 撤销提交
+    if args.revert:
+        success = success and cmd_revert(args.revert)
     
     # 组合操作（跨平台安全）
     if args.commit_all:
