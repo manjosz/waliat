@@ -366,6 +366,22 @@ def cmd_pull():
         return False
 
 
+def cmd_checkout(branch_name):
+    """切换到指定分支"""
+    print("=" * 60)
+    print(f"切换到分支: {branch_name}")
+    print("=" * 60)
+
+    code, stdout, stderr = run_git_command(['checkout', branch_name])
+    if code == 0:
+        print(f"✅ 已切换到分支 '{branch_name}'")
+        print(stdout)
+        return True
+    else:
+        print(f"❌ 切换失败: {stderr}")
+        return False
+
+
 def cmd_branch(branch_name):
     """创建并切换到新分支"""
     # 参数验证
@@ -924,6 +940,7 @@ def main():
     parser.add_argument('--push-safe', action='store_true', help='安全推送（自动 pull --rebase 处理非快进拒绝）')
     parser.add_argument('--pull', action='store_true', help='拉取最新变更')
     parser.add_argument('--branch', type=str, metavar='NAME', help='创建并切换到新分支')
+    parser.add_argument('--checkout', type=str, metavar='BRANCH', help='切换到指定分支')
     parser.add_argument('--branch-list', action='store_true', help='列出所有分支')
     parser.add_argument('--log', type=int, nargs='?', const=3, metavar='N', help='查看最近 N 次提交（默认 3）')
     parser.add_argument('--amend', type=str, metavar='MSG', help='修改最后一次提交信息')
@@ -976,7 +993,7 @@ def main():
     # 无参数 → 显示帮助
     has_action = any([
         args.status, args.suggest, args.stage, args.commit,
-        args.push, args.push_safe, args.pull, args.branch, args.branch_list,
+        args.push, args.push_safe, args.pull, args.branch, args.checkout, args.branch_list,
         args.log is not None, args.amend, args.check_sensitive,
         args.init, args.commit_all, args.push_all,
         args.diff, args.diff_staged,
@@ -1009,6 +1026,8 @@ def main():
         success = success and cmd_push_safe()
     if args.pull:
         success = success and cmd_pull()
+    if args.checkout:
+        success = success and cmd_checkout(args.checkout)
     if args.branch:
         success = success and cmd_branch(args.branch)
     if args.branch_list:
