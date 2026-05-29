@@ -13,7 +13,7 @@ wl-skl-project-init/
 ```
 
 ## 快速开始
-1. 确保 Python >= 3.12
+1. 确保 Python >= 3.14
 2. 运行 `python scripts/init_project.py --name "你的项目名"`
 3. 查看生成的项目结构
 

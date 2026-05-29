@@ -2,7 +2,7 @@
 name: ssrd-project-definition-standard
 description: 定义项目立项的标准模型 (SSRD)，确保从一开始就锁定范围、明确干系人、量化需求并深度论证技术选型。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.1
   author: Project Initiator
@@ -10,7 +10,7 @@ metadata:
 
 # SSRD 项目定义书 (SSRD Project Definition Document) v2.1
 
-> **定位**: 本文件是 LNS 体系下“项目定义”类文档的最高立法规范，定义了 SSRD 模型的执行标准。
+> **定位**: 本文件是 本工程体系下“项目定义”类文档的最高立法规范，定义了 SSRD 模型的执行标准。
 
 
 
@@ -101,7 +101,7 @@ metadata:
 
 ## 4. 版本记录
 - **v2.1** (2026-01-31): **技术选型增强版**。强制要求开发语言的深度对比分析、版本锁定及差异说明，并覆盖全生命周期 (Create/Audit/Optimize)。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准 (Role -> Constraints -> Workflow)。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准 (Role -> Constraints -> Workflow)。
 - **v1.2**: 初始 SSRD 模型定义。
 
 ## Appendix: 输出模板 (Output Template)
@@ -149,9 +149,7 @@ metadata:
 ### 3.2 版本决策 (Version Decision)
 -   **选择版本**: [例如: v3.14.x]
 -   **版本差异分析 (Version Diff)**:
-    -   **v3.14 vs v3.13**: [例如: 引入了 JIT 编译器，大幅提升 CPU 密集型任务性能]
-    -   **v3.14 vs v3.12**: [例如: v3.12 的 Subinterpreters 支持尚不完善，v3.14 提供了更稳定的并行模型]
--   **锁定理由 (Verdict)**: [例如: 兼顾新特性 (Free-Threading) 与生态稳定性]
+    -   **v3.14 vs v3.13**: [例如: 引入了 JIT 编译器，大幅提升 CPU 密集型任务性能]-   **锁定理由 (Verdict)**: [例如: 兼顾新特性 (Free-Threading) 与生态稳定性]
 
 ## 4. 核心需求 (Requirements)
 
@@ -181,4 +179,4 @@ metadata:
 -   [ ] 所有 Functional Requirements 均已实现并通过测试。
 -   [ ] NFRs 指标达标 (附测试报告)。
 -   [ ] 技术选型文档完整且经过评审。
-- [ ] 文档完整且无幻觉 (基于 LNS Scorecard 评分)。
+- [ ] 文档完整且无幻觉 (基于 项目质量评分 评分)。

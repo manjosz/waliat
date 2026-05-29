@@ -11,7 +11,7 @@
 name: weather-report
 description: "WHEN 用户说'查询天气'、'今天天气怎么样'、'天气预报' THEN 获取指定城市的实时天气信息并生成详细报告"
 license: Apache-2.0
-compatibility: Requires Python 3.12+ and internet access for weather API.
+compatibility: Requires Python 3.14+ and internet access for weather API.
 allowed-tools: Bash Read Write
 
 metadata:

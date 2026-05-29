@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 File Overview:
-    [文件功能概述] LNS 聊天记录管理核心工具。
+    [文件功能概述] waliat-codex 聊天记录管理核心工具。
     提供初始化会话、记录消息、添加附件、关闭会话等全生命周期管理功能。
     确保所有聊天记录符合 SSOT 结构标准（manifest.json, index.jsonl, index.md）。
 
@@ -17,7 +17,7 @@ Dependencies:
     - standard: json, datetime, shutil, re, argparse, time, pathlib
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by waliat-codex Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet comment standards)
 """
 import sys

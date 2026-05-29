@@ -2,7 +2,7 @@
 name: ssrd-architecture-standard
 description: 定义系统架构设计的标准，确保高可用与可维护性。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: System Architect
@@ -56,7 +56,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增 Security & Scalability 设计要求，强化专业性。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ## Appendix: 输出模板 (Output Template)

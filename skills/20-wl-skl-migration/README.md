@@ -16,7 +16,7 @@ wl-skl-migration/
 ```
 
 ## 快速开始
-1. 确保 Python >= 3.12
+1. 确保 Python >= 3.14
 2. 运行 `python scripts/audit_project.py` 生成审计报告
 3. 根据报告执行迁移
 

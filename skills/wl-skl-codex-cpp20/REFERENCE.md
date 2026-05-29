@@ -1,7 +1,7 @@
 # C++20 Software R&D Reference
 
-## 1. LNS v3.0 Philosophy
-This skill follows the **LNS (LLM-Native Standards) v3.0** architecture:
+## 1. 本工程标准 Philosophy
+This skill follows the **waliat-codex v3.0** architecture:
 - **Context-First**: Always analyze the deployment context (Embedded vs Server) before suggesting code.
 - **Verification-Driven**: All generated code must be self-verifying via `static_assert` or unit tests.
 - **Prompt-Friendly**: Outputs are structured to be easily parsed by downstream LLM agents.

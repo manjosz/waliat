@@ -45,7 +45,7 @@ wl-skl-codex-cmake/
 
 ### 依赖环境
 
-- Python 3.12+
+- Python 3.14+
 - 必要的工具集依赖
 
 ### 使用方式

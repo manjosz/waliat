@@ -2,10 +2,10 @@
 name: readme
 description: Auto-generated description for README.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: waliat-codex Auto-Fixer
 ---
 
 # Chat Records 规范与使用说明

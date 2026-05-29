@@ -2,7 +2,7 @@
 name: llm-output-quality-audit
 description: CBS (Content Baseline Standard) 大模型输出质量审计标准。轻量级、聚焦三点的实用审计框架，用于审计大模型生成内容的质量，确保输出符合预期标准。
 license: Apache-2.0
-compatibility: Universal (LNS v3.0+)
+compatibility: Universal (waliat-codex current standard)
 metadata:
   version: 1.1
   author: CBS Governance Committee

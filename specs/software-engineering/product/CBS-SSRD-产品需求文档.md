@@ -2,7 +2,7 @@
 name: ssrd-prd-standard
 description: 定义产品需求文档 (PRD) 的编写标准，确保需求可测试、可交付。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 3.0
   author: Product Owner
@@ -68,7 +68,7 @@ metadata:
 
 ## 4. 版本记录 (Version Control)
 - **v2.1** (2026-01-31): 新增 P0/P1 优先级与 Release Criteria，强化专业边界控制。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---

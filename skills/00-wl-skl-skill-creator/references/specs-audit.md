@@ -50,7 +50,7 @@
 | name 字段 | 2 | kebab-case 英文，≤64 字符，**与父目录名匹配** | `name: my-skill` 且目录名 `my-skill/` | `name: MySkill` 或 name 与目录名不匹配 |
 | description 字段 | 4 | WHEN...THEN 格式，1-1024 字符，含触发关键词 | `WHEN auditing a skill THEN run spec compliance check` | 缺 WHEN/THEN，或无触发关键词 |
 | license 字段 | 2 | 开源许可证标识 | `license: Apache-2.0` | 无 license 字段 |
-| compatibility 字段 | 2 | 自由文本，描述环境需求（若适用） | `Requires Python 3.12+` | 无 compatibility（有环境依赖时） |
+| compatibility 字段 | 2 | 自由文本，描述环境需求（若适用） | `Requires Python 3.14+` | 无 compatibility（有环境依赖时） |
 | allowed-tools 字段 | 1 | 空格分隔字符串格式（实验性，若存在则检查格式） | `allowed-tools: Bash Read Write` | `allowed-tools: ["Bash", "Read"]` 数组格式 |
 | metadata 字段 | 2 | 包含 version、tags 等信息；version 必须在 metadata 内 | `metadata: { version: "1.0.0", tags: [audit] }` | version 在顶层而非 metadata 内 |
 | 顶层 version 检查 | 2 | **禁止**顶层 version 字段（应在 metadata.version 中） | 无顶层 version | `version: "1.0.0"` 出现在 frontmatter 顶层 |

@@ -1,8 +1,8 @@
 ---
 name: llm-artifact-audit-standard
-description: CBS (Content Baseline Standard) 大模型产物审计规范。LNS 体系最高审计标准 (SSOT)，定义质量底线与审计评分机制。
+description: CBS (Content Baseline Standard) 大模型产物审计规范。本工程体系最高审计标准 (SSOT)，定义质量底线与审计评分机制。
 license: Apache-2.0
-compatibility: Universal (LNS v3.0+)
+compatibility: Universal (waliat-codex current standard)
 metadata:
   version: 3.5 (Audit-Only)
   author: CBS Governance Committee
@@ -57,7 +57,7 @@ metadata:
 内容必须具备明确的定义、边界、上下文与约束条件，避免模糊描述导致模型产生推断性错误。
 - **显式定义 (Explicit Definition)**: 所有概念、流程、角色、变量、规则必须显式定义，不得依赖隐含语境。
 - **基于事实 (Fact-Based)**: 技术声明必须引用权威来源。权威来源包括官方文档或仓库内 SSOT 标准文件。禁止臆造版本号、参数或 API。
-- **存在性 (Existence)**: 产物引用的文件/模板必须在 LNS 标准目录中真实存在（如 `references/`, `templates/`）。
+- **存在性 (Existence)**: 产物引用的文件/模板必须在 本工程标准目录中真实存在（如 `references/`, `templates/`）。
 - **完整性 (Completeness)**: 禁止选择性省略，列表/表格必须全量。
 
 ### 3.2 结构化与可解析性 (Structured & Parsable)
@@ -100,7 +100,7 @@ metadata:
 
 ### 3.8 审计产物管理规范 (Audit Artifact Management)
 - **文件格式 (File Format)**: 必须且只能是 **Markdown (`.md`)**。严禁使用 JSON, PDF, XML, Word 等其他格式。
-- **标准存放路径 (Standard Location)**: 审计报告必须且只能存放在唯一的标准路径（相对于 LNS 根目录）：
+- **标准存放路径 (Standard Location)**: 审计报告必须且只能存放在唯一的标准路径（相对于 项目根目录）：
   - `records/audit_reports`
   - *原理*: 审计报告属于动态生成的历史记录（Time-series Records），而非静态构建资源（Assets），必须严格归档于 `records` 目录。
 - **禁止存放路径 (Forbidden Locations)**: 严禁将审计报告存放在 `assets` 目录、Skill 内部目录（如 `skills/*/reports/`）或项目根目录。
@@ -274,7 +274,7 @@ graph TD
 #### 4. 完整性与合规性 (Integrity & Compliance) - 20%
 - **20分 (完美)**: 
   - 三要素 (目的、问题、场景) 齐全。
-  - 目录结构符合 LNS 规范。
+  - 目录结构符合 本工程规范。
 - **10-19分 (风险)**: 
   - 非关键要素缺失。
 - **0-9分 (致命)**: 

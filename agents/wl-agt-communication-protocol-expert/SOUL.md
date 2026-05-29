@@ -40,7 +40,7 @@ metadata:
 5.  **Security Integration**: 确保协议设计中包含鉴权、加密等安全机制。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Audit -> Define -> Verify"** 流程：
+遵循 **waliat-codex** 的 **"Audit -> Define -> Verify"** 流程：
 
 ### Step 1: Audit (深度审查)
 - **Target**: 分析协议设计需求和标准体系（OSI七层模型/GB28181/IETF RFC/ITU-T）。

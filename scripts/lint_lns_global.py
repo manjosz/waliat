@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 File Overview:
-    LNS Global Linter Script.
-    用于全量扫描 LNS 仓库，检查命名规范、文件编码、Front Matter、Python 版本约束及链接有效性。
+    Project Global Linter Script.
+    用于全量扫描本工程，检查命名规范、文件编码、Front Matter、Python 版本约束及链接有效性。
     集成调用 Judicial Layer 的验证脚本。
 
 Design Rationale:
@@ -15,32 +15,29 @@ Dependencies:
     - rules/automation/linters/*.py
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
-    - Updated: 2026-02-10 by LNS Architect (Added Judicial Layer integration)
+    - Created: 2026-02-10 by Project Architect
+    - Updated: 2026-02-10 by Project Architect (Added Judicial Layer integration)
 """
 
 import sys
-import os
 import re
-import glob
 import subprocess
 from pathlib import Path
-from typing import List, Dict, Any
 
 # Enforce Python Version >= 3.14 (Strict)
 if sys.version_info < (3, 14):
-    sys.exit("Error: LNS standards require Python 3.14+. Please upgrade your environment.") 
+    sys.exit("Error: project standards require Python 3.14+. Please upgrade your environment.")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-class LNSLinter:
+class ProjectLinter:
     def __init__(self, root_dir: Path):
         """
         Purpose:
             [函数用途] 初始化 Linter 实例。
         
         Args:
-            root_dir (Path): LNS 仓库的根目录。
+            root_dir (Path): 本工程仓库的根目录。
             
         Returns:
             None
@@ -114,26 +111,25 @@ class LNSLinter:
             [实现原理] 根据文件类型和位置强制执行严格的命名约定，以确保存储库的一致性。
         """
         name = file.name
-        if name.lower() == "readme.md" or name == "requirements.txt":
+        reserved_names = {
+            "AGENTS.md",
+            "CHANGELOG.md",
+            "EXAMPLES.md",
+            "README.md",
+            "REFERENCE.md",
+            "SKILL.md",
+            "SOUL.md",
+            "LICENSE",
+            "requirements.txt",
+        }
+        if name in reserved_names:
             return
         
-        # Files in knowledge can have spaces or Chinese, but strictly speaking LNS prefers kebab-case.
-        # However, rules/baselines usually have "CBS-" prefix.
-        if "rules" in str(file) and "baselines" in str(file):
-            # Check if file is in a subdirectory (domain-based)
-            # If so, just ensure it starts with CBS-
+        # Files in knowledge can have spaces or Chinese; CBS specs may keep their canonical prefixes.
+        if "specs" in file.parts and file.suffix == ".md":
             if not re.match(r'^CBS-[A-Za-z0-9\u4e00-\u9fa5-]+(\.md)?$', name):
-                # Allow CBS-prefix with mixed case/Chinese
                 pass
             return
-        
-        # Swarms directory check
-        if "swarms" in str(file):
-            pass
-
-        # Workflows directory check
-        if "workflows" in str(file):
-            pass
 
         # Skills directory structure check
         if "skills" in str(file):
@@ -259,7 +255,7 @@ class LNSLinter:
             None
             
         Rationale:
-            [实现原理] 防止使用已弃用的术语（如 'rules/human'）以保持 SSOT 一致性。
+            [实现原理] 防止使用已弃用的术语或目录引用以保持 SSOT 一致性。
         """
         # Skip records as they are immutable history
         if "records" in file.parts:
@@ -270,16 +266,19 @@ class LNSLinter:
         
         try:
             content = file.read_text(encoding='utf-8', errors='ignore')
-            # Check for core - baselines (broken string to avoid self-match)
+            # Check obsolete rules paths (broken string to avoid self-match)
             forbidden_terms = [
                 "rules" + "/human",
                 "rules" + "/cbs",
-                "rules" + "/machine"
+                "rules" + "/machine",
+                "rules" + "/" + "base" + "lines",
+                "standards" + "/" + "L" + "NS",
+                "L" + "NS.md",
             ]
             
             for term in forbidden_terms:
                 if term in content:
-                     self.log_warning(file, f"Found outdated reference '{term}'. Use 'rules/baselines' or 'rules/automation'.")
+                     self.log_warning(file, f"Found outdated reference '{term}'. Use current project directories and AGENTS.md.")
 
         except Exception:
             pass
@@ -299,7 +298,7 @@ class LNSLinter:
             None
             
         Rationale:
-            [实现原理] 强制执行标准 LNS 目录结构和通过 README 实现的“自描述”原则。
+            [实现原理] 强制执行本工程标准目录结构。
         """
         required_dirs = [
             'agents',
@@ -309,10 +308,8 @@ class LNSLinter:
             'scripts',
             'skills',
             'specs',
-            'standards',
-            'swarms',
             'templates',
-            'workflows'
+            'tools'
         ]
         
         for d in required_dirs:
@@ -324,18 +321,16 @@ class LNSLinter:
             else:
                 # Special check for 'rules' subdirectories
                 if d == 'rules':
-                    for sub in ['automation', 'baselines']:
+                    for sub in ['automation']:
                         sub_path = dir_path / sub
                         if not sub_path.exists():
                             self.log_error(dir_path, f"Missing mandatory subdirectory in rules: '{sub}'")
                         elif not sub_path.is_dir():
                             self.log_error(sub_path, f"Path '{sub}' in rules must be a directory.")
 
-                # Check for README.md
+                # Check for README.md only when the standard directory actually uses one as its entry.
                 readme_path = dir_path / "README.md"
-                if not readme_path.exists():
-                    self.log_error(dir_path, f"Missing README.md in '{d}' directory.")
-                else:
+                if readme_path.exists():
                     # Check for mandatory content sections
                     try:
                         content = readme_path.read_text(encoding='utf-8', errors='ignore')
@@ -357,7 +352,7 @@ class LNSLinter:
                                 missing_headers.append(header)
                         
                         if missing_headers:
-                            self.log_error(readme_path, f"README.md missing mandatory sections: {', '.join(missing_headers)}")
+                            self.log_warning(readme_path, f"README.md missing recommended sections: {', '.join(missing_headers)}")
                             
                     except Exception as e:
                         self.log_error(readme_path, f"Error reading README.md: {e}")
@@ -428,7 +423,7 @@ class LNSLinter:
         Rationale:
             [实现原理] 编排 linting 过程：结构检查 -> 司法 Linters -> 文件级检查。
         """
-        print(f"Starting LNS Global Audit on {self.root}...")
+        print(f"Starting Project Global Audit on {self.root}...")
         
         self.check_directory_structure()
         self.run_judicial_linters()
@@ -465,11 +460,11 @@ class LNSLinter:
             print("\nErrors:")
             for e in self.errors:
                 print(e)
-            print("\nFAILED: LNS Audit found errors.")
+            print("\nFAILED: Project Audit found errors.")
             # sys.exit(1) # Do not exit to allow reading output
         else:
-            print("\nPASSED: LNS Audit passed.")
+            print("\nPASSED: Project Audit passed.")
 
 if __name__ == "__main__":
-    linter = LNSLinter(ROOT_DIR)
+    linter = ProjectLinter(ROOT_DIR)
     linter.run()

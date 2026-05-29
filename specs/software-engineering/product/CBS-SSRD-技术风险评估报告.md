@@ -2,7 +2,7 @@
 name: ssrd-tech-risk-standard
 description: 评估技术方案的风险与可行性。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Technical Lead
@@ -42,7 +42,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 P-I-M-C 模型 (新增 Cost)。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准，增加 Sad Path。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准，增加 Sad Path。
 - **v1.0**: 初始版本。
 
 ---

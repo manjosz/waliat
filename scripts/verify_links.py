@@ -1,7 +1,8 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 File Overview:
-    [文件功能概述] LNS 链接有效性验证工具。
+    [文件功能概述] 本工程链接有效性验证工具。
     扫描仓库中所有 Markdown 文件，检查其中包含的内部相对链接是否有效。
     能够处理带有括号的复杂 Markdown 链接，并自动忽略外部链接。
 
@@ -17,7 +18,7 @@ Dependencies:
     - standard: os, re, sys, pathlib, urllib.parse
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by Project Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet comment standards)
 """
 import os
@@ -56,7 +57,7 @@ def check_structure(root_dir: Path) -> list[str]:
         [函数用途] 验证强制性的顶级目录结构是否存在。
 
     Args:
-        root_dir (Path): LNS 仓库的根目录。
+        root_dir (Path): 本工程仓库的根目录。
 
     Returns:
         list[str]: 缺失的目录名称列表。如果全部存在，则为空。
@@ -65,9 +66,9 @@ def check_structure(root_dir: Path) -> list[str]:
         None
 
     Rationale:
-        [实现原理] 确保仓库遵守“LNS 标准目录结构”记忆。
+        [实现原理] 确保仓库遵守当前项目标准目录结构。
     """
-    required_dirs = ["agents", "knowledge", "rules", "scripts", "skills", "specs", "standards"]
+    required_dirs = ["agents", "knowledge", "records", "rules", "scripts", "skills", "specs", "templates", "tools"]
     missing = []
     for d in required_dirs:
         if not (root_dir / d).is_dir():
@@ -144,7 +145,7 @@ def verify_links(root_dir: Path) -> list[str]:
         [函数用途] 扫描所有 markdown 文件并验证其内部链接。
 
     Args:
-        root_dir (Path): LNS 仓库的根目录。
+        root_dir (Path): 本工程仓库的根目录。
 
     Returns:
         list[str]: 描述断链的错误消息列表。
@@ -231,7 +232,7 @@ def main():
         3. 报告汇总结果并设置相应的退出代码。
     """
     root = Path(__file__).resolve().parent.parent
-    print(f"LNS Root: {root}")
+    print(f"Project Root: {root}")
     
     # [Pre-check] Validate structure
     if check_structure(root):

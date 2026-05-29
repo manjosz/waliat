@@ -2,22 +2,22 @@
 name: ssrd-full-stack-standard
 description: 定义 SSRD (Software System Research and Development) 全生命周期中所有产出物的核心模型、生成模板与验收标准，以及 AI 协作开发流程。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
-  author: LNS Architect
+  author: Project Architect
 ---
 
-# LNS SSRD 全栈开发标准 (LNS SSRD Full-Stack Development Standard) v2.0
+# SSRD 全栈开发标准 v2.0
 
 ## 1. 核心目的 (Purpose)
 > **SSRD 全称**: Software System Research and Development (软件系统研究与开发)
-> **定位**: LNS 体系下的核心**执行层**标准，定义了从“一个想法”到“一个上线系统”的全过程文档模型与 AI 协作规范。
+> **定位**: 本工程体系下的核心**执行层**标准，定义了从“一个想法”到“一个上线系统”的全过程文档模型与 AI 协作规范。
 > **目标**: 定义从需求分析、架构设计到代码实现的闭环标准。
 
 ---
 
-# Part 2: LNS SSRD 体系总纲 (The Master Framework)
+# Part 2: SSRD 体系总纲
 
 > **Intent**: 定义项目全生命周期的五大核心阶段与核心哲学。
 

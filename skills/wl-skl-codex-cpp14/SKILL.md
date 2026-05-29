@@ -45,7 +45,7 @@ description: "WHEN 需要编写或审查 C++14 标准代码 THEN 使用此 Skill
 4.  **Maintain Compatibility**: 确保代码严格符合 C++14 ISO 标准。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Initialize -> Define -> Verify"** 交互流程：
+遵循 **本工程标准** 的 **"Initialize -> Define -> Verify"** 交互流程：
 
 ### Step 1: Initialize (初始化)
 - **Context Check**: 确认编译器支持 C++14 (GCC 4.9+, Clang 3.4+, MSVC 2015+).

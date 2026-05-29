@@ -19,7 +19,7 @@ Memory Management 是一个用于管理 Agent 记忆系统的技能模块，支�
 
 ### 依赖环境
 
-- Python 3.12+
+- Python 3.14+
 
 ### 基本使用
 

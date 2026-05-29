@@ -2,7 +2,7 @@
 name: ssrd-module-breakdown-standard
 description: 定义系统内部模块的职责与边界，确保低耦合高内聚。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Software Engineer
@@ -54,7 +54,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，强化数据所有权与交互协议约束。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---

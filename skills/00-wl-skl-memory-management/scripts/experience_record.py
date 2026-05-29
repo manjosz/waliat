@@ -145,7 +145,7 @@ def main():
     create_parser.add_argument('--source', default='用户', help='任务来源')
     create_parser.add_argument('--description', default='', help='任务描述')
     create_parser.add_argument('--agent', default='project-Agent', help='执行Agent')
-    create_parser.add_argument('--rules', default='LNS 标准规范', help='使用规则')
+    create_parser.add_argument('--rules', default='本工程标准规范', help='使用规则')
     create_parser.add_argument('--skills', default='wl-skl-memory-management', help='使用Skill')
     create_parser.add_argument('--analysis', default='', help='问题分析')
     create_parser.add_argument('--error-location', default='', help='错误定位')

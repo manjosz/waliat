@@ -2,7 +2,7 @@
 name: wl-skl-skill-creator
 description: "WHEN 需要创建新 Skill、审计现有 Skill、优化 Skill 格式或批量审计时 THEN 使用此 Skill，确保 100% 符合规范标准"
 license: Apache-2.0
-compatibility: Requires Python 3.12+. Designed for Windows, Linux, and macOS.
+compatibility: Requires Python 3.14+. Designed for Windows, Linux, and macOS.
 allowed-tools: Bash Read Write Edit Glob Grep
 metadata:
   version: "7.2.0"

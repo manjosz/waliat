@@ -40,7 +40,7 @@ description: Define Project Scope (定义项目范围) to Clarify Requirements (
 3.  **对齐干系人期望**: 确保核心干系人对项目目标与交付物达成共识。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Initialize -> Define -> Verify"** 交互流程：
+遵循 **本工程标准** 的 **"Initialize -> Define -> Verify"** 交互流程：
 
 ### Step 1: Initialize (初始化)
 - 确认用户的项目背景与初步意图。

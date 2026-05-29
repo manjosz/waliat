@@ -2,7 +2,7 @@
 name: ssrd-performance-metrics-standard
 description: 定义系统的性能目标与验收指标，确保非功能性需求 (NFR) 可量化。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Performance Engineer
@@ -53,7 +53,7 @@ metadata:
 > **Pass Line**: 遵循 [CBS-大模型产物审计]. 使用“平均响应时间”或模糊词汇为 Fatal Error。
 
 ## 4. 版本管理
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---

@@ -2,7 +2,7 @@
 name: experience-record-standard
 description: 经验记录标准规范 - 定义 Agent 执行任务时的经验记录格式和约束
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 status: Active
 effective_date: 2026-04-26
 ---

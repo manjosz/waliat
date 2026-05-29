@@ -2,10 +2,10 @@
 name: cbs-cpp-11
 description: C++11 编程规范，定义 C++11 特有的编程规范与最佳实践，实现从传统 C++ 到现代 C++ 的跃迁。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 3.1
-  author: LNS Maintainer
+  author: Project Maintainer
 ---
 
 # CBS-C++11编程规范 (C++11 Programming Standard)

@@ -2,10 +2,10 @@
 name: rtmp-交互原理详解
 description: Auto-generated description for RTMP-交互原理详解.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: waliat-codex Auto-Fixer
 ---
 
 # RTMP-交互原理详解

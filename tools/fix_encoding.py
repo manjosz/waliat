@@ -14,7 +14,7 @@ Dependencies:
     - python >= 3.14
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by waliat-codex Architect
 """
 
 import os

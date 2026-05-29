@@ -8,7 +8,7 @@ Python Codex 是 本体系中专门针对 Python 开发的 Skill，提供完整�
 
 ## 核心特性
 
-- **强制规范**：Python >= 3.12、类型注解、文档字符串
+- **强制规范**：Python >= 3.14、类型注解、文档字符串
 - **代码检查**：ruff、mypy、pytest 集成
 - **自动格式化**：black、isort 自动格式化
 - **项目模板**：快速创建符合规范的 Python 项目
@@ -73,7 +73,7 @@ python scripts/type_check.py /path/to/project
 
 | 要求 | 标准 |
 |------|------|
-| Python 版本 | >= 3.12 |
+| Python 版本 | >= 3.14 |
 | Shebang | `#!/usr/bin/env python3` |
 | 文件编码 | UTF-8 without BOM |
 | 类型注解 | 强制要求 |

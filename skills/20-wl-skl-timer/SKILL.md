@@ -3,10 +3,10 @@ name: wl-skl-timer
 description: WHEN 需要创建定时任务、设置定时器、取消定时任务 THEN 使用此 Skill 管理定时任务，支持指定毫秒级间隔执行任务，支持多个定时任务管理
 disabled: false
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 1.0.0
-  author: LNS Architect
+  author: Project Architect
   type: utility
 ---
 

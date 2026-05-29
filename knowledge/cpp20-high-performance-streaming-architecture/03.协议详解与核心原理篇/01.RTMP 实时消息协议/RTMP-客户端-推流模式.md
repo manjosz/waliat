@@ -2,10 +2,10 @@
 name: rtmp-客户端-推流模式
 description: Auto-generated description for RTMP-客户端-推流模式.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: waliat-codex Auto-Fixer
 ---
 
 # RTMP-客户端-详细架构设计

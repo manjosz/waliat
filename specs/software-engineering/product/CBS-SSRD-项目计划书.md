@@ -2,7 +2,7 @@
 name: ssrd-project-plan-standard
 description: 定义项目执行阶段的时间、资源与任务分解标准。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Project Manager
@@ -42,7 +42,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 WBS-R-C 模型 (新增 Change Management)。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准，增加 Sad Path (Buffer)。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准，增加 Sad Path (Buffer)。
 - **v1.0**: 初始版本。
 
 ## Appendix: 输出模板 (Output Template)

@@ -69,7 +69,7 @@ python scripts/main.py
 Apache-2.0 License
 """,
     'requirements.txt': """# Python 依赖
-python >= 3.12
+Python >= 3.14
 """,
     '.gitignore': """# Python
 __pycache__/

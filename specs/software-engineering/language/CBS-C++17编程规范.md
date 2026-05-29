@@ -2,10 +2,10 @@
 name: cbs-cpp-17
 description: C++17 编程规范，定义 C++17 特有的编程规范与最佳实践，实现从 C++14 到 C++17 的现代化跃迁。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 3.1
-  author: LNS Maintainer
+  author: Project Maintainer
 ---
 
 # CBS-C++17编程规范 (C++17 Programming Standard)

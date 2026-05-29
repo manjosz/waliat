@@ -90,7 +90,7 @@ skill-name/
 name: skill-name                  # 必须：kebab-case，与父目录名匹配
 description: "WHEN [触发场景] THEN [核心动作]"   # 必须：1-1024 字符
 license: Apache-2.0               # 按需：许可证标识
-compatibility: Requires Python 3.12+. Designed for Windows, Linux, and macOS.  # 按需：环境需求描述
+compatibility: Requires Python 3.14+. Designed for Windows, Linux, and macOS.  # 按需：环境需求描述
 allowed-tools: Bash Read Write Edit  # 按需（实验性）：空格分隔的预批准工具
 metadata:
   version: "1.0.0"                # 按需：SemVer，字符串类型

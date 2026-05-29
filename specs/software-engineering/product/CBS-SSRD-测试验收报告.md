@@ -2,7 +2,7 @@
 name: ssrd-test-report-standard
 description: 总结测试执行结果与质量分析，为发布决策提供依据。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: QA Lead
@@ -54,7 +54,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 S-D-R-C 模型 (新增 Risks)。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---

@@ -1,18 +1,18 @@
 ---
 name: CBS-Java编程规范
-description: LNS 体系 Java 编程风格与高性能/高稳定性工程规范
+description: 本工程体系 Java 编程风格与高性能/高稳定性工程规范
 license: Apache-2.0
 compatibility: Java 21+ (LTS)
 metadata:
   version: 1.0
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 
 # CBS-Java编程规范
 
 ## 1. 核心目的 (Purpose)
-Java 是 LNS 体系中企业级中间件、大数据处理及遗留系统维护的核心语言。建立统一的 Java 规范，旨在确保在 JVM 生态下实现高吞吐、低延迟和长期运行的稳定性。
+Java 是 本工程体系中企业级中间件、大数据处理及遗留系统维护的核心语言。建立统一的 Java 规范，旨在确保在 JVM 生态下实现高吞吐、低延迟和长期运行的稳定性。
 
 ## 2. 解决的核心问题 (Problem Solved)
 -   **并发性能**: 拥抱 Project Loom (虚拟线程)，规范并发编程模型。
@@ -29,7 +29,7 @@ Java 是 LNS 体系中企业级中间件、大数据处理及遗留系统维护�
 
 ## 5. 使用相关示例
 ```java
-package com.lns.core.service;
+package com.project.core.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

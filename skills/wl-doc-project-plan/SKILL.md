@@ -35,7 +35,7 @@ description: Generate, audit, and optimize Project Plans (生成、审计与优�
     - 评审指定项目计划职能范围是否明确。
     - 评审指定项目计划内容是否完整、是否有缺失性功能、是否有潜在风险和bug。
     - 评审指定项目计划相关功能是否完全符合职能范围。
-    - 基于 LNS v3.0 标准进行深度审计。
+    - 基于 本工程标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
   - **优化指定项目计划**:
     - **内容和职能边界符合性**: 保证被优化的项目计划的内容和职能边界和相关数据必须符合用户需求。
@@ -65,7 +65,7 @@ description: Generate, audit, and optimize Project Plans (生成、审计与优�
 5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Analyze -> Plan -> Verify"** 流程：
+遵循 **本工程标准** 的 **"Analyze -> Plan -> Verify"** 流程：
 
 ### Step 1: Analyze (分析)
 - **Target**: 分析项目需求和约束条件。

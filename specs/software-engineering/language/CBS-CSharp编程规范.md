@@ -1,18 +1,18 @@
 ---
 name: CBS-CSharp编程规范
-description: LNS 体系 C# 编程风格与高性能/高稳定性工程规范
+description: 本工程体系 C# 编程风格与高性能/高稳定性工程规范
 license: Apache-2.0
 compatibility: .NET 8+
 metadata:
   version: 1.0
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 
 # CBS-CSharp编程规范
 
 ## 1. 核心目的 (Purpose)
-C# 是 LNS 体系中高性能后端服务和 Windows 桌面应用的核心语言。建立统一的 C# 规范，旨在确保所有 .NET 项目在高性能、高并发和长时间运行场景下的稳定性与一致性。
+C# 是 本工程体系中高性能后端服务和 Windows 桌面应用的核心语言。建立统一的 C# 规范，旨在确保所有 .NET 项目在高性能、高并发和长时间运行场景下的稳定性与一致性。
 
 ### 1.1 历史背景 (Background)
 随着 .NET Core 及 .NET 5+ 的统一，C# 已成为跨平台高性能开发的首选之一。但团队内部在 `async/await` 使用、内存分配（Span/Memory）及异常处理上存在差异，导致部分服务在高负载下出现性能瓶颈或内存泄漏。
@@ -32,7 +32,7 @@ C# 是 LNS 体系中高性能后端服务和 Windows 桌面应用的核心语言
 using System;
 using System.Threading.Tasks;
 
-namespace Lns.Services;
+namespace 本工程.Services;
 
 /// <summary>
 /// 高性能数据处理器示例。

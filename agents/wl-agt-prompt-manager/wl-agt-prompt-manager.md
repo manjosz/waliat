@@ -2,11 +2,11 @@
 name: wl-agt-prompt-manager
 description: 提示词管理与优化专家（TODO: 骨架待填充）
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex
 metadata:
   version: 1.0
   status: skeleton
-  author: LNS Auto-Fixer
+  author: waliat-codex Auto-Fixer
 ---
 
 # Role: 提示词管理专家 (TODO - 骨架未完成)
@@ -14,7 +14,7 @@ metadata:
 > **注意**：此 Agent 为骨架定义，SOUL.md 内容尚未完成。在填充完整前不应被调度执行。
 
 ## Profile
-- **Author**: LNS Auto-Fixer
+- **Author**: waliat-codex Auto-Fixer
 - **Language**: Chinese
 - **Description**: 提示词管理与优化专家
 

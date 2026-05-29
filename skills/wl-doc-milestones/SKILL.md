@@ -35,7 +35,7 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
     - 评审指定里程碑文档职能范围是否明确。
     - 评审指定里程碑文档内容是否完整、是否有缺失性功能、是否有潜在风险和bug。
     - 评审指定里程碑文档相关功能是否完全符合职能范围。
-    - 基于 LNS v3.0 标准进行深度审计。
+    - 基于 本工程标准进行深度审计。
     - 自动修复 P0/P1 级工程错误。
   - **优化指定里程碑文档**:
     - **内容和职能边界符合性**: 保证被优化的里程碑文档的内容和职能边界和相关数据必须符合用户需求。
@@ -65,7 +65,7 @@ description: Generate, audit, and optimize Milestone Documents (生成、审计�
 5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Define -> Plan -> Verify"** 流程：
+遵循 **本工程标准** 的 **"Define -> Plan -> Verify"** 流程：
 
 ### Step 1: Define (定义)
 - **Target**: 定义项目关键里程碑。

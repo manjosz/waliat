@@ -2,10 +2,10 @@
 name: cbs-cpp-14
 description: C++14 编程规范，定义 C++14 特有的编程规范与最佳实践，实现从 C++11 到 C++14 的平滑演进。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 3.1
-  author: LNS Maintainer
+  author: Project Maintainer
 ---
 
 # CBS-C++14编程规范 (C++14 Programming Standard)

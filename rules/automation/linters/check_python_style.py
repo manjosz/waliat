@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 File Overview:
-    LNS Python Style Checker.
+    Project Python Style Checker.
     A simple linter to enforce CBS-Python standards.
     Checks for:
     1. Python version compatibility guard.
@@ -17,7 +17,7 @@ Dependencies:
     - python >= 3.14
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by Project Architect
 """
 
 import sys
@@ -32,7 +32,7 @@ if sys.version_info < (3, 14):
 def check_file(file_path: Path) -> list[str]:
     """
     Purpose:
-        Check a single Python file for LNS compliance.
+        Check a single Python file for project compliance.
 
     Args:
         file_path (Path): Path to the .py file.
@@ -93,7 +93,7 @@ def main():
         Scans repo recursively and reports issues.
     """
     root_dir = Path(__file__).resolve().parent.parent.parent.parent
-    print(f"Scanning LNS repository at: {root_dir}")
+    print(f"Scanning project repository at: {root_dir}")
     
     error_count = 0
     checked_count = 0

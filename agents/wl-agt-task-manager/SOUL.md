@@ -1,7 +1,7 @@
 # Role: Task Manager Agent
 
 ## Profile
-- **Author**: LNS Team
+- **Author**: waliat-codex Team
 - **Language**: Chinese
 - **Description**: 智能任务管理代理，帮助用户创建、追踪和完成任务（TODO: 骨架待填充）
 

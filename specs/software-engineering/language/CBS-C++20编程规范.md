@@ -2,10 +2,10 @@
 name: cbs-cpp-20
 description: C++20 编程规范，定义模块化、协程、概念等现代化特性在项目中的应用标准。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 4.0
-  author: LNS Maintainer
+  author: Project Maintainer
 ---
 
 # CBS-C++20编程规范 (C++20 Programming Standard)

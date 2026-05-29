@@ -89,5 +89,5 @@ metadata:
 - [示例 Prompt](assets/examples/) - 符合规范的示例
 
 ### 相关文档
-- [本项目标准规范](../../本工程.md) - 项目级标准
+- [本项目标准规范](../../AGENTS.md) - 项目级标准
 - [Prompt 审计规范](references/specs.md) - 完整审计标准

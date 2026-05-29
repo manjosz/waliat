@@ -2,10 +2,10 @@
 name: rtmp-协议概览
 description: Auto-generated description for RTMP-协议概览.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: waliat-codex Auto-Fixer
 ---
 
 # RTMP-协议概览

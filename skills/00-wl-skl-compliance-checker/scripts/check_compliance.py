@@ -69,12 +69,24 @@ class ComplianceChecker:
             if not has_utf8_decl:
                 self.add_issue('info', file_path, '编码', '建议添加 UTF-8 编码声明')
             
+            if "sys.version_info" not in content or "(3, 14)" not in content:
+                self.add_issue('info', file_path, '脚本规范', '建议添加 Python >= 3.14 版本检查')
+
         except Exception:
             pass
     
     def check_naming(self, file_path):
         """检查文件命名"""
         filename = file_path.name
+        reserved_names = {
+            'AGENTS.md',
+            'CHANGELOG.md',
+            'EXAMPLES.md',
+            'README.md',
+            'REFERENCE.md',
+            'SKILL.md',
+            'SOUL.md',
+        }
         
         # Python 文件检查
         if file_path.suffix == '.py':
@@ -85,12 +97,12 @@ class ComplianceChecker:
         
         # 文档文件检查
         if file_path.suffix == '.md':
-            if any(c.isupper() for c in filename):
+            if filename not in reserved_names and any(c.isupper() for c in filename):
                 self.add_issue('info', file_path, '命名规范', '建议使用小写字母')
     
     def check_directory_structure(self, project_path):
         """检查目录结构"""
-        expected_dirs = ['agents', 'specs', 'skills', 'scripts']
+        expected_dirs = ['agents', 'knowledge', 'records', 'rules', 'scripts', 'skills', 'specs', 'templates', 'tools']
         for dir_name in expected_dirs:
             dir_path = project_path / dir_name
             if not dir_path.exists():
@@ -124,6 +136,8 @@ class ComplianceChecker:
         # 扫描文件
         for file_path in project_path.rglob('*'):
             if file_path.is_file():
+                if 'records' in file_path.parts or '.workbuddy' in file_path.parts:
+                    continue
                 self.files_scanned += 1
                 self.check_encoding(file_path)
                 self.check_python_syntax(file_path)

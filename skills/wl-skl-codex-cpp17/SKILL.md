@@ -33,7 +33,7 @@ description: "WHEN 需要编写或审查 C++17 标准代码 THEN 使用此 Skill
 4.  **Maintain Compatibility**: 确保代码严格符合 C++17 ISO 标准。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Initialize -> Define -> Verify"** 交互流程：
+遵循 **本工程标准** 的 **"Initialize -> Define -> Verify"** 交互流程：
 
 ### Step 1: Initialize (初始化)
 - **Context Check**: 确认目标编译器版本 (GCC 7+/Clang 5+/MSVC 2017+) 是否支持 C++17。
@@ -90,7 +90,7 @@ description: "WHEN 需要编写或审查 C++17 标准代码 THEN 使用此 Skill
 如果自检得分低于标准，应输出详细的扣分项与修复建议。最终交付判定遵循 [CBS-大模型产物审计]。
 
 ## 参考依据
-本SKILL严格依据以下LNS v3.0规范：
+本SKILL严格依据以下本工程标准规范：
 
 - [1][《C++通用编程规范指南》](../C++通用编程规范/standards/universal-cpp-guidelines.md)
 

@@ -64,4 +64,4 @@ wl-skl-codex-csharp/
 
 - [SKILL.md](SKILL.md) - 技能使用说明
 - [coding-standards.md](references/coding-standards.md) - 完整编码规范
-- [本工程.md](../../本工程.md) - 本项目标准
+- [AGENTS.md](../../AGENTS.md) - 本项目标准

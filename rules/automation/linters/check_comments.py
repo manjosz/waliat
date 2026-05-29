@@ -14,10 +14,10 @@ Design Rationale:
 
 Dependencies:
     - python >= 3.14
-    - internal: rules/baselines/软件工程/语言/CBS-Python编程规范.md
+    - internal: specs/software-engineering/language/CBS-Python编程规范.md
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by Project Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet standards)
 """
 

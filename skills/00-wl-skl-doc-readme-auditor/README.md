@@ -33,7 +33,7 @@ print(f"Score: {result['score']}/100")
 
 ## 👥 Maintainers
 
-- GitHub: @LNS-Architect
+- GitHub: @本工程-Architect
 
 ## 📖 Documentation
 

@@ -184,7 +184,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 删除 `scripts/index.json`：僵尸文件，引用 5 个不存在的脚本
 - 删除 `references/workflow.md`：与 SKILL.md Step-by-Step 90% 重复
 - 删除 `references/specs-closure-checklist.md`：与 specs.md / specs-audit.md 大量重叠
-- 移动 `scripts/fix_lns_encoding.py` → `tools/fix_lns_encoding.py`（通用工具，非 skill-creator 专属）
+- 移动 `scripts/fix_本工程_encoding.py` → `tools/fix_本工程_encoding.py`（通用工具，非 skill-creator 专属）
 
 ### Fixed
 - specs-audit.md 精简为仅评分细则 + 报告格式（移除领域识别机制/文档分类标准重复内容）

@@ -62,7 +62,7 @@ description: Generate, audit, and optimize Test Case Documents (生成、审计�
 5.  **自主执行 (Autonomous Execution)**: 拥有最高执行权限，全自动执行所有文件操作，无需人工确认。
 
 ## 3. 工作流 (Workflow)
-遵循 **LNS v3.0** 的 **"Analyze -> Design -> Verify"** 流程：
+遵循 **本工程标准** 的 **"Analyze -> Design -> Verify"** 流程：
 
 ### Step 1: Analyze (分析)
 - **Target**: 分析功能需求和测试点。

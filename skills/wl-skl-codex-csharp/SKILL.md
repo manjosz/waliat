@@ -120,5 +120,5 @@ dotnet format --check
 - [.stylecop.json](configs/.stylecop.json) - StyleCop 检查配置
 
 ### 相关文档
-- [本项目标准规范](../../本工程.md) - 项目级标准
+- [本项目标准规范](../../AGENTS.md) - 项目级标准
 - [C# 编码规范](references/coding-standards.md) - 完整编码标准

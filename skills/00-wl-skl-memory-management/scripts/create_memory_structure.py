@@ -7,7 +7,7 @@ Usage:
     python create_memory_structure.py --agent-name "project-高级架构师" --path "custom/path/"
 
 边界约束:
-    - 目录结构必须符合 LNS 标准规范
+    - 目录结构必须符合 本工程标准规范
     - 每个目录必须包含 README.md
     - 最大支持创建 100 个记忆体目录
     - 不允许在系统目录创建

@@ -1,11 +1,11 @@
 ---
 name: 架构
-description: LNS 体系软件架构设计标准
+description: 本工程体系软件架构设计标准
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 1.0
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 

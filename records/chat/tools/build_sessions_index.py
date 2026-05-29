@@ -7,7 +7,7 @@ File Overview:
 
 Design Rationale:
     [设计思路]
-    1. 采用两层遍历结构（YYYY-MM -> SessionDir），符合 LNS 目录规范。
+    1. 采用两层遍历结构（YYYY-MM -> SessionDir），符合 waliat-codex 目录规范。
     2. 提取关键元数据（id, topic, time, retention 等）存入索引，加速后续查询和审计。
     3. 容错处理：遇到无效或缺失 manifest 的会话目录会自动跳过，避免中断整个构建过程。
 
@@ -16,7 +16,7 @@ Dependencies:
     - standard: json, argparse, re, pathlib
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by waliat-codex Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet comment standards)
 """
 import sys

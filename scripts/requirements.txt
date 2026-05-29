@@ -1,10 +1,10 @@
-# LNS Scripts Dependencies
+# Project Scripts Dependencies
 # 
 # Current Implementation:
 # - maintain_lns.py: Standard Library only (pathlib, sys, argparse)
 #
 # Requirements:
-# - Python >= 3.14 (Mandatory per LNS Standard)
+# - Python >= 3.14 (Mandatory per project standard)
 
 # Future dependencies can be added here.
 # e.g., requests>=2.31.0

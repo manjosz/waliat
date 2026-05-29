@@ -5,11 +5,11 @@
 ## 1. 版本和编码要求
 
 ### 1.1 Python 版本
-**强制**：Python >= 3.12
+**强制**：Python >= 3.14
 
 | 要求     | 标准                            |
 | :----- | :---------------------------- |
-| **语言** | Python >= 3.12                |
+| **语言** | Python >= 3.14                |
 | **格式** | 仅 `.py` 文件                    |
 | **头部** | 必须包含 `#!/usr/bin/env python3` |
 
@@ -887,7 +887,7 @@ mypy --no-incremental .
 #### 12.2.6 配置示例（mypy.ini）
 ```ini
 [mypy]
-python_version = 3.12
+python_version = 3.14
 
 # 严格模式选项
 strict = false
@@ -1190,7 +1190,7 @@ console_output_style = progress
 #### 12.4.1 使用 pyproject.toml 统一配置
 ```toml
 [tool.poetry.dependencies]
-python = "^3.12"
+python = "^3.14"
 ruff = "^0.1.0"
 mypy = "^1.8.0"
 pytest = "^8.0.0"
@@ -1202,7 +1202,7 @@ target-version = "py312"
 select = ["E", "W", "F", "I", "N"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 warn_return_any = true
 ```
 
@@ -1282,7 +1282,7 @@ all: lint format type-check test
 
 ### 必须通过的检查
 
-- [ ] **Python 版本 >= 3.12**
+- [ ] **Python 版本 >= 3.14**
 - [ ] **文件编码为 UTF-8 without BOM**
 - [ ] **文件命名符合 snake_case**（如 `memory_create.py`）
 - [ ] **Shebang 正确**（`#!/usr/bin/env python3`）

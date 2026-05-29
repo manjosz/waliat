@@ -21,7 +21,7 @@ metadata:
 ## Overview
 自动创建符合 工程规范的项目目录结构，包括：
 - 标准 本工程 目录（agents/, specs/, rules/, skills/, scripts/ 等）
-- README.md 和 本工程.md 模板
+- README.md 和 AGENTS.md 模板
 - CI/CD 配置模板
 - ruff.toml 配置
 - requirements.txt
@@ -64,5 +64,5 @@ python scripts/init_project.py --target ../new-project --name my-project --descr
 - 控制台输出创建结果
 
 ## Resources
-- [本项目标准规范](../../本工程.md)
+- [本项目标准规范](../../AGENTS.md)
 - [项目模板](../../templates/)

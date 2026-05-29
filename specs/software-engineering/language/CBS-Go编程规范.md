@@ -1,18 +1,18 @@
 ---
 name: CBS-Go编程规范
-description: LNS 体系 Go 编程风格与高性能/高稳定性工程规范
+description: 本工程体系 Go 编程风格与高性能/高稳定性工程规范
 license: Apache-2.0
 compatibility: Go 1.22+
 metadata:
   version: 1.0
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 
 # CBS-Go编程规范
 
 ## 1. 核心目的 (Purpose)
-Go (Golang) 是 LNS 体系中云原生基础设施、微服务网关及高并发 Agent 运行时的核心语言。建立统一的 Go 规范，旨在发挥其“简单、高效、并发”的特性，避免因错误的 Goroutine 使用导致的泄漏和 Panic。
+Go (Golang) 是 本工程体系中云原生基础设施、微服务网关及高并发 Agent 运行时的核心语言。建立统一的 Go 规范，旨在发挥其“简单、高效、并发”的特性，避免因错误的 Goroutine 使用导致的泄漏和 Panic。
 
 ### 1.1 历史背景 (Background)
 Go 语言虽然语法简单，但在错误处理、依赖管理（Go Modules）和 Context 传递上容易出现不规范代码。特别是在 Goroutine 泄漏和 interface{} 滥用方面，曾导致严重的生产事故。
@@ -54,7 +54,7 @@ func FetchUser(ctx context.Context, id string) (*User, error) {
 	// 模拟 IO 操作，监听 Context 取消
 	select {
 	case <-time.After(100 * time.Millisecond):
-		return &User{ID: id, Name: "LNS User"}, nil
+		return &User{ID: id, Name: "Project User"}, nil
 	case <-ctx.Done():
 		slog.Warn("fetch user timeout", "id", id)
 		return nil, ctx.Err()

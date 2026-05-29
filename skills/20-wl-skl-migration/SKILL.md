@@ -84,5 +84,5 @@ python scripts/plan_migration.py --report audit_report.md --batch-size 5 --outpu
 - 可选：生成 JSON 格式的迁移计划文件
 
 ## Resources
-- [本项目标准规范](../../本工程.md)
+- [本项目标准规范](../../AGENTS.md)
 - [wl-skl-compliance-checker](../wl-skl-compliance-checker/)

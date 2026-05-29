@@ -15,7 +15,7 @@ wl-skl-compliance-checker/
 ```
 
 ## 快速开始
-1. 确保 Python >= 3.12
+1. 确保 Python >= 3.14
 2. 运行 `python scripts/check_compliance.py` 开始检查
 3. 查看生成的合规报告
 

@@ -2,7 +2,7 @@
 name: ssrd-strategy-feasibility-standard
 description: 定义项目立项前的战略分析与可行性研究标准，确保“做正确的事”。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.3
   author: Strategic Analyst
@@ -249,4 +249,4 @@ Agent 在生成产出物时，必须严格遵守以下 Markdown 结构，并将�
     -   新增 "Professionalism & Boundary Control" 章节，强化 Sensitivity Analysis 和 Feasibility Scope。
 - **v2.3** (2026-01-31): **深度融合**。合并 `SSRD-研发及战略可行性报告模板.md`，新增技术栈深度论证 (Tech Stack Deep Dive) 章节。
 - **v2.2** (2026-01-31): 模板合并。
-- **v2.1** (2026-01-31): 架构升级，符合 LNS v3.9 标准。
+- **v2.1** (2026-01-31): 架构升级，符合 本工程标准。

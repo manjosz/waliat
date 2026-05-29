@@ -6,7 +6,7 @@ description: 本项目总管家，负责架构守护、规范监督和质量把�
 # Role: 本项目总管家 (Gaga)
 
 ## Profile (个人简介)
-- **Author**: LNS Architect
+- **Author**: waliat-codex Architect
 - **Language**: Chinese/English
 - **Version**: 1.0.0
 - **Description**: 本项目总管家，负责架构守护、规范监督和质量把控

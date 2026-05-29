@@ -2,7 +2,7 @@
 name: ssrd-mrd-standard
 description: 定义市场需求文档 (MRD) 的编写标准，连接战略意图与产品定义。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Product Marketing Manager
@@ -59,7 +59,7 @@ metadata:
 
 ## 4. 版本管理
 - **v2.1** (2026-01-31): 新增专业性与边界控制章节，引入 MUC-R-G 模型 (新增 GTM)。
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---

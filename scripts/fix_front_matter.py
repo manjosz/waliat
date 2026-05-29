@@ -18,7 +18,7 @@ Dependencies:
     - internal: pathlib, re
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by Project Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet comment standards)
 """
 
@@ -50,7 +50,7 @@ def generate_front_matter(file_path: Path) -> str:
 
     Rationale:
         [实现原理] 使用文件名（stem）生成 'name' 字段，确保唯一性和相关性。
-        标准化许可证为 Apache-2.0，兼容性为 LNS v3.0+。
+        标准化许可证为 Apache-2.0，兼容性为本工程当前规范。
     """
     name = file_path.stem.replace(' ', '-').lower()
     # Remove numbering like "01." if present
@@ -60,10 +60,10 @@ def generate_front_matter(file_path: Path) -> str:
 name: {name}
 description: Auto-generated description for {file_path.name}
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: Project Auto-Fixer
 ---
 
 """
@@ -109,11 +109,11 @@ def fix_front_matter(root_dir: Path):
     print(f"Fixed {count} files.")
 
 if __name__ == "__main__":
-    # Scan entire LNS root, fix anything missing Front Matter
+    # Scan entire project root, fix anything missing Front Matter
     # Exclusion list
     exclude_dirs = {'.git', 'node_modules', '__pycache__'}
     
-    print(f"Scanning entire LNS repository: {ROOT_DIR}")
+    print(f"Scanning entire project repository: {ROOT_DIR}")
     count = 0
     for file_path in ROOT_DIR.rglob("*.md"):
         # [Boundary Check] Check against exclusion list

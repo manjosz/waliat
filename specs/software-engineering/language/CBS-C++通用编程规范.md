@@ -2,20 +2,20 @@
 name: cbs-c++通用编程规范
 description: Auto-generated description for CBS-C++通用编程规范.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: Project Auto-Fixer
 ---
 
 ﻿---
 name: cbs-cpp-universal
 description: C++ 通用编程规范，作为所有 C++ 开发的基石，定义跨平台、安全、高性能的核心标准。通过严格的验收机制确保内容质量符合评分规范。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 3.4
-  author: LNS Maintainer
+  author: Project Maintainer
 ---
 
 # CBS-C++通用编程规范 (Universal C++ Programming Standard)

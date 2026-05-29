@@ -1,19 +1,19 @@
 ---
 name: CBS-Python编程规范
-description: LNS 体系 Python 编程风格与工程规范 (含代码注释标准)
+description: 本工程体系 Python 编程风格与工程规范 (含代码注释标准)
 license: Apache-2.0
 compatibility: Python 3.14+
 metadata:
   version: 1.2
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 
 # CBS-Python编程规范
 
 ## 1. 核心目的 (Purpose)
-Python 是 LNS 体系中自动化脚本（Hands）和部分 Agent 逻辑的核心语言。统一的编程规范是保证代码可读性、可维护性和减少协作摩擦的基础。
-代码是写给人看的，顺便给机器运行。随着 LNS 体系的自动化程度提高，脚本和工具的维护成本主要来自认知负荷。标准化的注释能显著降低理解成本，确保“设计意图”不随人员更迭而丢失。
+Python 是 本工程体系中自动化脚本（Hands）和部分 Agent 逻辑的核心语言。统一的编程规范是保证代码可读性、可维护性和减少协作摩擦的基础。
+代码是写给人看的，顺便给机器运行。随着 本工程体系的自动化程度提高，脚本和工具的维护成本主要来自认知负荷。标准化的注释能显著降低理解成本，确保“设计意图”不随人员更迭而丢失。
 
 ## 2. 解决的核心问题 (Problem Solved)
 -   **风格统一**: 强制 snake_case 命名，统一缩进与换行。
@@ -23,7 +23,7 @@ Python 是 LNS 体系中自动化脚本（Hands）和部分 Agent 逻辑的核�
 -   **工程质量**: 规范了异常处理、日志记录和文档字符串格式，使得自动化检查成为可能。
 
 ### 1.1 历史背景 (Background)
-在 LNS 早期，脚本散落在各个目录，风格各异（有的用 snake_case，有的用 camelCase），且缺乏统一的版本约束，导致环境迁移时经常报错。
+在本工程早期，脚本散落在各个目录，风格各异（有的用 snake_case，有的用 camelCase），且缺乏统一的版本约束，导致环境迁移时经常报错。
 同时，部分脚本缺乏头部说明，导致维护者不知道脚本的适用范围和风险；函数 Docstring 格式不统一，导致自动化文档生成工具失效；关键算法缺乏 rationale（设计理由），导致后人不敢重构。
 
 ## 3. 适用场景 (When to Use)
@@ -53,7 +53,7 @@ Dependencies:
     - internal: rules/automation/linters
 
 Version Info:
-    - Created: 2026-02-10 by LNS Architect
+    - Created: 2026-02-10 by Project Architect
     - Updated: 2026-02-11 by Maintainer (Refactor to meet standards)
 """
 ```

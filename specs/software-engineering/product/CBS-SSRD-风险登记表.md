@@ -2,7 +2,7 @@
 name: ssrd-risk-register-standard
 description: 定义项目风险管理标准，确保持续跟踪与应对。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: Risk Manager
@@ -52,7 +52,7 @@ metadata:
 > **Pass Line**: 遵循 [CBS-大模型产物审计]. 无责任人或状态不明为 Fatal Error。
 
 ## 4. 版本管理
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ## Appendix: 输出模板 (Output Template)

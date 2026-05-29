@@ -37,7 +37,7 @@ wl-skl-skill-creator/
 
 ### 依赖环境
 
-- Python 3.12+
+- Python 3.14+
 - 安装依赖：`pip install -r requirements.txt`
 
 ### 基本使用

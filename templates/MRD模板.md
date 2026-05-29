@@ -2,10 +2,10 @@
 name: mrd模板
 description: Auto-generated description for MRD模板.md
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 1.0
-  author: LNS Auto-Fixer
+  author: Project Auto-Fixer
 ---
 
 # SSRD 市场需求文档 (MRD) 模板

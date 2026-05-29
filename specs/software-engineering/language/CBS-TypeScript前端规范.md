@@ -1,18 +1,18 @@
 ---
 name: CBS-TypeScript前端规范
-description: LNS 体系前端开发风格与性能/稳定性规范
+description: 本工程体系前端开发风格与性能/稳定性规范
 license: Apache-2.0
 compatibility: TypeScript 5.0+, React 18+/Vue 3+
 metadata:
   version: 1.0
-  author: LNS Architect
+  author: Project Architect
   status: Active
 ---
 
 # CBS-TypeScript前端规范
 
 ## 1. 核心目的 (Purpose)
-前端是 LNS 体系用户交互的窗口。随着 Web 应用复杂度提升，JavaScript 的弱类型特性导致了大量的运行时错误。引入 TypeScript 并建立严格规范，旨在提升代码的可维护性、健壮性和渲染性能。
+前端是 本工程体系用户交互的窗口。随着 Web 应用复杂度提升，JavaScript 的弱类型特性导致了大量的运行时错误。引入 TypeScript 并建立严格规范，旨在提升代码的可维护性、健壮性和渲染性能。
 
 ## 2. 解决的核心问题 (Problem Solved)
 -   **类型安全**: 严禁 `any`，强制类型覆盖，消除 `undefined` 引起的白屏。

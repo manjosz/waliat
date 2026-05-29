@@ -1,7 +1,7 @@
 ---
 name: wl-skl-doc-readme-auditor
 description: "WHEN 需要创建或审计 README.md 文档 THEN 使用本技能确保符合标准规范，生成审计报告并提供优化建议"
-author: LNS Architect
+author: Project Architect
 license: Apache-2.0
 platforms: [windows, linux, macos]
 

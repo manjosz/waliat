@@ -55,7 +55,7 @@ metadata:
 ## Overview
 
 提供 本体系下 Python 开发的完整标准，包括：
-- **编码规范**：Python >= 3.12、UTF-8 without BOM、snake_case 文件命名
+- **编码规范**：Python >= 3.14、UTF-8 without BOM、snake_case 文件命名
 - **代码风格**：PEP 8 完整支持
 - **类型注解**：Type Hints 强制要求
 - **文档规范**：Google Style 文档字符串
@@ -79,7 +79,7 @@ metadata:
 
 | 章节 | 内容 | 触发条件 |
 |------|------|----------|
-| [§1 版本和编码要求](references/coding-standards.md#1-版本和编码要求) | Python >= 3.12、UTF-8 without BOM | 创建/修改文件时 |
+| [§1 版本和编码要求](references/coding-standards.md#1-版本和编码要求) | Python >= 3.14、UTF-8 without BOM | 创建/修改文件时 |
 | [§1.3 文件命名规范](references/coding-standards.md#13-文件命名规范强制) | snake_case 文件命名 | 创建/重命名文件时 |
 | [§3 命名规则](references/coding-standards.md#3-命名规则) | 函数、类、变量命名规范 | 编写代码时 |
 | [§5 类型注解](references/coding-standards.md#5-类型注解) | Type Hints 要求 | 编写函数时 |
@@ -132,5 +132,5 @@ python scripts/format_code.py --check
 - [pytest.ini](configs/pytest.ini) - pytest 测试配置
 
 ### 相关文档
-- [本项目标准规范](../../本工程.md) - 项目级标准
+- [本项目标准规范](../../AGENTS.md) - 项目级标准
 - [Python 编码规范](references/coding-standards.md) - 完整编码标准

@@ -9,10 +9,10 @@ jobs:
       - name: 设置 Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
       - name: 安装依赖
-        run: pip install ruff ruff-lint
+        run: pip install ruff
       - name: 运行 ruff 检查
         run: ruff check .
-      - name: 检查文件编码
-        run: python -c "import sys; bad=[f for f in sys.argv[1:] if open(f,'rb').read(3)!=b'\xef\xbb\xbf']; sys.exit(1) if bad else 0" $(find . -name '*.md' -o -name '*.py' | head -100)
+      - name: 检查文件编码（UTF-8 without BOM）
+        run: python -c "import sys; bad=[f for f in sys.argv[1:] if open(f,'rb').read(3)==b'\xef\xbb\xbf']; print(f'BOM files: {len(bad)}'); [print(f) for f in bad]; sys.exit(1) if bad else 0" $(find . -name '*.md' -o -name '*.py' | head -100)

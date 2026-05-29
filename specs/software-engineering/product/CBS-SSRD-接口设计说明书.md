@@ -2,7 +2,7 @@
 name: ssrd-api-spec-standard
 description: 定义 API 接口的设计与文档标准，确保前后端协作一致性。
 license: Apache-2.0
-compatibility: LNS v3.0+
+compatibility: waliat-codex current standard
 metadata:
   version: 2.0
   author: API Designer
@@ -65,7 +65,7 @@ metadata:
 > **Pass Line**: 遵循 [CBS-大模型产物审计]. 无 JSON 示例或 URL 动词混用为 Fatal Error。
 
 ## 4. 版本管理
-- **v2.0** (2026-01-30): 架构升级，符合 LNS v3.9 标准。
+- **v2.0** (2026-01-30): 架构升级，符合 本工程标准。
 - **v1.0**: 初始版本。
 
 ---
