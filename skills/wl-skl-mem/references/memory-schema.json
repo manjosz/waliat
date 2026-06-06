@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Memory Schema v3.0",
+  "description": "会话记忆架构 - 单层",
+  
+  "definitions": {
+    "chat_session": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "timestamp": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"},
+        "session_id": {"type": "string"},
+        "user_prompt": {"type": "string"},
+        "optimized_prompt": {"type": "string"},
+        "llm_thinking": {"type": "string"},
+        "agent_execution": {"type": "string"},
+        "execution_result": {"type": "string", "enum": ["成功", "失败"]},
+        "error_summary": {"type": "string"},
+        "summary": {"type": "string"},
+        "user_input_tokens": {"type": "integer", "minimum": 0},
+        "llm_output_tokens": {"type": "integer", "minimum": 0},
+        "execution_time_ms": {"type": "integer", "minimum": 0},
+        "agent_name": {"type": "string"},
+        "skills_used": {"type": "array", "items": {"type": "string"}},
+        "llm_name": {"type": "string"},
+        "llm_version": {"type": "string"}
+      },
+      "required": ["date", "timestamp", "session_id", "user_prompt", "optimized_prompt", "llm_thinking", "agent_execution", "execution_result", "summary", "agent_name", "llm_name", "llm_version"]
+    }
+  },
+  
+  "type": "object",
+  "properties": {
+    "chats": {"$ref": "#/definitions/chat_session"}
+  }
+}

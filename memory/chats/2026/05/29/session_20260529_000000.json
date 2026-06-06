@@ -1,0 +1,22 @@
+{
+  "date": "2026-05-29",
+  "timestamp": "2026-05-29 00:00:00",
+  "session_id": "session_20260529_000000",
+  "user_prompt": "自动迁移的历史记忆",
+  "optimized_prompt": "自动迁移的历史记忆内容",
+  "llm_thinking": "从旧记忆系统迁移",
+  "agent_execution": "读取旧记忆文件并转换为新格式",
+  "execution_result": "成功",
+  "error_summary": "",
+  "summary": "2026-05-29 的历史记忆记录",
+  "user_input_tokens": 0,
+  "llm_output_tokens": 0,
+  "execution_time_ms": 0,
+  "agent_name": "wl-agt-gaga",
+  "skills_used": [
+    "wl-skl-mem"
+  ],
+  "llm_name": "migrate",
+  "llm_version": "1.0",
+  "original_content": "# 2026-05-29\n\n## project_rules.md 与实际目录结构对齐\n- 发现 rules/project_rules.md 多处滞后于 5/28 的工程变更\n- **删除引用**：standards/（§2.1 目录树、§2.2 边界表、§2.3 定位表、§2.4 归档规则、§11 优先级秩序）\n- **删除引用**：swarms/、workflows/（§2.1、§2.2、§2.4）\n- **移除**：§2.6.7 standards/、§2.6.8 swarms/、§2.6.9 workflows/ 的管理规范\n- **补充**：§10.1 技能表添加 wl-skl-codex-cpp11/14/17/20 和 wl-skl-codex-csharp\n- **更新**：skills 子目录命名规则从 `wl-skl-{name}/` 扩展为 `wl-skl-{name}/`、`wl-doc-{name}/`\n- 提交 `3ee1e6d`（本地）\n\n## 工程架构改造\n- **AGENTS.md 升级**：§9 新增技能加载优先级(00-core/10-capability/20-tool)、§13 新增知识活性机制(任务前自动检索knowledge)、§14 新增gaga工程调度授权\n- **specs/ 中文目录名修正**：大模型规范→llm-standard、软件工程→software-engineering\n- **SKILL 三层分级**：6个核心基础设施加00-前缀、12个工具技能加20-前缀、其余为10-capability层\n- **断裂引用修复**：10处路径引用自动批量替换\n- 修复 wl-skl-llm-output-quality-auditor 中指向已删除文件的断裂引用\n- 提交 `4c4716e`（本地），共173文件变更\n\n## 全工程优化收尾\n- specs/software-engineering 子目录中文→英文: 产品/product 安全/security 架构/architecture 语言/language\n- 填充wl-agt-task-manager SOUL骨架并标记TODO\n- 填充wl-agt-prompt-manager骨架并标记TODO\n- 为3个顶层knowledge文件添加tags frontmatter\n- 提交 `3ee7733`（本地）\n- 工程最终状态: 45SKILL(三层分级) + 4Agent(2个完整+2个骨架) + specs/knowledge全英文目录\n\n## 知识激活机制批量部署\n- 为knowledge/下185个.md文件统一添加tags frontmatter标签\n- 标签从目录路径自动推导(abl/srs/zlm/cpp20领域)\n- 文件名关键词触发附加标签(protocol/api/guide/configuration)\n- AGENTS.md §13 知识检索机制现在可正常运作\n- 提交 `7081c76`（本地）\n- 推送状态: 5个commit待手动git push"
+}

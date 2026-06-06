@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://solopark.solo/memory/chats/v3.0.schema.json",
+  "title": "会话记录 Schema v3.0",
+  "description": "会话记忆 - 单层架构",
+  "type": "object",
+  "required": ["date", "timestamp", "session_id", "user_prompt", "optimized_prompt", "llm_thinking", "agent_execution", "execution_result", "summary", "agent_name", "llm_name", "llm_version"],
+  
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "会话日期"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+      "description": "会话时间戳"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^session_[0-9]{8}_[0-9]{6}$",
+      "description": "会话唯一标识"
+    },
+    "user_prompt": {
+      "type": "string",
+      "description": "用户原始输入"
+    },
+    "optimized_prompt": {
+      "type": "string",
+      "description": "优化后的 prompt"
+    },
+    "llm_thinking": {
+      "type": "string",
+      "description": "LLM 思考过程"
+    },
+    "agent_execution": {
+      "type": "string",
+      "description": "Agent 执行过程"
+    },
+    "execution_result": {
+      "type": "string",
+      "enum": ["成功", "失败"],
+      "description": "执行结果"
+    },
+    "error_summary": {
+      "type": "string",
+      "description": "错误总结"
+    },
+    "summary": {
+      "type": "string",
+      "description": "会话概述"
+    },
+    "user_input_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "llm_output_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "execution_time_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "agent_name": {
+      "type": "string",
+      "description": "Agent 名称"
+    },
+    "skills_used": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "llm_name": {
+      "type": "string",
+      "description": "LLM 模型名称"
+    },
+    "llm_version": {
+      "type": "string",
+      "description": "LLM 模型版本"
+    }
+  }
+}
