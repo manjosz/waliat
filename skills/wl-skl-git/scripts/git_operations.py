@@ -61,6 +61,9 @@ PLATFORM_WINDOWS = sys.platform.startswith('win')
 PLATFORM_LINUX = sys.platform.startswith('linux')
 PLATFORM_MAC = sys.platform.startswith('darwin')
 
+# 默认工作目录（可通过 --cwd 设置，用于子模块等非当前目录操作）
+_DEFAULT_CWD = None
+
 def get_platform_name():
     """获取平台名称（用于日志和错误信息）"""
     if PLATFORM_WINDOWS:
@@ -75,6 +78,8 @@ def get_platform_name():
 
 def run_git_command(args, cwd=None):
     """运行 Git 命令，跨平台封装"""
+    if cwd is None:
+        cwd = _DEFAULT_CWD
     try:
         result = subprocess.run(
             ['git'] + args,
@@ -924,12 +929,19 @@ def main():
   python scripts/git_operations.py --commit-all "feat: 添加功能"  # 自动暂存+提交
   python scripts/git_operations.py --push-all "feat: 添加功能"     # 自动暂存+提交+推送
   
+  # 子模块操作（指定工作目录）
+  python scripts/git_operations.py --cwd ../other-repo --status
+  python scripts/git_operations.py --cwd ../other-repo --push-all "fix: ..."
+  
   # 其他操作
   python scripts/git_operations.py --init                          # 初始化仓库
   python scripts/git_operations.py --log 5                         # 查看最近5次提交
   
 运行平台: {}
         """.format(get_platform_name()))
+    
+    # 工作目录
+    parser.add_argument('--cwd', type=str, default='.', help='指定 Git 工作目录（默认当前目录，用于子模块管理）')
     
     # 基础操作
     parser.add_argument('--status', action='store_true', help='检查 Git 状态')
@@ -1006,6 +1018,10 @@ def main():
     if not has_action:
         parser.print_help()
         return 0
+
+    # 设置默认工作目录
+    global _DEFAULT_CWD
+    _DEFAULT_CWD = os.path.abspath(args.cwd) if args.cwd != '.' else None
 
     success = True
 

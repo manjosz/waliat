@@ -29,6 +29,7 @@ metadata:
 5. **提交变更**：运行 `python scripts/git_operations.py --commit "feat(scope): 描述"` 提交已暂存的变更
 6. **推送远程**：运行 `python scripts/git_operations.py --push-safe` 自动推送（遇 non-fast-forward 自动 pull --rebase 后重试）
 7. **验证结果**：运行 `python scripts/git_operations.py --log 3` 确认最近提交记录
+8. **子模块操作**：运行 `python scripts/git_operations.py --cwd ../submodule-repo --push-all "feat: ..."` 在子模块目录执行完整工作流
 
 ## Constraints & Boundaries
 - **使用 Conventional Commits 规范写提交信息**——结构化提交信息使 CHANGELOG 可自动生成，团队协作时可快速定位变更类型（feat/fix/docs/refactor 等）
@@ -52,6 +53,7 @@ metadata:
 
 | 参数 | 功能 | 链入步骤 |
 |------|------|----------|
+| `--cwd <path>` | 指定 Git 工作目录（默认当前目录，用于子模块等非当前目录操作） | 任意步骤前 |
 | `--status` | 检查 Git 状态（分支、未提交变更） | Step 1 |
 | `--suggest` | 列出可暂存/提交的文件及数量统计 | Step 2 |
 | `--branch <name>` | 创建并切换到新分支（分支已存在则仅切换） | Step 3 |
