@@ -1,4 +1,0 @@
-# Memory Management 依赖声明
-argparse
-tempfile
-typing
