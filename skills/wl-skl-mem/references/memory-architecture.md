@@ -64,6 +64,8 @@ chats/
 | execution_time_ms | 数字 | ✅ | 执行耗时（毫秒） |
 | agent_name | 字符串 | ✅ | 执行会话的 Agent 名称 |
 | skills_used | 数组 | ✅ | 使用的 Skill 列表 |
+| llm_name | 字符串 | ✅ | 使用的 LLM 模型名称 |
+| llm_version | 字符串 | ✅ | 使用的 LLM 模型版本 |
 
 ### 3.2 会话记录示例
 
@@ -83,7 +85,9 @@ chats/
     "llm_output_tokens": 512,
     "execution_time_ms": 2350,
     "agent_name": "wl-agt-gaga",
-    "skills_used": ["wl-skl-codex-python", "wl-skl-mem"]
+    "skills_used": ["wl-skl-codex-python", "wl-skl-mem"],
+    "llm_name": "gpt-4",
+    "llm_version": "1106-preview"
 }
 ```
 

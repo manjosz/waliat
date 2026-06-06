@@ -41,11 +41,15 @@ python scripts/create_memory_structure.py --agent-name "project-高级架构师"
 记录会话聊天记录到 chats 目录。
 
 **参数：**
-- `json_data`：JSON 格式的会话数据
+- `json_data`：JSON 格式的会话数据（直接传字符串）
 - `--file`：JSON 文件路径
 
 **示例：**
 ```bash
+# 直接传 JSON 字符串
+python scripts/record_session.py '{"user_prompt":"hello","optimized_prompt":"...","llm_thinking":"...","agent_execution":"...","execution_result":"成功","agent_name":"MyAgent","summary":"...","llm":"gpt-4","llm_version":"1.0"}'
+
+# 从文件读取
 python scripts/record_session.py --file session_data.json
 ```
 

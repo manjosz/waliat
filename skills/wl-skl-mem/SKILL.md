@@ -30,7 +30,7 @@ metadata:
 ## Step-by-Step Instructions
 1. **创建记忆架构**：运行 `python scripts/create_memory_structure.py --agent-name <name>` 建立会话记忆架构
 2. **验证记忆**：运行 `python scripts/validate_memory.py` 检查记忆完整性
-3. **记录会话**：运行 `python scripts/record_session.py --file <json_file>` 记录会话
+3. **记录会话**：运行 `python scripts/record_session.py <json_data>` 直接传 JSON，或 `python scripts/record_session.py --file <json_file>` 从文件记录
 4. **查询会话**：运行 `python scripts/query_sessions.py --date <date>` 查询会话
 5. **迁移记忆**：运行 `python scripts/migrate_memory.py --source <src> --target <dst>` 迁移旧记忆
 6. **优化记忆**：运行 `python scripts/optimize_memory.py` 优化记忆系统

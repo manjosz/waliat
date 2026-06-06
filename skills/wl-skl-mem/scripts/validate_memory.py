@@ -41,6 +41,11 @@ def validate_memory(path):
     
     issues = []
     
+    allowed_items = {"memory.sqlite", "config.json", "chats", "backups"}
+    for item in memory_path.iterdir():
+        if item.name not in allowed_items:
+            issues.append(f"多余项: .waliat/memory/{item.name}（不允许的目录或文件）")
+    
     required_dirs = ["chats"]
     for dir_name in required_dirs:
         dir_path = memory_path / dir_name
