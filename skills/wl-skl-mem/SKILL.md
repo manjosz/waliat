@@ -34,7 +34,7 @@ metadata:
 4. **查询会话**：运行 `python scripts/query_sessions.py --date <date>` 查询会话
 5. **迁移记忆**：运行 `python scripts/migrate_memory.py --source <src> --target <dst>` 迁移旧记忆
 6. **优化记忆**：运行 `python scripts/optimize_memory.py` 优化记忆系统
-7. **长期记忆沉淀**：运行 `python scripts/record_session.py` 记录后，从当次 Session 数据中提炼经验、教训、决策，写入长期记忆存储区（`SOUL.md` 等文档）
+7. **长期记忆沉淀**：运行 `python scripts/record_session.py` 记录后，从当次 Session 数据中提炼经验、教训、决策，分类沉淀为 spec、skill、knowledge 等形态，写入相应文档（`SOUL.md`、`SKILL.md`、`specs.md` 等），实现 Agent 自我进化
 
 **重要：Agent 记忆目录结构规范**
 
