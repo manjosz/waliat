@@ -31,6 +31,14 @@
   
   "type": "object",
   "properties": {
-    "chats": {"$ref": "#/definitions/chat_session"}
+    "chats": {
+      "oneOf": [
+        {"$ref": "#/definitions/chat_session"},
+        {
+          "type": "array",
+          "items": {"$ref": "#/definitions/chat_session"}
+        }
+      ]
+    }
   }
 }

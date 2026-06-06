@@ -53,6 +53,12 @@ def query_sessions(date=None, agent_name=None, result=None, base_path="."):
         if os.path.exists(full_path):
             with open(full_path, 'r', encoding='utf-8') as f:
                 session_data = json.load(f)
+            # 支持数组格式（同一文件多条交互记录）
+            if isinstance(session_data, list):
+                for item in session_data:
+                    item['file_path'] = file_path
+                    sessions.append(item)
+                continue
         else:
             session_data = {
                 'session_id': session_id,
@@ -115,7 +121,14 @@ def get_session_by_id(session_id, base_path="."):
         if os.path.exists(file_path):
             with open(file_path, 'r', encoding='utf-8') as f:
                 session_data = json.load(f)
-            print(json.dumps(session_data, ensure_ascii=False, indent=2))
+            # 数组格式直接返回所有交互
+            if isinstance(session_data, list):
+                for item in session_data:
+                    item['file_path'] = file_path
+                result_data = session_data
+            else:
+                result_data = session_data
+            print(json.dumps(result_data, ensure_ascii=False, indent=2))
         else:
             print(f"错误：会话文件不存在: {file_path}", file=sys.stderr)
             return 1

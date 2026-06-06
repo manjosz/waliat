@@ -45,7 +45,7 @@ def record_session(data, base_path="."):
     now = datetime.now()
     date_str = now.strftime("%Y-%m-%d")
     timestamp_str = now.strftime("%Y-%m-%d %H:%M:%S")
-    session_id = f"session_{now.strftime('%Y%m%d_%H%M%S')}"
+    session_id = data.get('session_id', f"session_{now.strftime('%Y%m%d_%H%M%S')}")
     
     required_fields = [
         'user_prompt', 'optimized_prompt', 'llm_thinking', 
@@ -88,8 +88,26 @@ def record_session(data, base_path="."):
     file_name = f"{session_id}.json"
     file_path = os.path.join(chats_dir, file_name)
     
-    with open(file_path, 'w', encoding='utf-8') as f:
-        json.dump(session_data, f, ensure_ascii=False, indent=2)
+    if os.path.exists(file_path):
+        # 文件已存在（同一 session 的多次交互），追加到已有文件
+        with open(file_path, 'r', encoding='utf-8') as f:
+            existing = json.load(f)
+        
+        # 单条记录转为数组，再追加新交互
+        if isinstance(existing, dict):
+            existing = [existing]
+        existing.append(session_data)
+        
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(existing, f, ensure_ascii=False, indent=2)
+        
+        print(f"会话已追加到已有文件: {file_path} (#{len(existing)})")
+    else:
+        # 新文件，写入单条记录
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(session_data, f, ensure_ascii=False, indent=2)
+        
+        print(f"会话记录成功: {file_path}")
     
     db_path = os.path.join(memory_root, "memory.sqlite")
     ensure_directory(os.path.dirname(db_path))
@@ -98,14 +116,13 @@ def record_session(data, base_path="."):
     cursor = conn.cursor()
     
     cursor.execute('''
-        INSERT INTO chat_sessions (session_id, date, timestamp, user_prompt, summary, execution_result, agent_name, file_path)
+        INSERT OR REPLACE INTO chat_sessions (session_id, date, timestamp, user_prompt, summary, execution_result, agent_name, file_path)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ''', (session_id, date_str, timestamp_str, data['user_prompt'], data['summary'], data['execution_result'], data['agent_name'], file_path))
     
     conn.commit()
     conn.close()
     
-    print(f"会话记录成功: {file_path}")
     return 0
 
 def main():
