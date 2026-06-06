@@ -44,15 +44,32 @@ def validate_tag_name(name):
     return True, ""
 
 
-def validate_file_path(path_str):
-    """验证文件路径是否安全（防止路径遍历）"""
+def validate_file_path(path_str, base_dir=None):
+    """验证文件路径是否安全（使用 abspath 解析，防止路径遍历）
+    
+    使用 os.path.abspath/os.path.realpath 解析后的路径必须在基准目录内。
+    相比黑名单（禁止 `..`），此方法允许合法的 `..` 路径（如子模块 `../sub`），
+    同时阻止 `../../../etc/passwd` 类的恶意路径遍历。
+    """
     if not path_str or not path_str.strip():
         return False, "路径不能为空"
-    # 检查是否包含路径遍历字符
-    dangerous_patterns = ['..', './', '.\\']
-    for pattern in dangerous_patterns:
-        if pattern in path_str:
-            return False, f"路径包含危险字符 '{pattern}'"
+    
+    try:
+        # 解析绝对路径
+        if base_dir:
+            resolved = os.path.realpath(os.path.join(os.path.realpath(base_dir), path_str))
+            base = os.path.realpath(base_dir)
+        else:
+            resolved = os.path.realpath(path_str)
+            base = os.path.realpath(os.getcwd())
+        
+        # 检查解析后的路径是否在基准目录内（防止路径遍历攻击）
+        # 如果路径以基准目录开头，则为安全路径
+        if not resolved.startswith(base + os.sep) and resolved != base:
+            return False, f"路径 '{path_str}' 解析后 '{resolved}' 超出基准目录 '{base}'"
+    except (ValueError, OSError) as e:
+        return False, f"路径解析失败: {e}"
+    
     return True, ""
 
 
@@ -211,9 +228,10 @@ def cmd_stage(files):
         print("错误: --stage 需要指定文件路径")
         return False
 
-    # 路径安全验证
+    # 路径安全验证（基于当前工作目录）
+    base = _DEFAULT_CWD
     for f in files:
-        valid, msg = validate_file_path(f)
+        valid, msg = validate_file_path(f, base_dir=base)
         if not valid:
             print(f"❌ 文件路径不安全: {f} - {msg}")
             return False
@@ -1021,7 +1039,14 @@ def main():
 
     # 设置默认工作目录
     global _DEFAULT_CWD
-    _DEFAULT_CWD = os.path.abspath(args.cwd) if args.cwd != '.' else None
+    if args.cwd != '.':
+        valid, msg = validate_file_path(args.cwd)
+        if not valid:
+            print(f"❌ --cwd 路径无效: {msg}")
+            return 1
+        _DEFAULT_CWD = os.path.abspath(args.cwd)
+    else:
+        _DEFAULT_CWD = None
 
     success = True
 

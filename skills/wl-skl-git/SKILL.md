@@ -22,14 +22,52 @@ metadata:
 提供完整的 Git 版本控制能力，包括 Git 操作脚本、Git 规范文档、分支策略、提交规范等，确保 Git 操作的一致性和规范性。
 
 ## Step-by-Step Instructions
-1. **查看工作区状态**：运行 `python scripts/git_operations.py --status` 确认当前分支和未提交变更
-2. **列出可提交文件**（可选）：运行 `python scripts/git_operations.py --suggest` 查看哪些文件可暂存
-3. **创建/切换分支**（如需）：运行 `python scripts/git_operations.py --branch feat/xxx`
-4. **暂存文件 + 自动安全扫描**：运行 `python scripts/git_operations.py --stage file1.py file2.py`，脚本自动执行 git add 并扫描敏感信息
-5. **提交变更**：运行 `python scripts/git_operations.py --commit "feat(scope): 描述"` 提交已暂存的变更
-6. **推送远程**：运行 `python scripts/git_operations.py --push-safe` 自动推送（遇 non-fast-forward 自动 pull --rebase 后重试）
-7. **验证结果**：运行 `python scripts/git_operations.py --log 3` 确认最近提交记录
-8. **子模块操作**：运行 `python scripts/git_operations.py --cwd ../submodule-repo --push-all "feat: ..."` 在子模块目录执行完整工作流
+> **注意**：以下命令需在 SKILL 所在目录执行。SKILL 路径由 IDE 在调用时提供。
+> 也可直接使用项目相对路径：`python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py <args>`
+
+1. **查看工作区状态**：
+   ```bash
+   cd <skill_dir> && python scripts/git_operations.py --status
+   ```
+   或使用项目相对路径：
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --status
+   ```
+
+2. **列出可提交文件**（可选）：
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --suggest
+   ```
+
+3. **创建/切换分支**（如需）：
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --branch feat/xxx
+   ```
+
+4. **暂存文件 + 自动安全扫描**：运行 `--stage` 暂存指定文件，脚本自动执行 git add 并扫描敏感信息
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --stage file1.py file2.py
+   ```
+
+5. **提交变更**：
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --commit "feat(scope): 描述"
+   ```
+
+6. **推送远程**：`--push-safe` 自动推送（遇 non-fast-forward 自动 pull --rebase 后重试）
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --push-safe
+   ```
+
+7. **验证结果**：
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --log 3
+   ```
+
+8. **子模块操作**：使用 `--cwd` 指定子模块目录
+   ```bash
+   python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --cwd ../submodule-repo --push-all "feat: ..."
+   ```
 
 ## Constraints & Boundaries
 - **使用 Conventional Commits 规范写提交信息**——结构化提交信息使 CHANGELOG 可自动生成，团队协作时可快速定位变更类型（feat/fix/docs/refactor 等）
@@ -68,13 +106,16 @@ metadata:
 
 **完整工作流示例：**
 ```bash
-python scripts/git_operations.py --status
-python scripts/git_operations.py --suggest
-python scripts/git_operations.py --stage src/main.py src/utils.py
-python scripts/git_operations.py --commit "feat: 添加用户认证模块"
-python scripts/git_operations.py --push-safe
-python scripts/git_operations.py --log 3
+# 从项目根目录运行（推荐使用完整项目路径）
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --status
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --suggest
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --stage src/main.py src/utils.py
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --commit "feat: 添加用户认证模块"
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --push-safe
+python third-party/waliat-codex/skills/wl-skl-git/scripts/git_operations.py --log 3
 ```
+
+> **跨平台提示**：Windows PowerShell 下如果 heredoc (`<<'EOF'`) 报错，请直接使用双引号包裹的 commit message。建议 `--commit` 和 `--push-all` 直接传字符串参数，避免使用 shell heredoc。
 
 **输出：**
 - 控制台输出可读的执行过程和结果
