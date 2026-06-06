@@ -73,7 +73,7 @@ def optimize_memory(path):
 
 def main():
     parser = argparse.ArgumentParser(description='优化记忆系统')
-    parser.add_argument('--path', default='memory/', help='记忆目录路径')
+    parser.add_argument('--path', default='.waliat/memory/', help='记忆目录路径')
     
     args = parser.parse_args()
     

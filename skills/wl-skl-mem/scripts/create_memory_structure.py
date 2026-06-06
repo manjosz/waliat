@@ -67,8 +67,8 @@ def create_memory_structure(agent_name, base_path):
     try:
         base_path = Path(base_path)
     
-        if not base_path.is_absolute():
-            print("[FAIL] 错误：路径必须是绝对路径")
+        if not base_path.exists():
+            print("[FAIL] 错误：路径不存在")
             return 1
     
         waliat_dir = base_path / ".waliat"

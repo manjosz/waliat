@@ -96,9 +96,9 @@ def migrate_memory(source, target):
             "memory_type": "session-only"
         }
         (memory_dir / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding='utf-8')
-    
-        migrated_count = 0
-    
+
+        migrated_count = 1
+
         log_content = f"""# 迁移日志
 迁移时间: {datetime.now().isoformat()}
 源文件: {source}
