@@ -163,16 +163,44 @@ Agent MUST 按以下顺序执行：
 ---
 
 ## 7. Skill 使用规范
-- 技能（SKILL）是提供你的可动态扩展能力的工具，当你需要使用时，必须要查看它的 `SKILL.md`
-- 技能使用前应了解其触发条件和适用场景
 
-**技能加载/高优先级**：
--记忆体 操作使用 SKILL `wl-skl-mem`（`skills/wl-skl-mem/SKILL.md`）
--Git 操作使用 SKILL `wl-skl-git`（`skills/wl-skl-git/SKILL.md`）
--Prompt 审计使用 SKILL `wl-skl-prompt-auditor`（`skills/wl-skl-prompt-auditor/SKILL.md`）
--CMake 编码和操作使用 SKILL `wl-skl-codex-cmake`（`skills/wl-skl-codex-cmake/SKILL.md`）
--Skill 创建、审计、修复使用 SKILL `wl-skl-skill-creator`（`skills/wl-skl-skill-creator/SKILL.md`）
--Agent 创建、审计、修复使用 SKILL `wl-skl-subagent-creator`（`skills/wl-skl-subagent-creator/SKILL.md`）
+### 7.1 使用前必读
+- 技能（SKILL）是提供你的可动态扩展能力的工具，当你需要使用时，必须先查看它的 `SKILL.md` 以了解触发条件、步骤和约束
+- 技能使用前应了解其触发条件和适用场景，避免误用
+
+### 7.2 技能加载优先级
+
+| 操作类型 | 必用 Skill | 位置 |
+|---------|-----------|------|
+| 记忆体操作 | `wl-skl-mem` | `skills/wl-skl-mem/SKILL.md` |
+| Git 操作 | `wl-skl-git` | `skills/wl-skl-git/SKILL.md` |
+| Prompt 审计 | `wl-skl-prompt-auditor` | `skills/wl-skl-prompt-auditor/SKILL.md` |
+| CMake 编码和操作 | `wl-skl-codex-cmake` | `skills/wl-skl-codex-cmake/SKILL.md` |
+| Skill 创建/审计/修复 | `wl-skl-skill-creator` | `skills/wl-skl-skill-creator/SKILL.md` |
+| Agent 创建/审计/修复 | `wl-skl-subagent-creator` | `skills/wl-skl-subagent-creator/SKILL.md` |
+
+### 7.3 SKILL 自愈机制（MUST）
+
+当使用某 SKILL 执行任务时，如果出现以下任一情况，**必须立即诊断并自动修复该 SKILL**，不得仅报告错误或绕过 SKILL 直接操作：
+
+1. **预期失败**：SKILL 步骤指示无法执行（如脚本路径错误、依赖缺失、命令失败）
+2. **逻辑缺陷**：SKILL 的行为与描述不符（如某参数实际不支持、参数范围不符）
+3. **实效偏差**：SKILL 的输出结果未达到预期目的或产生异常副作用
+4. **约束矛盾**：SKILL 自身的约束条款相互冲突或与外部规范矛盾
+5. **兼容性问题**：SKILL 在当前平台/环境下无法正常运行（如路径分隔符、编码、shell 语法差异）
+
+**修复流程（MUST 依次执行）**：
+
+1. **定位根因**：检查 SKILL.md 文档/SKILL 脚本中的具体错误位置
+2. **判断修改范围**：判断是文档问题（步骤描述不清、路径不对）还是脚本问题（代码 bug）
+3. **执行修复**：直接修改 SKILL 的 `SKILL.md` 或对应脚本文件，确保修复后满足预期
+4. **验证修复**：按照修复后的步骤重新执行，确认问题已解决
+5. **记录修复**：如果修复涉及脚本变更，在 CHANGELOG.md 中记录变更摘要
+
+**禁止行为**：
+- ❌ 禁止仅口头报告 SKILL 有 bug 而不修复
+- ❌ 禁止因为 SKILL 有 bug 就绕过 SKILL 直接操作（应修复后使用）
+- ❌ 禁止只修 SKILL.md 不修脚本，或只修脚本不更新 SKILL.md（两者必须同步）
 
 ---
 
