@@ -163,13 +163,15 @@ Agent MUST 按以下顺序执行：
 ---
 
 ## 7. Skill 使用规范
-- 技能提供你的工具，当需要时，必须要查看它的 `SKILL.md`
+- 技能（SKILL）是提供你的可动态扩展能力的工具，当你需要使用时，必须要查看它的 `SKILL.md`
 - 技能使用前应了解其触发条件和适用场景
 
 **技能加载/高优先级**：
 -Git 操作使用 SKILL `wl-skl-git`（`skills/wl-skl-git/SKILL.md`）
 -Prompt 审计使用 SKILL `wl-skl-prompt-auditor`（`skills/wl-skl-prompt-auditor/SKILL.md`）
 -CMake 编码和操作使用 SKILL `wl-skl-codex-cmake`（`skills/wl-skl-codex-cmake/SKILL.md`）
+-Skill 创建、审计、修复使用 SKILL `wl-skl-skill-creator`（`skills/wl-skl-skill-creator/SKILL.md`）
+-Agent 创建、审计、修复使用 SKILL `wl-skl-subagent-creator`（`skills/wl-skl-subagent-creator/SKILL.md`）
 
 ---
 
